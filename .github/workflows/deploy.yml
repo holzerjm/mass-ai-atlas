@@ -25,8 +25,8 @@ on:
     branches: [main]
     # What the steps below upload, and the scripts that build some of it: a change to one of
     # those changes a deployed file (atlas.json, atlas.csv, atlas-ai.txt, the share pages, the
-    # events page), so it deploys. tests/deploy-filter.spec.js checks that this list names
-    # every script the build steps run, and what those scripts require.
+    # events page, the What's new feed), so it deploys. tests/deploy-filter.spec.js checks that
+    # this list names every script the build steps run, and what those scripts require.
     paths:
       - "index.html"
       - "atlas3d.html"
@@ -37,10 +37,12 @@ on:
       - "credits/**"
       - "updates/**"
       - "scripts/build-events-page.js"
+      - "scripts/build-feed.js"
       - "scripts/build-pages.js"
       - "scripts/export-ai.js"
       - "scripts/export-csv.js"
       - "scripts/export-json.js"
+      - "scripts/feed.js"
       - "scripts/load-data.js"
       - "scripts/today.js"
   workflow_dispatch:
@@ -90,6 +92,10 @@ jobs:
       # generator throws, the deploy stops here, before anything is uploaded.
       - name: Build the events page from index.html
         run: node scripts/build-events-page.js
+      # updates/feed.xml, What's new as an Atom feed. Built here and never committed, like
+      # atlas.json; the rsync of updates/ below uploads it with the page.
+      - name: Build the What's new feed
+        run: node scripts/build-feed.js
       - name: Set up SSH
         run: |
           mkdir -p ~/.ssh
