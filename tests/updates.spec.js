@@ -100,6 +100,49 @@ test.describe("when a file doesn't load", () => {
   });
 });
 
+// The feed (updates/feed.xml) is What's new for a feed reader. The deploy builds it with
+// scripts/build-feed.js; here it is built from the same files the page reads, and read by the
+// browser's own XML parser, the strictest reader at hand.
+test("the atlas and the updates page point feed readers at the feed", async ({ page }) => {
+  await openUpdates(page);
+  const feed = page.locator('head link[rel="alternate"][type="application/atom+xml"]');
+  await expect(feed).toHaveAttribute("href", "feed.xml");
+  await expect(page.locator("#feedLink")).toHaveAttribute("href", "feed.xml");
+  expect(await page.locator("#feedLink").evaluate(a => new URL(a.href).pathname)).toBe("/updates/feed.xml");
+  await page.goto("./");
+  await expect(page.locator('head link[rel="alternate"][type="application/atom+xml"]')).toHaveAttribute("href", "updates/feed.xml");
+});
+
+test("the feed is well-formed Atom, with an item for every update and every finished month", async ({ page }) => {
+  const { items, atom } = require("../scripts/feed");
+  const today = require("../scripts/today")();
+  const { CATS } = require("../scripts/load-data").loadData();
+  const list = items({ updates: UPDATES, entries: DATA, cats: CATS, today });
+  const months = new Set(ADDED.map(d => d.added).filter(m => m < today.slice(0, 7)));
+  expect(list.length).toBe(UPDATES.length + months.size);
+  await page.goto("about:blank");
+  const read = await page.evaluate(x => {
+    const doc = new DOMParser().parseFromString(x, "application/xml");
+    const bad = doc.getElementsByTagName("parsererror")[0];
+    const ns = "http://www.w3.org/2005/Atom";
+    const kid = (e, n) => e.getElementsByTagNameNS(ns, n)[0];
+    return {
+      error: bad ? bad.textContent.slice(0, 200) : null,
+      root: doc.documentElement.namespaceURI + " " + doc.documentElement.localName,
+      entries: [...doc.getElementsByTagNameNS(ns, "entry")].map(e => ({
+        id: kid(e, "id")?.textContent, title: kid(e, "title")?.textContent,
+        updated: kid(e, "updated")?.textContent, href: kid(e, "link")?.getAttribute("href") })),
+    };
+  }, atom(list));
+  expect(read.error).toBeNull();
+  expect(read.root).toBe("http://www.w3.org/2005/Atom feed");
+  expect(read.entries.length).toBe(list.length);
+  expect(read.entries.filter(e => !e.id || !e.title || !/^\d{4}-\d{2}-\d{2}T/.test(e.updated || "") || !(e.href || "").startsWith("https://")))
+    .toEqual([]);
+  // the titles a reader sees are the page's own, letter for letter
+  for (const u of UPDATES) expect(read.entries.map(e => e.title)).toContain(u.title);
+});
+
 test("the atlas and events footers link to the updates page", async ({ page, baseURL }) => {
   const want = new URL("updates/", baseURL).href;
   await page.goto("./");

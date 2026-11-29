@@ -107,6 +107,7 @@ it, read the published dataset instead of scraping:
 - `/ecosystem/atlas.csv` — the same records as 23 columns.
 - `/ecosystem/atlas-ai.txt` — every organization and pathway as compact plain text, for an AI assistant.
 - `/ecosystem/events.json` — AI events in the next 10 days.
+- `/ecosystem/updates/feed.xml` — What's new as an Atom feed, for a feed reader.
 
 ## Make it yours
 

@@ -3,7 +3,8 @@
 # the verification rota, post both to the TOA Slack, and mirror them in
 # the job summary. A report, not a gate — it never fails the build.
 # After that report has gone out, the same run counts the KPIs (scripts/kpi.js)
-# and posts them as a second message.
+# and posts them as a second message, then the monthly digest (scripts/digest.js)
+# as a third: last month's new organizations and features, and the deadlines ahead.
 #
 # NOTE: GitHub disables cron workflows after ~60 days without repo
 # activity. This repo's badge-bot commits normally keep it alive; if the
@@ -125,3 +126,30 @@ jobs:
               '{text: ("📊 Atlas KPIs could not be counted this month — <" + $run + "|see the run log>")}' > kpi-slack.json
           fi
           curl -sS -X POST -H 'Content-type: application/json' -d @kpi-slack.json "$SLACK_WEBHOOK_URL"
+
+      # The digest is for people rather than maintainers: last month's new organizations, its
+      # What's new lines, and the deadlines in the next 30 days. It comes last, and like the KPIs
+      # each step is continue-on-error with its own timeout, so it can't hold up or stand in for
+      # the reports above. scripts/digest.js only prints; this workflow posts.
+      - name: Monthly digest
+        if: ${{ !cancelled() }}
+        timeout-minutes: 2
+        continue-on-error: true
+        run: |
+          node scripts/digest.js | tee digest.md
+          { echo '## Digest'; cat digest.md; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post the digest to Slack
+        if: always()
+        timeout-minutes: 2
+        continue-on-error: true
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          [ -z "$SLACK_WEBHOOK_URL" ] && { echo "SLACK_WEBHOOK_URL not set — skipping"; exit 0; }
+          if ! node scripts/digest.js --slack > digest-slack.json; then
+            RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            jq -n --arg run "$RUN_URL" \
+              '{text: ("🗞️ The atlas digest could not be made this month — <" + $run + "|see the run log>")}' > digest-slack.json
+          fi
+          curl -sS -X POST -H 'Content-type: application/json' -d @digest-slack.json "$SLACK_WEBHOOK_URL"

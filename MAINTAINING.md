@@ -399,6 +399,12 @@ merged work is invisible to a visitor, and listing it would bury what they can u
 - **Skip new organizations.** The page lists them by month from each entry's `added` field. The
   first month in the data is where the record starts, so it isn't shown as new.
 
+Each line is also an item in the What's new feed (`/ecosystem/updates/feed.xml`) and in the
+monthly digest posted to Slack, where it is read on its own, so a line should make sense without
+the page around it. The deploy builds the feed with `scripts/build-feed.js`; it adds one item
+for each month's new organizations once that month is over. `node scripts/digest.js` prints the
+digest for the month just ended, as Markdown a newsletter can use.
+
 When two lines share a date, the banner shows the one written first. The page's dates make a
 quiet stretch visible, so a gap means nothing shipped that a visitor would notice, or someone
 forgot. If you copied this template, replace the list or set the file to `[]`.

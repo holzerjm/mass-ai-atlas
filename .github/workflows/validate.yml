@@ -52,6 +52,10 @@ jobs:
       # scripts/precheck.js, below, and what it stands on. Offline, like the KPI tests.
       - name: Pre-check script tests
         run: node --test test/precheck.test.js
+      # scripts/feed.js and scripts/digest.js: the What's new feed the deploy publishes, and the
+      # digest the monthly health check posts. Offline, and independent of what data/ holds.
+      - name: Feed and digest script tests
+        run: node --test test/feed.test.js test/digest.test.js
       - name: Freshness report (informational, never fails the build)
         continue-on-error: true
         run: node scripts/stale.js >> "$GITHUB_STEP_SUMMARY"
