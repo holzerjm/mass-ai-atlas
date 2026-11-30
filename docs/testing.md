@@ -338,6 +338,8 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | a Try it link on the page opens what it says | the page building the wrong address from a `try` value |
 | | new organizations by month, and where the record starts | the first month in `added` being counted as new. That month is when the field began, so 116 "new" organizations would be false |
 | | a new organization's link opens its entry | a name on the page leading nowhere |
+| | the atlas and the updates page point feed readers at the feed | a feed nobody can find: the `<link rel="alternate">` in both heads and the link on the page must name `updates/feed.xml` |
+| | the feed is well-formed Atom, with an item for every update and every finished month | a feed a reader rejects. The browser's own XML parser reads the file built from the live data, so an unescaped `&` in a new line would fail here before it failed in someone's reader |
 | | the updates show without the entries | one failed file blanking the page |
 | | the page says so without the updates | a missing file leaving an empty page with no explanation |
 | | the atlas loads as usual without the updates | the atlas depending on the file. `deploy.yml` sends the page before `data/` |
@@ -508,6 +510,7 @@ built-in runner runs them in a few seconds:
 ```sh
 node --test test/kpi.test.js
 node --test test/precheck.test.js
+node --test test/feed.test.js test/digest.test.js
 ```
 
 Most of them hand small made-up inputs to the functions the script exports: the split by
@@ -527,6 +530,12 @@ tag alone has nothing for a machine), a network that doesn't answer (always a no
 address that isn't a plain public https page (never fetched), the Census Bureau's "1 Broadway" that is
 really 1 Broadway Ct, the report's escaping (a pull request's words can't add a column, raw HTML or a log
 command), and the script itself, run on a copy of the repository, which exits 0 whatever it meets.
+
+`scripts/feed.js` and `scripts/digest.js`, the What's new feed and the monthly digest, have tests on
+made-up data: the month the record starts left out, a month's organizations listed only once it is over,
+ids that stay the same so a reader never sees an item twice, links that stay inside the atlas, escaping in
+the feed and in Slack, the 30-day window for deadlines with both ends counted, a long month cut in Slack
+with a count of what it left out, and the command line.
 
 `test/data-refactor-equivalence.test.js` is a one-time check from the October 2026 data
 refactor. Nothing runs it.

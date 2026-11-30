@@ -20,4 +20,6 @@ module.exports = {
   loadData: () => loadAtlas(readTexts(), yaml, Ajv),
   checkData: () => parseAtlas(readTexts(), yaml, Ajv),
   loadPathways: () => readYaml("pathways.yml"),
+  // data/updates.yml, the What's new list, is optional in the same way. A copy may set it to [].
+  loadUpdates: () => readYaml("updates.yml"),
 };

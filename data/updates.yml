@@ -10,6 +10,11 @@
 #
 # A copy of this template should replace this list, or set it to [].
 
+- date: 2026-11-29
+  title: Follow what's new in a feed reader
+  text: What's new now has a feed. Add it to your feed reader to hear about each new feature, and once a month about the organizations that joined.
+  try: 'updates/'
+
 - date: 2026-11-22
   title: Turn a pathway into a checklist
   text: Each pathway in the Founder Journey now opens as a checklist. It lists the steps in order, each organization's first move, and whether it's taking applications. Print it with a box to tick, or share it as a link.

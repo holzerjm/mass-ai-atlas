@@ -120,6 +120,9 @@ scripts/load-data.js              Node wrapper around atlas-data.js — scripts 
 test/data-refactor-equivalence.test.js  one-time check that data/ matches the old data.js
 scripts/stale.js                  freshness report — entries longest unverified
 scripts/kpi.js                    KPI summary: geography, freshness and its forecast, review
+scripts/digest.js                 the monthly digest: new organizations, new features, deadlines ahead
+scripts/feed.js, build-feed.js    What's new as an Atom feed, built at deploy into updates/feed.xml
+test/feed.test.js, digest.test.js tests for the feed and the digest (node --test, offline)
 test/kpi.test.js                  tests for scripts/kpi.js (node --test, offline)
 scripts/precheck.js               advice on a pull request's changed entries (website, pin, town, duplicate, date)
 scripts/probe.js, scripts/geo.js  one URL's health, and Census Bureau lookups, for the checks above
@@ -140,7 +143,7 @@ scripts/sync-to-site.sh           manual deploy fallback (CI normally deploys on
 .github/workflows/suggest-to-pr.yml  the suggestion bot (maintainer-gated, drafts PRs)
 .github/workflows/weekly-events.yml  Monday 7am ET events refresh + Slack post
 .github/workflows/e2e.yml         browser tests on every pull request and push to main
-.github/workflows/monthly-health.yml  monthly link check + re-check queue + KPIs, posted to Slack
+.github/workflows/monthly-health.yml  monthly link check + re-check queue + KPIs + digest, posted to Slack
 .github/workflows/server-check.yml  Sunday check that a deploy can still reach the server
 docs/events-guide.md              how the events page & weekly refresh work
 docs/your-region.md               starting an atlas for another state or region
@@ -152,13 +155,15 @@ PROJECT_STATE.md                  architecture, decisions & backlog (start here 
 ## The data
 
 The atlas is also an **open dataset** — the only maintained, human-verified dataset of
-Massachusetts' AI ecosystem. Three machine-readable endpoints regenerate on every
+Massachusetts' AI ecosystem. Four machine-readable endpoints regenerate on every
 deploy:
 
 - **JSON** — <https://the-open-accelerator.com/ecosystem/atlas.json> — a versioned
   envelope (`schema: 1`) with all entries, categories, stages and per-category counts
 - **For AI assistants** — <https://the-open-accelerator.com/ecosystem/atlas-ai.txt> — every
   organization and pathway as compact plain text, for the Ask your own AI prompt
+- **What's new, as a feed** — <https://the-open-accelerator.com/ecosystem/updates/feed.xml> — an
+  Atom feed of each new feature, and of each month's new organizations once the month is over
 - **CSV** — <https://the-open-accelerator.com/ecosystem/atlas.csv> — one row per
   organization, ready for Google Sheets (*File → Import*) or Excel (*Data → From
   Text/CSV*)
@@ -166,8 +171,8 @@ deploy:
 Columns/fields include name, category, location, city or town, lat/lng, website,
 description, tags, founder stages and the month a maintainer last verified the entry.
 
-To regenerate locally: `node scripts/export-json.js`, `node scripts/export-csv.js`, and
-`node scripts/export-ai.js`.
+To regenerate locally: `node scripts/export-json.js`, `node scripts/export-csv.js`,
+`node scripts/export-ai.js`, and `node scripts/build-feed.js`.
 
 **Methodology:** every entry is checked by a human against the organization's own
 website plus an independent source before it ships, and re-verified on a rolling

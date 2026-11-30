@@ -11,6 +11,7 @@ atlas-ai.txt
 site-pages/
 /e/
 events.json
+updates/feed.xml
 
 # npm dependencies (run: npm ci)
 node_modules/
