@@ -47,8 +47,9 @@ jobs:
       # scripts/kpi.js feeds a monthly Slack post, where a wrong figure would look
       # as plausible as a right one. Its tests are offline and take a few seconds;
       # none of them depends on what data/ holds, so a data edit cannot fail them.
+      # The KPI page's kpis.json is the same result, written by scripts/build-kpis.js at deploy.
       - name: KPI script tests
-        run: node --test test/kpi.test.js
+        run: node --test test/kpi.test.js test/build-kpis.test.js
       # scripts/precheck.js, below, and what it stands on. Offline, like the KPI tests.
       - name: Pre-check script tests
         run: node --test test/precheck.test.js

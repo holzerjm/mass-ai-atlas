@@ -144,12 +144,15 @@ function render(updates, entries){
   const itemsIn = ym => updates.filter(u => u.date.slice(0, 7) === ym);
 
   const all = [...new Set([...updates.map(u => u.date.slice(0, 7)), ...added.map(d => d.added)])].sort().reverse();
-  const sections = all.map((ym, i) => {
+  // The newest month's new organizations are open. A month with updates but no new organizations
+  // yet (the first days of a month) doesn't count, so the latest list stays open until it does.
+  const openMonth = all.find(ym => orgsIn(ym).length);
+  const sections = all.map(ym => {
     const items = itemsIn(ym), orgs = orgsIn(ym);
     return el("section", { class: "month", "aria-labelledby": `m${ym}` },
       el("h2", { id: `m${ym}`, text: fmt(ym) }),
       items.length ? el("ol", { class: "timeline" }, ...items.map(item)) : null,
-      orgs.length ? joined(orgs, i === 0) : null);
+      orgs.length ? joined(orgs, ym === openMonth) : null);
   });
   $("months").append(...sections);
 

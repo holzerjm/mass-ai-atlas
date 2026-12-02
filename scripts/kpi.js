@@ -661,6 +661,7 @@ async function main() {
 module.exports = {
   milesFromCityHall, geography, towns, freshness, rechecks, monthEnds, review, isOutside,
   githubClient, fetchReview, renderText, renderSlack, parseArgs, RING_MILES, CORE_TOWNS, SCHEMA,
+  compute, repoSlug,   // scripts/build-kpis.js runs the same computation for the KPI page
 };
 
 if (require.main === module) main();

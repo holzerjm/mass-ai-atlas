@@ -1,0 +1,663 @@
+<!doctype html>
+<!-- How the atlas is doing: the KPI page. It reads kpis.json beside it, which scripts/build-kpis.js
+     writes at deploy from scripts/kpi.js, and which is not in git (like ../updates/feed.xml). Every
+     figure on the page comes from that file; the page itself works out only differences and the
+     two lowest shares. Hand-written, not generated.
+     Colors are The Open Accelerator's palette (brand guide v1.1, p.6-7): Jet, Putty and White for
+     the page, and one bright/deep pair per section, the bright on the dark theme's Jet and the
+     deep on the light theme's Putty, so every pairing below passes WCAG AA. -->
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How the atlas is doing · Mass AI Atlas</title>
+<meta name="description" content="The Mass AI Atlas's own measures: how far it reaches beyond Boston and Cambridge, how recently its entries were checked, what the checks find, and how soon contributors hear back.">
+<link rel="canonical" href="https://the-open-accelerator.com/ecosystem/kpis/">
+<meta property="og:title" content="How the Mass AI Atlas is doing">
+<meta property="og:description" content="How far the atlas reaches beyond Boston and Cambridge, how recently its entries were checked, and how soon contributors hear back.">
+<meta property="og:url" content="https://the-open-accelerator.com/ecosystem/kpis/">
+<link rel="icon" href="https://the-open-accelerator.com/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:ital,wght@0,400;0,500;1,400&family=Red+Hat+Mono:wght@400;500&display=swap">
+<script>(function(){try{if(localStorage.getItem('toa-atlas-theme')==='light'){document.documentElement.classList.remove('dark');}}catch(e){}})();</script>
+<style>
+  /* Dark theme on Jet, light theme on Putty, and every grey is the other neutral laid over it at
+     an opacity, so no colour on the page is outside the palette. --muted passes 4.5:1 on the
+     page and on a panel in both themes; --chart-muted, the grey for context marks (Boston and
+     Cambridge, checks that changed nothing), passes 3:1 against the page. */
+  :root{--bg:#151515;--panel:rgba(247,245,243,.045);--line:rgba(247,245,243,.15);--grid:rgba(247,245,243,.08);
+    --text:#f7f5f3;--muted:rgba(247,245,243,.68);--chart-muted:rgba(247,245,243,.38);--shadow:rgba(21,21,21,0);
+    --honey-ink:#ffc600;--mist-ink:#77c5d5;--spice-ink:#ff6a39;--accent:var(--honey-ink)}
+  html:not(.dark){--bg:#f7f5f3;--panel:#ffffff;--line:rgba(21,21,21,.13);--grid:rgba(21,21,21,.07);
+    --text:#151515;--muted:rgba(21,21,21,.72);--chart-muted:rgba(21,21,21,.45);--shadow:rgba(21,21,21,.14);
+    --honey-ink:#995a1e;--mist-ink:#005761;--spice-ink:#7a1f00}
+  .pair-honey{--accent:var(--honey-ink)}
+  .pair-mist{--accent:var(--mist-ink)}
+  .pair-spice{--accent:var(--spice-ink)}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif}
+  a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .bar{border-bottom:1px solid var(--line)}
+  .bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
+  .home{font:700 15px "Red Hat Display",sans-serif;color:var(--text);text-decoration:none}
+  .home:hover{color:var(--accent)}
+  .theme{font:500 14px "Red Hat Text",sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+  .theme:hover{border-color:var(--accent)}
+  .hero{padding:44px 0 8px}
+  .eyebrow{font:500 12px "Red Hat Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  h1{font:900 clamp(2.2rem,5.4vw,3.7rem)/1.05 "Red Hat Display",sans-serif;margin:0 0 16px;text-wrap:balance}
+  .brush{font-family:"Caveat Brush","Red Hat Display",cursive;font-weight:400;color:var(--honey-ink);font-size:1.2em;position:relative;display:inline-block}
+  /* A whiteboard underline (brand guide p.8-9): two marker strokes that wobble and leave a gap. */
+  .scribble{position:absolute;left:-3%;bottom:-.16em;width:106%;height:.34em;overflow:visible;pointer-events:none}
+  .scribble path{fill:none;stroke:var(--honey-ink);stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .lede{max-width:64ch;color:var(--muted);font-size:1.08rem;margin:0 0 10px}
+  .asof{margin:0;color:var(--muted);font-size:14px}
+  .error{color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:22px;margin-top:32px}
+
+  .tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:32px 0 0;padding:0;list-style:none}
+  @media (min-width:480px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (min-width:900px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+  .tile-label{font:500 12px "Red Hat Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+  .tile-value{font:900 2.5rem/1.1 "Red Hat Display",sans-serif;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .tile-value small{font:500 1rem "Red Hat Text",sans-serif;color:var(--muted);margin-left:.3em}
+  .tile-note{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+
+  .kpi{margin:64px 0 0;padding-top:28px;border-top:1px solid var(--line)}
+  h2{font:700 clamp(1.5rem,3vw,2rem)/1.2 "Red Hat Display",sans-serif;margin:0 0 12px;text-wrap:balance}
+  h3{font:700 1.2rem/1.3 "Red Hat Display",sans-serif;margin:40px 0 10px}
+  .note{max-width:68ch;margin:0 0 8px}
+  .mind{max-width:68ch;margin:16px 0 0;color:var(--muted);font-size:14.5px;font-style:italic}
+  .cta{margin:20px 0 0;max-width:68ch;font-weight:500}
+  figure{margin:24px 0 0;min-width:0}
+  figcaption{font:700 15px/1.35 "Red Hat Display",sans-serif;margin:0 0 6px}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px;padding:0;list-style:none;font-size:13.5px;color:var(--muted)}
+  .legend li{display:inline-flex;align-items:center;gap:7px}
+  .key{width:11px;height:11px;border-radius:2px;display:inline-block;background:var(--accent)}
+  .key.muted{background:var(--chart-muted)}
+  .key.dot{border-radius:50%}
+  .key.ring{border-radius:50%;background:transparent;border:2px solid var(--accent)}
+  .key.dash{height:0;width:16px;border-radius:0;background:none;border-top:2px dashed var(--muted)}
+  .split{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 40px}
+  @media (min-width:820px){.split{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+
+  .chart{position:relative;width:100%}
+  .chart svg{display:block;overflow:visible}
+  /* A halo in the page's color, so a label stays readable where a reference line runs under it. */
+  .chart text{fill:var(--muted);font:12.5px "Red Hat Text",sans-serif;font-variant-numeric:tabular-nums;
+    paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+  .chart text.strong{fill:var(--text);font-weight:500}
+  .chart text.accent{fill:var(--accent);font-weight:500}
+  .chart .grid{stroke:var(--grid);stroke-width:1}
+  .chart .axis{stroke:var(--line);stroke-width:1}
+  .chart .mark{fill:var(--accent)}
+  .chart .mark-muted{fill:var(--chart-muted)}
+  .chart .ring{fill:var(--bg);stroke:var(--accent);stroke-width:2}
+  .chart .line{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:7 5}
+  .chart .area{fill:var(--accent);fill-opacity:.12}
+  .chart .ref{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4}
+  .chart .hit{fill:transparent}
+  .chart .na{margin:0;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:18px}
+  .tip{position:absolute;z-index:2;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    padding:6px 10px;font-size:13px;line-height:1.45;white-space:nowrap;box-shadow:0 6px 18px var(--shadow)}
+  .tip{background:var(--bg)}
+  .tip b{font-weight:500}
+  .tip span{display:block;color:var(--muted)}
+
+  .how{margin:56px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+  .how summary{cursor:pointer;font:700 15px "Red Hat Display",sans-serif}
+  .how dl{margin:12px 0 4px;display:grid;gap:10px}
+  .how dt{font-weight:500}
+  .how dd{margin:0;color:var(--muted);max-width:72ch}
+  .foot{margin:48px 0 0;padding:20px 0 32px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="home" href="../">← Mass AI Atlas</a>
+    <button class="theme" type="button" onclick="toggleTheme()" aria-label="Toggle light/dark theme">Light / dark</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <p class="eyebrow">KPIs</p>
+    <h1 id="title">How the atlas is <span class="brush">doing<svg class="scribble" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 11 C 38 6, 82 5, 122 8 S 178 12, 196 7"/><path d="M26 19 C 70 15, 118 14, 162 17"/></svg></span></h1>
+    <p class="lede">We keep four measures so the atlas stays useful to founders across Massachusetts. They show how far it reaches beyond Boston and Cambridge, how recently each entry was checked, what those checks find, and how soon people who send a change hear back.</p>
+    <p class="asof" id="asof" hidden>Figures from <time id="asofDate" data-computed>—</time>. They are rebuilt each time the atlas is updated.</p>
+  </section>
+
+  <p class="error" id="error" hidden>The figures didn't load. Try again in a moment, or <a href="../">go back to the atlas</a>.</p>
+
+  <ul class="tiles" id="tiles" aria-label="The measures at a glance">
+    <li class="tile">
+      <p class="tile-label">Organizations listed</p>
+      <p class="tile-value" id="tEntries" data-computed>—</p>
+      <p class="tile-note" id="tEntriesNote" data-computed></p>
+    </li>
+    <li class="tile">
+      <p class="tile-label">Outside Boston and Cambridge</p>
+      <p class="tile-value" id="tOutside" data-computed>—</p>
+      <p class="tile-note" id="tOutsideNote" data-computed></p>
+    </li>
+    <li class="tile">
+      <p class="tile-label">Checked in the last <span class="fresh-months" data-computed>6</span> months</p>
+      <p class="tile-value" id="tFresh" data-computed>—</p>
+      <p class="tile-note" id="tFreshNote" data-computed></p>
+    </li>
+    <li class="tile">
+      <p class="tile-label">Median time to a decision</p>
+      <p class="tile-value" id="tReview" data-computed>—</p>
+      <p class="tile-note" id="tReviewNote" data-computed></p>
+    </li>
+  </ul>
+
+  <section class="kpi pair-mist" id="reach" aria-labelledby="reachTitle">
+    <p class="eyebrow">Reach</p>
+    <h2 id="reachTitle">Beyond Boston and Cambridge</h2>
+    <p class="note" id="growthNote" data-computed></p>
+    <figure>
+      <figcaption id="growthCap">Organizations listed at the end of each month</figcaption>
+      <ul class="legend">
+        <li><i class="key"></i><span>More than <span class="ring-miles" data-computed>25</span> miles from Boston City Hall</span></li>
+        <li><i class="key muted"></i><span>Within <span class="ring-miles" data-computed>25</span> miles</span></li>
+      </ul>
+      <div class="chart" id="growthChart" style="min-height:290px" aria-describedby="growthCap"></div>
+    </figure>
+    <div class="split">
+      <figure>
+        <figcaption id="townsCap">Entries by city or town</figcaption>
+        <ul class="legend">
+          <li><i class="key"></i><span>Every other city or town</span></li>
+          <li><i class="key muted"></i><span>Boston and Cambridge</span></li>
+        </ul>
+        <div class="chart" id="townsChart" style="min-height:460px"></div>
+      </figure>
+      <figure>
+        <figcaption id="needsCap">Share outside Boston and Cambridge, by what founders need</figcaption>
+        <ul class="legend">
+          <li><i class="key"></i><span>Entries that help with that need</span></li>
+          <li><i class="key dash"></i><span>All entries</span></li>
+        </ul>
+        <div class="chart" id="needsChart" style="min-height:250px"></div>
+        <p class="note" id="needsNote" data-computed></p>
+      </figure>
+    </div>
+    <p class="mind" id="reachMind">A pin is where an organization sits, not whom it serves.<span id="statewide" data-computed></span></p>
+    <p class="cta">Know an AI organization outside Boston and Cambridge that belongs in the atlas? <a id="suggestLink" href="../">Suggest it</a>, and a maintainer will review it.</p>
+  </section>
+
+  <section class="kpi pair-honey" id="freshness" aria-labelledby="freshTitle">
+    <p class="eyebrow">Freshness</p>
+    <h2 id="freshTitle">Checked in the last <span class="fresh-months" data-computed>6</span> months</h2>
+    <p class="note" id="freshNote" data-computed></p>
+    <figure>
+      <figcaption id="freshCap">Share of entries checked in the last <span class="fresh-months" data-computed>6</span> months, now and forecast</figcaption>
+      <ul class="legend">
+        <li><i class="key dot"></i><span>Share checked, forecast at the current pace</span></li>
+        <li><i class="key dash"></i><span>Every entry checked</span></li>
+      </ul>
+      <div class="chart" id="freshChart" style="min-height:270px"></div>
+    </figure>
+    <h3 id="recheckTitle">What the checks find</h3>
+    <p class="note" id="recheckNote" data-computed></p>
+    <figure>
+      <figcaption id="recheckCap">Entries re-checked each month</figcaption>
+      <ul class="legend">
+        <li><i class="key"></i><span>Needed at least one edit</span></li>
+        <li><i class="key muted"></i><span>No change</span></li>
+      </ul>
+      <div class="chart" id="recheckChart" style="min-height:260px"></div>
+    </figure>
+    <p class="mind">The share that needed an edit runs high: it includes entries checked because someone had already reported a problem. The fixes range from dead links to old addresses and deadlines that had passed.</p>
+  </section>
+
+  <section class="kpi pair-spice" id="response" aria-labelledby="responseTitle">
+    <p class="eyebrow">Response</p>
+    <h2 id="responseTitle">Hearing back on a change</h2>
+    <p class="note" id="reviewNote" data-computed></p>
+    <figure>
+      <figcaption id="reviewCap">Time from opening to a decision, one mark per issue or pull request</figcaption>
+      <ul class="legend">
+        <li><i class="key dot"></i><span>Issue</span></li>
+        <li><i class="key ring"></i><span>Pull request</span></li>
+        <li><i class="key dash"></i><span>Median</span></li>
+      </ul>
+      <div class="chart" id="reviewChart" style="min-height:190px"></div>
+    </figure>
+    <p class="mind">A decision is a merge or a close. Nothing goes into the atlas without a maintainer's review. Changes from bots, and from the maintainers themselves, don't count here.</p>
+  </section>
+
+  <details class="how" id="how">
+    <summary>How these are counted</summary>
+    <dl>
+      <dt>Where the figures come from</dt>
+      <dd>Each time the atlas is published, its KPI script, <code>scripts/kpi.js</code>, runs once. Today's figures come from the atlas's data files, the history from its git log, and the review figures from GitHub's public lists of the repository's issues and pull requests.</dd>
+      <dt>Outside Boston and Cambridge</dt>
+      <dd>Entries whose town is neither city. The town is the one written on each entry, never worked out from its pin.</dd>
+      <dt>More than <span class="ring-miles" data-computed>25</span> miles out</dt>
+      <dd>Entries whose pin is more than <span class="ring-miles" data-computed>25</span> miles from Boston City Hall.</dd>
+      <dt>Checked in the last <span class="fresh-months" data-computed>6</span> months</dt>
+      <dd>Entries whose last-verified month is within <span class="fresh-months" data-computed>6</span> months of this month.</dd>
+      <dt>Forecast</dt>
+      <dd>What that share reads on the 1st of each coming month if the monthly rota is checked and the atlas stays the size it is.</dd>
+      <dt>A check, and an edit</dt>
+      <dd>A check is a change that moved an existing entry's last-verified month forward. It needed an edit when anything else in that entry changed at the same time.</dd>
+      <dt>Outside issues and pull requests</dt>
+      <dd>Those opened by anyone but a maintainer or a bot. The time to a decision runs from opening to the merge or close.</dd>
+    </dl>
+  </details>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><a href="../">Mass AI Atlas</a> · A project of <a href="https://the-open-accelerator.com">The Open Accelerator</a> · Dataset CC BY 4.0, code MIT</div>
+</footer>
+
+<script>
+function toggleTheme(){
+  const nowLight = document.documentElement.classList.toggle("dark") === false;
+  try{ localStorage.setItem("toa-atlas-theme", nowLight ? "light" : "dark"); }catch(e){}
+}
+
+const $ = id => document.getElementById(id);
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+// With a day, the Red Hat style guide's abbreviations; without one, the month in full.
+const ABBR = ["Jan.","Feb.","March","April","May","June","July","Aug.","Sept.","Oct.","Nov.","Dec."];
+const monthName = ym => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
+const monthOnly = ym => MONTHS[Number(ym.slice(5, 7)) - 1];
+const monthTick = ym => ABBR[Number(ym.slice(5, 7)) - 1];
+// "2026-12-02T12:00:00Z" -> "Dec. 2, 2026". Split by hand, so no time zone moves the day.
+const dayName = iso => { const [y, m, d] = iso.slice(0, 10).split("-").map(Number); return `${ABBR[m - 1]} ${d}, ${y}`; };
+const int = n => Number(n).toLocaleString("en-US");
+const one = n => (Math.round(n * 10) / 10).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const setText = (id, t) => { const n = $(id); if(n) n.textContent = t; };
+const setAll = (cls, t) => document.querySelectorAll("." + cls).forEach(n => { n.textContent = t; });
+
+/* ---------- drawing ---------- */
+
+const NS = "http://www.w3.org/2000/svg";
+function s(tag, attrs, parent){
+  const n = document.createElementNS(NS, tag);
+  for(const [k, v] of Object.entries(attrs || {})) if(v !== null && v !== undefined) n.setAttribute(k, v);
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function label(parent, x, y, str, attrs){
+  const t = s("text", { x, y, ...attrs }, parent);
+  t.textContent = str;
+  return t;
+}
+function widest(svg, strings, cls){
+  const g = s("g", {}, svg);
+  let w = 0;
+  for(const str of strings) w = Math.max(w, label(g, 0, 0, str, { class: cls || null }).getComputedTextLength());
+  g.remove();
+  return w;
+}
+// A step of 1, 2 or 5 times a power of ten that splits 0..max into about `count` parts.
+function niceStep(max, count){
+  const raw = Math.max(max, 1) / count, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  return [1, 2, 5, 10].map(k => k * p).find(st => st >= raw);
+}
+const scale = (d0, d1, r0, r1) => v => r0 + ((v - d0) / ((d1 - d0) || 1)) * (r1 - r0);
+
+// A chart's box: an <svg> sized to the container, and a tooltip kept inside the container.
+function frame(el, height, aria){
+  el.replaceChildren();
+  const width = Math.max(260, el.clientWidth || 600);
+  const svg = s("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": aria }, el);
+  const tip = document.createElement("div");
+  tip.className = "tip";
+  tip.hidden = true;
+  el.appendChild(tip);
+  const show = (event, lines) => {
+    tip.replaceChildren(...lines.map((line, i) => {
+      const n = document.createElement(i ? "span" : "b");
+      n.textContent = line;
+      return n;
+    }));
+    tip.hidden = false;
+    const box = el.getBoundingClientRect();
+    const x = event.clientX - box.left, y = event.clientY - box.top;
+    let left = x + 14;
+    if(left + tip.offsetWidth > el.clientWidth) left = Math.max(0, x - tip.offsetWidth - 14);
+    let top = y - tip.offsetHeight - 12;
+    if(top < 0) top = y + 16;
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  };
+  const hover = (node, lines) => {
+    node.addEventListener("pointermove", e => show(e, lines));
+    node.addEventListener("pointerdown", e => show(e, lines));
+    node.addEventListener("pointerleave", () => { tip.hidden = true; });
+  };
+  return { svg, width, hover };
+}
+function notAvailable(el, what){
+  const p = document.createElement("p");
+  p.className = "na";
+  p.textContent = `${what} aren't available in this build of the page.`;
+  el.replaceChildren(p);
+  el.style.minHeight = "0";
+}
+
+// Columns of two parts, the accent part at the foot, with a row of figures under the months.
+function columns(el, rows, o){
+  const H = o.height, top = 26, foot = 50;
+  const ticksMax = Math.max(...rows.map(r => r.total));
+  const step = niceStep(ticksMax, 4), max = Math.ceil(ticksMax / step) * step || step;
+  const yTicks = [];
+  for(let v = 0; v <= max; v += step) yTicks.push(v);
+  const { svg, width, hover } = frame(el, H, o.aria);
+  const left = Math.max(widest(svg, yTicks.map(int)), widest(svg, [o.rowLabel], "accent")) + 14;
+  const y = scale(0, max, H - foot, top);
+  for(const v of yTicks){
+    s("line", { x1: left, x2: width, y1: y(v), y2: y(v), class: v ? "grid" : "axis" }, svg);
+    label(svg, left - 8, y(v), int(v), { "text-anchor": "end", dy: "0.32em" });
+  }
+  const stepX = (width - left) / rows.length, bar = Math.min(72, stepX * 0.62);
+  rows.forEach((r, i) => {
+    const cx = left + stepX * (i + 0.5), x = cx - bar / 2;
+    const yLow = y(r.low), yTotal = y(r.total);
+    s("rect", { x, width: bar, y: yLow, height: Math.max(0, y(0) - yLow), class: "mark" }, svg);
+    const upper = yLow - yTotal;
+    if(r.total > r.low) s("rect", { x, width: bar, y: yTotal, height: Math.max(1.5, upper - (r.low > 0 && upper > 6 ? 2 : 0)), class: "mark-muted" }, svg);
+    label(svg, cx, yTotal - 8, o.top(r), { "text-anchor": "middle", class: "strong" });
+    label(svg, cx, H - foot + 18, stepX > 64 && (i === 0 || r.month.endsWith("-01")) ? `${monthTick(r.month)} ${r.month.slice(0, 4)}` : monthTick(r.month), { "text-anchor": "middle" });
+    label(svg, cx, H - foot + 38, o.row(r), { "text-anchor": "middle", class: "accent" });
+    hover(s("rect", { x: cx - stepX / 2, width: stepX, y: 0, height: H, class: "hit" }, svg), o.tip(r));
+  });
+  label(svg, left - 8, H - foot + 38, o.rowLabel, { "text-anchor": "end", class: "accent" });
+}
+
+// Horizontal bars, one row per item, with the figure at the end of each bar.
+function bars(el, rows, o){
+  const rowH = o.rowH, top = o.top || 4, H = top + rows.length * rowH + 4;
+  const { svg, width, hover } = frame(el, H, o.aria);
+  const left = widest(svg, rows.map(o.name)) + 12;
+  const valueW = widest(svg, rows.map(o.text), "strong") + 10;
+  const x = scale(0, o.max, left, Math.max(left + 40, width - valueW));
+  const barH = Math.min(18, rowH * 0.72);
+  if(o.before) o.before(svg, x, H);
+  rows.forEach((r, i) => {
+    const yMid = top + rowH * (i + 0.5);
+    label(svg, left - 10, yMid, o.name(r), { "text-anchor": "end", dy: "0.32em" });
+    s("rect", { x: left, y: yMid - barH / 2, height: barH, width: Math.max(2, x(o.value(r)) - left), rx: 2, class: o.muted && o.muted(r) ? "mark-muted" : "mark" }, svg);
+    label(svg, x(o.value(r)) + 6, yMid, o.text(r), { dy: "0.32em", class: "strong" });
+    hover(s("rect", { x: 0, width, y: yMid - rowH / 2, height: rowH, class: "hit" }, svg), o.tip(r));
+  });
+}
+
+/* ---------- the charts ---------- */
+
+function drawGrowth(d){
+  const el = $("growthChart"), m = d.monthEnds, g = d.geography;
+  if(!m.available || !m.months.length) return notAvailable(el, "Month-by-month figures");
+  const rows = m.months.map(r => ({ ...r, total: r.entries, low: r.beyond }));
+  const first = rows[0], last = rows[rows.length - 1];
+  columns(el, rows, {
+    height: 290,
+    aria: `Columns: organizations listed at the end of each month, from ${first.entries} in ${monthName(first.month)} to ${last.entries} in ${monthName(last.month)}. More than ${g.miles} miles from ${g.from}: ` +
+      rows.map(r => `${monthName(r.month)} ${r.beyond}`).join(", ") + ".",
+    top: r => int(r.entries),
+    row: r => int(r.beyond),
+    rowLabel: `${g.miles}+ miles`,
+    tip: r => [monthName(r.month), `${int(r.entries)} organizations`, `${int(r.beyond)} more than ${g.miles} miles out`, `${int(r.entries - r.beyond)} within ${g.miles} miles`],
+  });
+}
+
+function drawTowns(d){
+  const el = $("townsChart"), t = d.geography.towns;
+  if(!t.available || !t.list.length) return notAvailable(el, "Town figures");
+  const core = new Set(t.core);
+  bars(el, t.list, {
+    rowH: 18,
+    aria: `Bars: entries in each of ${t.list.length} cities and towns: ` + t.list.map(r => `${r.town} ${r.entries}`).join(", ") + ".",
+    name: r => r.town, value: r => r.entries, text: r => int(r.entries),
+    max: Math.max(...t.list.map(r => r.entries)),
+    muted: r => core.has(r.town),
+    tip: r => [r.town, `${int(r.entries)} ${r.entries === 1 ? "entry" : "entries"}`],
+  });
+}
+
+function drawNeeds(d){
+  const el = $("needsChart"), t = d.geography.towns, ring = d.geography;
+  if(!t.available) return notAvailable(el, "Town figures");
+  const rows = Object.entries(t.needs).map(([need, v]) => ({ need, ...v, beyond: (ring.needs[need] || {}).beyond }))
+    .sort((a, b) => b.pct - a.pct || a.need.localeCompare(b.need));
+  const all = t.all.pct;
+  bars(el, rows, {
+    rowH: 27, top: 24,
+    aria: `Bars: share of entries outside Boston and Cambridge for each need: ` + rows.map(r => `${r.need} ${r.pct}%`).join(", ") + `; all entries ${all}%.`,
+    name: r => cap(r.need), value: r => r.pct, text: r => `${r.pct}% · ${int(r.outside)} of ${int(r.total)}`,
+    max: Math.max(all, ...rows.map(r => r.pct)),
+    tip: r => [cap(r.need), `${int(r.outside)} of ${int(r.total)} entries outside Boston and Cambridge (${r.pct}%)`,
+      `${int(r.beyond || 0)} more than ${ring.miles} miles out`],
+    before: (svg, x, H) => {
+      s("line", { x1: x(all), x2: x(all), y1: 18, y2: H, class: "ref" }, svg);
+      label(svg, x(all), 11, `All entries ${all}%`, { "text-anchor": "middle" });
+    },
+  });
+  const low = [...rows].sort((a, b) => a.pct - b.pct).slice(0, 2);
+  setText("needsNote", `${cap(low[0].need)} and ${low[1].need} are the most concentrated: ${low[0].pct}% and ${low[1].pct}% of those entries sit outside the two cities, against ${all}% of all entries.`);
+}
+
+function drawFresh(d){
+  const el = $("freshChart"), f = d.freshness;
+  const rows = [{ month: d.month, pct: f.pct, within: f.within, now: true }, ...f.forecast];
+  const H = 270, top = 30, foot = 44;
+  const { svg, width, hover } = frame(el, H, `Line: share of entries checked in the last ${f.months} months: ` +
+    rows.map(r => `${monthName(r.month)} ${r.pct}%`).join(", ") + `, at ${f.rota.batch} checks a month.`);
+  const left = widest(svg, ["100%"]) + 14, right = 14;
+  const y = scale(0, 100, H - foot, top);
+  for(const v of [0, 25, 50, 75, 100]){
+    s("line", { x1: left, x2: width, y1: y(v), y2: y(v), class: v ? "grid" : "axis" }, svg);
+    label(svg, left - 8, y(v), `${v}%`, { "text-anchor": "end", dy: "0.32em" });
+  }
+  const x = scale(0, rows.length - 1, left + 12, width - right);
+  s("line", { x1: left, x2: width, y1: y(100), y2: y(100), class: "ref" }, svg);
+  label(svg, width, y(100) - 9, `${f.perMonthToHold} checks a month keep it here`, { "text-anchor": "end" });
+  const pts = rows.map((r, i) => [x(i), y(r.pct)]);
+  s("path", { d: `M${pts[0][0]},${y(0)} ` + pts.map(p => `L${p[0]},${p[1]}`).join(" ") + ` L${pts[pts.length - 1][0]},${y(0)} Z`, class: "area" }, svg);
+  s("path", { d: "M" + pts.map(p => p.join(",")).join(" L"), class: "line" }, svg);
+  rows.forEach((r, i) => {
+    s("circle", { cx: pts[i][0], cy: pts[i][1], r: r.now ? 6 : 4, class: r.now ? "mark" : "ring" }, svg);
+    if(i === 0 || r.pct !== rows[i - 1].pct){
+      label(svg, pts[i][0] + 7, pts[i][1] + 20, r.now ? `${r.pct}% now` : `${r.pct}%`, { class: "strong" });
+    }
+  });
+  const every = Math.max(1, Math.ceil(rows.length * 48 / (width - left)));
+  rows.forEach((r, i) => {
+    if(i % every) return;
+    label(svg, pts[i][0], H - foot + 18, monthTick(r.month), { "text-anchor": "middle" });
+    if(i === 0 || r.month.endsWith("-01")) label(svg, pts[i][0], H - foot + 34, r.month.slice(0, 4), { "text-anchor": "middle" });
+  });
+  rows.forEach((r, i) => {
+    const half = (x(1) - x(0)) / 2;
+    hover(s("rect", { x: pts[i][0] - half, width: half * 2, y: 0, height: H, class: "hit" }, svg),
+      [`${monthName(r.month)}${r.now ? ", now" : ", forecast"}`, `${r.pct}% checked in the last ${f.months} months`, `${int(r.within)} of ${int(f.total)} entries`]);
+  });
+}
+
+function drawRechecks(d){
+  const el = $("recheckChart"), rc = d.rechecks;
+  if(!rc.available || !rc.months.length) return notAvailable(el, "Check figures");
+  const pct = r => r.redated ? Math.round(100 * r.changed / r.redated) : 0;
+  const rows = rc.months.map(r => ({ ...r, total: r.redated, low: r.changed }));
+  columns(el, rows, {
+    height: 260,
+    aria: `Columns: entries re-checked each month, and how many needed an edit: ` +
+      rows.map(r => `${monthName(r.month)} ${r.changed} of ${r.redated}`).join(", ") + ".",
+    top: r => `${pct(r)}%`,
+    row: r => `${int(r.changed)} of ${int(r.redated)}`,
+    rowLabel: "Edited",
+    tip: r => [monthName(r.month), `${int(r.redated)} checked`, `${int(r.changed)} needed an edit (${pct(r)}%)`, `${int(r.redated - r.changed)} no change`],
+  });
+}
+
+function drawReview(d){
+  const el = $("reviewChart"), v = d.review;
+  if(!v.available) return notAvailable(el, "Review figures");
+  const items = v.items.filter(i => typeof i.hours === "number" && i.hours > 0);
+  if(!items.length) return notAvailable(el, "Review figures");
+  const kinds = [["issue", "Issues"], ["pull request", "Pull requests"]];
+  const laneH = 58, top = 28, foot = 28, H = top + laneH * kinds.length + foot;
+  const { svg, width, hover } = frame(el, H, `Dots: hours from opening to a decision for ${items.length} outside issues and pull requests, on a log scale. Median ${one(v.medianHours)} hours.`);
+  const left = widest(svg, kinds.map(k => k[1])) + 16;
+  const lo = Math.log10(0.25), hi = Math.log10(Math.max(48, Math.max(...items.map(i => i.hours)) * 1.4));
+  const x = h => left + 8 + ((Math.log10(Math.max(h, 0.25)) - lo) / (hi - lo)) * (width - left - 20);
+  const marks = [[1, "1 hour"], [24, "1 day"], [168, "1 week"], [720, "1 month"], [2160, "3 months"]]
+    .filter(([h]) => Math.log10(h) <= hi);
+  // Every mark gets its line; a label that would run into the one before it is left out.
+  let prevRight = -Infinity;
+  for(const [h, name] of marks){
+    s("line", { x1: x(h), x2: x(h), y1: top, y2: H - foot, class: "grid" }, svg);
+    const t = label(svg, x(h), H - 8, name, { "text-anchor": "middle" });
+    const w = t.getComputedTextLength();
+    let from = x(h) - w / 2;
+    if(x(h) + w / 2 > width){
+      t.setAttribute("text-anchor", "end");
+      t.setAttribute("x", Math.min(x(h), width));
+      from = Math.min(x(h), width) - w;
+    }
+    if(from < prevRight + 10){ t.remove(); continue; }
+    prevRight = from + w;
+  }
+  const xm = x(v.medianHours);
+  s("line", { x1: xm, x2: xm, y1: top - 8, y2: H - foot, class: "ref" }, svg);
+  const ml = label(svg, xm, top - 13, `Median ${one(v.medianHours)} hours`, { class: "strong" });
+  const mw = ml.getComputedTextLength();
+  ml.setAttribute("x", Math.min(width - mw, Math.max(left, xm - mw / 2)));
+  const r = 5.5;
+  kinds.forEach(([kind, name], k) => {
+    const mid = top + laneH * (k + 0.5);
+    label(svg, left - 12, mid, name, { "text-anchor": "end", dy: "0.32em" });
+    const placed = [];
+    items.filter(i => i.kind === kind).sort((a, b) => a.hours - b.hours).forEach(i => {
+      const cx = x(i.hours);
+      let cy = mid;
+      for(const o of [0, -1, 1, -2, 2]){
+        const yy = mid + o * (2 * r + 3);
+        if(!placed.some(p => Math.hypot(p[0] - cx, p[1] - yy) < 2 * r + 3)){ cy = yy; break; }
+      }
+      placed.push([cx, cy]);
+      s("circle", { cx, cy, r, class: k ? "ring" : "mark" }, svg);
+      const hrs = i.hours;
+      hover(s("circle", { cx, cy, r: 11, class: "hit" }, svg),
+        [`#${i.number}, ${i.kind}`, `Opened ${dayName(i.opened)}`, `${one(hrs)} hours to a decision${hrs >= 48 ? ` (${one(hrs / 24)} days)` : ""}`]);
+    });
+  });
+}
+
+/* ---------- the words ---------- */
+
+function fill(d){
+  const g = d.geography, t = g.towns, f = d.freshness, m = d.monthEnds, rc = d.rechecks, v = d.review;
+  setText("asofDate", dayName(d.generated));
+  $("asofDate").setAttribute("datetime", d.generated.slice(0, 10));
+  $("asof").hidden = false;
+  setAll("fresh-months", String(f.months));
+  setAll("ring-miles", String(g.miles));
+
+  const ends = m.available ? m.months : [];
+  const last = ends[ends.length - 1], before = ends[ends.length - 2];
+  setText("tEntries", int(d.entries));
+  setText("tEntriesNote", last && before ? `${last.entries - before.entries >= 0 ? "+" : "−"}${int(Math.abs(last.entries - before.entries))} in ${monthOnly(last.month)}` : "");
+
+  if(t.available){
+    const others = t.list.filter(r => !t.core.includes(r.town)).length;
+    setText("tOutside", `${t.all.pct}%`);
+    setText("tOutsideNote", `${int(t.all.outside)} of ${int(t.all.total)} entries, in ${int(others)} other cities and towns`);
+  } else {
+    setText("tOutside", "—");
+    setText("tOutsideNote", "Town figures aren't available in this build.");
+  }
+
+  setText("tFresh", `${f.pct}%`);
+  setText("tFreshNote", f.oldest ? `Oldest check: ${monthName(f.oldest)}` : "");
+
+  if(v.available && typeof v.medianHours === "number"){
+    $("tReview").replaceChildren(document.createTextNode(one(v.medianHours)), Object.assign(document.createElement("small"), { textContent: "hours" }));
+    setText("tReviewNote", `On ${int(v.total)} outside issues and pull requests since ${monthName(v.since)}`);
+  } else {
+    setText("tReview", "—");
+    setText("tReviewNote", "Review figures aren't available in this build.");
+  }
+
+  if(ends.length){
+    const first = ends[0];
+    setText("growthNote", `The atlas listed ${int(first.entries)} organizations at the end of ${monthName(first.month)}, its first month, and ${int(last.entries)} at the end of ${monthName(last.month)}. ` +
+      `In the same months, those more than ${g.miles} miles from ${g.from} went from ${int(first.beyond)} to ${int(last.beyond)}.`);
+  } else {
+    setText("growthNote", `${int(g.all.beyond)} of ${int(g.all.total)} entries sit more than ${g.miles} miles from ${g.from}.`);
+  }
+  const sw = g.statewide;
+  setText("statewide", sw && sw.total ? ` The atlas marks ${int(sw.total)} entries as serving the whole state, and ${int(sw.inside)} of them sit in Boston or Cambridge.` : "");
+  if(d.repo && /^[\w.-]+\/[\w.-]+$/.test(d.repo)){
+    const q = new URLSearchParams({ template: "suggest-entry.yml", title: "[New entry] ", labels: "new-entry" });
+    const a = $("suggestLink");
+    a.href = `https://github.com/${d.repo}/issues/new?${q}`;
+    a.target = "_blank";
+    a.rel = "noopener";
+  }
+
+  const drop = f.forecast.find(r => r.pct < f.pct);
+  const low = f.forecast.reduce((a, r) => (r.pct < a.pct ? r : a), f.forecast[0] || { pct: f.pct });
+  const lowAt = low && f.forecast.find(r => r.pct === low.pct);
+  setText("freshNote", (f.pct === 100 ? `Every entry was checked in the last ${f.months} months.` : `${f.pct}% of entries, ${int(f.within)} of ${int(f.total)}, were checked in the last ${f.months} months.`) +
+    ` The checks run on a rota of ${int(f.rota.batch)} entries a month.` +
+    (drop && lowAt ? ` At that pace, the share falls to ${lowAt.pct}% by ${monthName(lowAt.month)}, so keeping every entry inside ${f.months} months takes ${int(f.perMonthToHold)} checks a month.`
+      : ` At that pace, the share holds through ${monthName(f.forecast[f.forecast.length - 1].month)}.`));
+
+  setText("recheckNote", rc.available
+    ? `Since ${monthName(rc.since)}, ${int(rc.changed)} of ${int(rc.redated)} entries the team checked needed at least one edit, or ${rc.pct}%.`
+    : "Check figures aren't available in this build.");
+
+  setText("reviewNote", v.available
+    ? `People outside the team opened ${int(v.total)} issues and pull requests since ${monthName(v.since)}: ${int(v.issues)} issues and ${int(v.pulls)} pull requests. Half got a decision within ${one(v.medianHours)} hours` +
+      (v.open ? `, and ${int(v.open)} ${v.open === 1 ? "is" : "are"} open now.` : ", and none is open now.")
+    : "Review figures aren't available in this build.");
+}
+
+let DATA_ = null;
+function drawAll(){
+  if(!DATA_) return;
+  drawGrowth(DATA_); drawTowns(DATA_); drawNeeds(DATA_); drawFresh(DATA_); drawRechecks(DATA_); drawReview(DATA_);
+}
+
+async function start(){
+  let d;
+  try{
+    const res = await fetch("kpis.json", { cache: "no-store" });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    d = await res.json();
+    if(d.schema !== 1) throw new Error(`schema ${d.schema}`);
+  }catch(e){
+    $("error").hidden = false;
+    $("tiles").hidden = true;
+    document.querySelectorAll(".kpi").forEach(n => { n.hidden = true; });
+    return;
+  }
+  DATA_ = d;
+  fill(d);
+  // Labels are measured to size the margins, so wait for the brand fonts first.
+  try{ await document.fonts.ready; }catch(e){}
+  drawAll();
+  document.body.dataset.ready = "1";
+  let pending = 0, lastWidth = document.documentElement.clientWidth;
+  window.addEventListener("resize", () => {
+    if(document.documentElement.clientWidth === lastWidth) return;
+    lastWidth = document.documentElement.clientWidth;
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(drawAll);
+  });
+}
+start();
+</script>
+</body>
+</html>

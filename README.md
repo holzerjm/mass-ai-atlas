@@ -20,7 +20,9 @@ MA AI Hub, Red Hat & IBM).
 - 📇 **Directory** — search in your own words or by city, with category, need, stage, and date-added filters
 
 The [What's new page](https://the-open-accelerator.com/ecosystem/updates/) lists recent features,
-with a link to try each one, and new organizations by month. **Ask your own AI** writes a prompt
+with a link to try each one, and new organizations by month. [How the atlas is doing](https://the-open-accelerator.com/ecosystem/kpis/)
+shows the atlas's own measures: how far it reaches beyond Boston and Cambridge, how recently its entries
+were checked, what the checks find, and how soon contributors hear back. **Ask your own AI** writes a prompt
 for the assistant you already use, so it can answer from the atlas's data. The atlas runs no AI itself.
 [3D Lenses](https://the-open-accelerator.com/ecosystem/atlas3d.html) shows on a 3D map how complete
 the atlas's record of each organization is, with a link from every gap to the line of data behind it.
@@ -111,6 +113,7 @@ data/updates.yml                  what a visitor would notice, for the What's ne
 data/*.schema.yml                 JSON Schemas for the data files
 credits/index.html                the credits page, which reads data/credits.yml
 updates/index.html                What's new, which reads data/updates.yml and data/entities.yml
+kpis/index.html                   How the atlas is doing, which reads kpis/kpis.json (built at deploy)
 atlas-data.js                     shared loader: parses data/*.yml + validates against
                                   the schemas (used by index.html and scripts/)
 package.json                      npm deps for the scripts (js-yaml, Ajv) — `npm ci`
@@ -124,6 +127,8 @@ scripts/digest.js                 the monthly digest: new organizations, new fea
 scripts/feed.js, build-feed.js    What's new as an Atom feed, built at deploy into updates/feed.xml
 test/feed.test.js, digest.test.js tests for the feed and the digest (node --test, offline)
 test/kpi.test.js                  tests for scripts/kpi.js (node --test, offline)
+scripts/build-kpis.js             the KPI page's figures, built at deploy into kpis/kpis.json
+test/build-kpis.test.js           tests for scripts/build-kpis.js (node --test, offline)
 scripts/precheck.js               advice on a pull request's changed entries (website, pin, town, duplicate, date)
 scripts/probe.js, scripts/geo.js  one URL's health, and Census Bureau lookups, for the checks above
 test/precheck.test.js             tests for scripts/precheck.js (node --test, offline)
@@ -172,7 +177,7 @@ Columns/fields include name, category, location, city or town, lat/lng, website,
 description, tags, founder stages and the month a maintainer last verified the entry.
 
 To regenerate locally: `node scripts/export-json.js`, `node scripts/export-csv.js`,
-`node scripts/export-ai.js`, and `node scripts/build-feed.js`.
+`node scripts/export-ai.js`, `node scripts/build-feed.js`, and `node scripts/build-kpis.js`.
 
 **Methodology:** every entry is checked by a human against the organization's own
 website plus an independent source before it ships, and re-verified on a rolling

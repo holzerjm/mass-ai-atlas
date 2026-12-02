@@ -55,6 +55,13 @@ function eventsFixture(){
   };
 }
 
+// kpis/kpis.json is built at deploy by scripts/build-kpis.js and is not in git either, so tests
+// get a saved run: tests/fixtures/kpis.json, the run of 2026-12-02 with every part available. A
+// fresh copy each time, so a test that changes it changes only its own.
+function kpisFixture(){
+  return JSON.parse(fs.readFileSync(path.join(__dirname, "..", "fixtures", "kpis.json"), "utf8"));
+}
+
 // WebKit raises a failed cross-origin fetch as an uncaught error in the page, "Fetch API cannot
 // load <url> due to access control checks.", where Chromium only logs a failed request. MapLibre
 // fetches the map's fonts and tiles from OpenFreeMap that way, so a blip on that server failed
@@ -82,10 +89,12 @@ const test = base.test.extend({
   newBanner: [false, { option: true }],
   // "fixture" | "missing" — what the page gets when it asks for events.json.
   eventsFeed: ["fixture", { option: true }],
+  // "fixture" | "missing" | a result object — what the KPI page gets when it asks for kpis.json.
+  kpisFeed: ["fixture", { option: true }],
   // Same-origin URLs a test deliberately makes fail (regexes).
   expectedHttpErrors: [[], { option: true }],
 
-  page: async ({ page, firstVisit, newBanner, eventsFeed, expectedHttpErrors, baseURL }, use, testInfo) => {
+  page: async ({ page, firstVisit, newBanner, eventsFeed, kpisFeed, expectedHttpErrors, baseURL }, use, testInfo) => {
     if(!firstVisit){
       await page.addInitScript(() => { try{ localStorage.setItem("toa-atlas-tour", "done"); }catch(e){} });
     }
@@ -95,6 +104,10 @@ const test = base.test.extend({
     await page.route("**/events.json*", route => eventsFeed === "missing"
       ? route.fulfill({ status: 404, contentType: "text/plain", body: "File not found" })
       : route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(eventsFixture()) }));
+    await page.route("**/kpis/kpis.json*", route => kpisFeed === "missing"
+      ? route.fulfill({ status: 404, contentType: "text/plain", body: "File not found" })
+      : route.fulfill({ status: 200, contentType: "application/json",
+        body: JSON.stringify(typeof kpisFeed === "object" ? kpisFeed : kpisFixture()) }));
 
     // The error guard. Uncaught exceptions always fail the test. So does any
     // failed same-origin request: those are files this repo ships (data/*.yml,
@@ -143,4 +156,4 @@ async function waitForApp(page){
   await page.waitForFunction(n => typeof markers === "object" && Object.keys(markers).length === n, DATA.length);
 }
 
-module.exports = { test, expect: base.expect, ROOT, ATLAS, DATA, byId, metersBetween, eventsFixture, waitForApp, isTileFetchError, isTileFetchPageError };
+module.exports = { test, expect: base.expect, ROOT, ATLAS, DATA, byId, metersBetween, eventsFixture, kpisFixture, waitForApp, isTileFetchError, isTileFetchPageError };

@@ -344,6 +344,21 @@ A figure that reads **not available** says why: the re-checks need the repositor
 history, and the review figures need GitHub to answer. The others still stand. Trouble
 with the KPIs never holds back or changes the health report, which has already gone out.
 
+### The KPI page
+
+The same figures are public at `/ecosystem/kpis/`, "How the atlas is doing", linked from the
+atlas's footer. The page, `kpis/index.html`, is hand-written. It draws `kpis/kpis.json`, which
+the deploy writes with `node scripts/build-kpis.js` and which is not in git: the same result as
+`node scripts/kpi.js --json`, plus the repository its "Suggest it" link opens an issue in. So
+the page changes with each deploy, not each month, and it gives the date of the run it shows.
+To see it with today's figures, run the script and open the page from a local server.
+
+It shows what the Slack message shows, with the same cautions beside each figure. It works out
+nothing of its own beyond differences and the two lowest shares, and a part the run couldn't
+count says so where it would be. Its colors are The Open Accelerator's palette: one bright and
+deep pair per section, the bright on the dark theme and the deep on the light one.
+`tests/kpis.spec.js` checks the figures, the colors and the fit on a phone.
+
 ---
 
 ## Founder pathways
