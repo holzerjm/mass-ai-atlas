@@ -21,20 +21,60 @@
 
 name: Monthly health check
 
+# GitHub says a scheduled run at the start of an hour can be delayed, and dropped when it is busy.
+# This one ran at 13:00 UTC and came hours late each month, then on Dec. 1, 2026 not at all: no
+# health report, KPIs or digest until someone ran it by hand the next day. So it runs off the hour,
+# and the 2nd and 3rd are second chances that go ahead only if no check has succeeded this month.
 on:
   schedule:
-    - cron: "0 13 1 * *"   # 1st of the month, 13:00 UTC (~9am Boston)
+    - cron: "17 13 1 * *"   # the 1st, 13:17 UTC: 8:17am EST, 9:17am EDT
+    - cron: "17 13 2 * *"   # second chances: the gate below lets these run only if
+    - cron: "17 13 3 * *"   # no run of this workflow has succeeded yet this month
   workflow_dispatch:
 
 jobs:
-  health:
-    # This repository is also a GitHub template. A copy made from it is a new repo
-    # with Actions enabled but none of TOA's deploy target, Slack webhooks or bot
-    # credentials, so this job could only fail there. Skip it instead of handing a
-    # team a red X they did not cause. Upstream, nothing changes.
-    # NOTE: if the atlas ever moves to a TOA organization, update this slug or the
-    # job stops running here too. It is the only place the slug is hardcoded.
+  # A scheduled run goes ahead only if no run of this workflow has succeeded yet this month (UTC),
+  # so a second chance never posts a second report. Run by hand, it always goes ahead. If GitHub
+  # can't say, it goes ahead too: a report twice is better than a month with none.
+  gate:
     if: github.repository == 'holzerjm/mass-ai-atlas'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - name: Has this month's check already run?
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "schedule" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "Started by hand ($EVENT): going ahead."; exit 0
+          fi
+          MONTH=$(date -u +%Y-%m)
+          if DONE=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow monthly-health.yml --status success --limit 30 \
+                      --json databaseId,createdAt \
+                      --jq "[.[] | select(.createdAt | startswith(\"$MONTH\")) | select(.databaseId != $GITHUB_RUN_ID)] | length"); then
+            if [ "$DONE" -gt 0 ]; then
+              echo "run=false" >> "$GITHUB_OUTPUT"; echo "A check already succeeded in $MONTH ($DONE run(s)): skipping."; exit 0
+            fi
+            echo "No check has succeeded in $MONTH yet: going ahead."
+          else
+            echo "::warning::Couldn't list this month's runs; going ahead rather than risk a month with no report."
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
+  health:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    # The repository check is on the gate above. This repository is also a GitHub template: a
+    # copy made from it has Actions enabled but none of TOA's deploy target, Slack webhooks or bot
+    # credentials, so this job could only fail there. The gate skips there, and this job with it.
+    # NOTE: if the atlas ever moves to a TOA organization, update that slug or the check stops
+    # running here too. It is the only place the slug is hardcoded.
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
