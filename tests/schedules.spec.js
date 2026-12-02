@@ -12,10 +12,28 @@ const flows = fs.readdirSync(DIR).filter(f => /\.ya?ml$/.test(f))
   .map(f => ({ file: f, wf: yaml.load(fs.readFileSync(path.join(DIR, f), "utf8")) }));
 const on = wf => wf.on ?? wf[true];   // YAML 1.1 reads a bare "on" as true
 
+// Whether a cron minute field ever fires at minute 0. Not only "0": a list ("0,17"), a range
+// ("0-5"), "*", and a step from 0 ("*/15", "0/20") all do; "7/15" (7, 22, 37, 52) doesn't.
+function firesOnTheHour(field){
+  return field.split(",").some(part => {
+    const [base, stepText] = part.split("/");
+    const step = stepText === undefined ? 1 : Number(stepText);
+    const [from, to] = base === "*" ? [0, 59] : base.includes("-") ? base.split("-").map(Number)
+      : [Number(base), stepText === undefined ? Number(base) : 59];
+    for(let m = from; m <= to; m += step) if(m === 0) return true;
+    return false;
+  });
+}
+
+test("a cron minute field that ever fires at minute 0 is caught, however it is written", () => {
+  for(const f of ["0", "00", "0,17", "17,0", "*", "*/15", "*/7", "0-5", "0/20"]) expect(firesOnTheHour(f), f).toBe(true);
+  for(const f of ["7", "17", "5-10", "7/15", "30/30", "7,22,37,52"]) expect(firesOnTheHour(f), f).toBe(false);
+});
+
 test("no workflow is scheduled at the start of an hour", () => {
   const crons = flows.flatMap(({ file, wf }) => ((on(wf) || {}).schedule || []).map(s => ({ file, cron: s.cron })));
   expect(crons.length, "no workflow has a schedule, so this test finds nothing").toBeGreaterThan(0);
-  expect(crons.filter(c => c.cron.trim().split(/\s+/)[0] === "0")).toEqual([]);
+  expect(crons.filter(c => firesOnTheHour(c.cron.trim().split(/\s+/)[0]))).toEqual([]);
 });
 
 test("the monthly health check has second chances, and a gate that lets only one run post", () => {
