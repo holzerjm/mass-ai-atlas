@@ -333,6 +333,9 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | it carries an entry's first move, and only where the entry has one | an assistant asked "what do I do first?" finding nothing and making it up, or a line appearing on an entry that has none. The file must also say how many entries have one |
 | | it stays compact | the file growing until web tools cut it |
 | | it says the town and who serves the whole state | an assistant holding only this file not knowing where a "Kendall Sq" address is, or that a state program serves founders far from its pin. A line must carry `town:` exactly when the address leaves the town out, and "serves all of Massachusetts" exactly on the marked entries |
+| `schedules.spec.js` | a cron minute field that ever fires at minute 0 is caught, however it is written | a schedule written as `0,17`, `*/15` or `*` slipping past the check below, which reads the minute field with this. `7/15` (minutes 7, 22, 37 and 52) must pass |
+| | no workflow is scheduled at the start of an hour | a scheduled run GitHub drops. On Dec. 1, 2026 it dropped the monthly health check, set for 13:00 UTC, and the month's report, KPIs and digest waited a day |
+| | the monthly health check has second chances, and a gate that lets only one run post | a month with no report, or a second chance that posts the report twice. The gate must read this workflow's own runs, leave its own run out, and go ahead when run by hand or when it can't tell |
 | `updates.spec.js` | every update, newest first | the page drifting from `data/updates.yml`, or a date out of order |
 | | every Try it link lands inside the atlas | a `try` link pointing at something that isn't there. A pathway link must open that pathway, and a checklist link must open that checklist |
 | | a Try it link on the page opens what it says | the page building the wrong address from a `try` value |
