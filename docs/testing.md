@@ -358,6 +358,15 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | closing the tour right after a press keeps it closed | a step asked for just before Skip or Esc drawing itself after the tour closed. Until 2026-11 that brought the card back reading "0 / 5", and Esc no longer closed it |
 | | the tour without pathways | the Journey step pointing at nothing. It falls back to the stages |
 | | the updates page fits a phone | a long name forcing the page sideways at 390 px |
+| `kpis.spec.js` | the KPI page shows the run's figures in its four tiles | the page drifting from `kpis.json`. `kpis.json` is built at deploy and not in git, so the tests give the page a saved run, `tests/fixtures/kpis.json`, and read what they expect from that same file |
+| | every chart draws every row of the run | a month end, a town, a need, a month of checks or a submission missing from its chart, or a chart with no text alternative for a screen reader |
+| | the sentences say what the run says | a sentence quoting a figure the run doesn't hold |
+| | the suggest link opens a new-entry issue in the repository the run names | a copy of the atlas sending suggestions to the repository it was copied from |
+| | a run without git history or GitHub says so where each missing part would be, and draws the rest | an empty chart, or a dash with no reason, when the deploy couldn't read the history or GitHub |
+| | no `kpis.json`: the page says the figures didn't load | empty tiles and charts with no word of why |
+| | at 375 × 667 in both themes and at 1024 × 768, nothing runs off the side and no chart label covers another | a label cut off or printed over another. Text in a chart never wraps, so a narrow window is where it breaks: the review chart's time labels collided at 375 px until the page learned to leave one out |
+| | each section wears one pair of The Open Accelerator's colors, in both themes | an off-palette color, or a section mixing pairs. Each section takes one bright and deep pair, the bright on the dark theme's Jet and the deep on the light theme's Putty |
+| | both footers link to the KPI page | the events page's copy of the footer pointing one folder too deep. `scripts/build-events-page.js` rewrites that link |
 | `atlas3d.spec.js` | 3D Lenses loads and puts every entry on the map | `atlas3d.html` breaking without anyone noticing: it is a page of its own, linked from the corner of the atlas map, and no other test loads it. Every entry must be either its own pin or a member of exactly one group, and the legend's three confidence rows must count every entry once |
 | | an entry's card describes the atlas's record and links each signal to its line of data | the score being worded as a judgment of the organization again (the review of #79: it measures how complete the atlas's record is), and a signal's source link drifting off the entry. Every `entities.yml#L<n>` link on the card must land inside that entry's block |
 | | an event the feed says an entry hosts shows as a fact | the events feed's `atlasId` being ignored, so an event an entry hosts is shown as an inferred name match |
@@ -423,7 +432,7 @@ WCAG 2.0/2.1 A and AA rules on: the map, galaxy, journey and directory views,
 an open entry drawer, a closed program's and a funder's drawer, the drawer of an entry with a first
 move, Compare, a founder pathway with open and closed programs, a pathway's checklist, a shared shortlist with a first move in it,
 the first-visit tour card, the what's-new banner, the Ask your own AI dialog, the events page,
-the credits page and the updates page, each in both the dark and the light theme; and the galaxy's keyboard
+the credits page, the updates page and the KPI page, each in both the dark and the light theme; and the galaxy's keyboard
 list and search with a category open and results showing, in the dark theme.
 
 **Each scan waits for CSS transitions to end.** A scan that lands inside one measures
@@ -511,7 +520,7 @@ the list of towns it counts by, have tests that need no browser and no network. 
 built-in runner runs them in a few seconds:
 
 ```sh
-node --test test/kpi.test.js
+node --test test/kpi.test.js test/build-kpis.test.js
 node --test test/precheck.test.js
 node --test test/feed.test.js test/digest.test.js
 ```
@@ -556,7 +565,7 @@ there either.
 
 | Workflow | Job | What it does |
 |---|---|---|
-| Validate atlas data | `validate` | `node scripts/validate.js`; then `node scripts/lint-copy.js`, which fails if user-visible copy in `index.html`, `events/index.html`, `README.md` or `HACKATHON.md` hand-types an organisation count or a curation month; then `node scripts/build-events-page.js`, failing if the rebuilt `events/index.html` differs from the committed one (run that script and commit what it writes) or the generator can no longer run; then `node scripts/loader-version.js`, failing if the version in `index.html`'s or `atlas3d.html`'s `atlas-data.js?v=` no longer matches the file (run it with `--write` and commit the pages it updates); then `node --test test/kpi.test.js`, the [script tests](#script-tests-test), and `node --test test/precheck.test.js`; then `node scripts/stale.js` as a freshness report, which is informational and never fails the build |
+| Validate atlas data | `validate` | `node scripts/validate.js`; then `node scripts/lint-copy.js`, which fails if user-visible copy in `index.html`, `events/index.html`, `README.md` or `HACKATHON.md` hand-types an organisation count or a curation month; then `node scripts/build-events-page.js`, failing if the rebuilt `events/index.html` differs from the committed one (run that script and commit what it writes) or the generator can no longer run; then `node scripts/loader-version.js`, failing if the version in `index.html`'s or `atlas3d.html`'s `atlas-data.js?v=` no longer matches the file (run it with `--write` and commit the pages it updates); then `node --test test/kpi.test.js test/build-kpis.test.js`, the [script tests](#script-tests-test), and `node --test test/precheck.test.js`; then `node scripts/stale.js` as a freshness report, which is informational and never fails the build |
 | Validate atlas data | `pre-check (advice only)` | On a pull request: `node scripts/precheck.js` on the entries it changes. It answers 5 of the 8 questions in MAINTAINING.md's checklist (the website, the pin, the town, a duplicate, the date), reads public websites and the Census Bureau's geocoder, and writes to the job summary. A warning also marks its line in `data/entities.yml`. `continue-on-error`, with a limit of 8 minutes, so it can't fail a build or hold up `validate` |
 | Browser tests | `e2e (1 of 2)`, `e2e (2 of 2)`, `webkit, report only (1 of 2)`, `webkit, report only (2 of 2)` | Four jobs at once: each browser runs half the suite per job with `npm run test:e2e -- --shard=N/2`, with `ATLAS_BROWSER` set to `chromium` or `webkit`, inside Playwright's image (`mcr.microsoft.com/playwright`, both browsers and their system libraries built in, its tag kept equal to `@playwright/test`'s version); on failure each uploads `playwright-report/` as **playwright-report-1** or **-2**, or **playwright-report-webkit-1** or **-2**, kept 7 days |
 

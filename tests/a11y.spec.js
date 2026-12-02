@@ -105,6 +105,9 @@ const SCANS = [
     prepare: page => page.locator("#askRules summary").click() },
   { name: "updates page", url: "./updates/", updates: true },
   { name: "updates page (light theme)", url: "./updates/", updates: true, theme: "light" },
+  // the KPI page, drawn from the saved run in tests/fixtures/kpis.json
+  { name: "KPI page", url: "./kpis/", kpis: true },
+  { name: "KPI page (light theme)", url: "./kpis/", kpis: true, theme: "light" },
   // the banner that shows a returning visitor the newest update
   { name: "what's-new banner", url: "./", newBanner: true, include: "#newBanner" },
   { name: "what's-new banner (light theme)", url: "./", newBanner: true, include: "#newBanner", theme: "light" },
@@ -165,6 +168,9 @@ for(const scan of SCANS){
         await expect(page.locator("#list .ev").first()).toBeVisible();
       } else if(scan.updates){
         await expect(page.locator("#months .month").first()).toBeVisible();
+      } else if(scan.kpis){
+        // the page marks itself ready once every chart is drawn
+        await expect(page.locator("body[data-ready='1']")).toBeAttached();
       } else if(scan.credits){
         // wait for the cards and the timeline, which render from data/credits.yml
         await expect(page.locator("#cards .card").first()).toBeVisible();

@@ -25,8 +25,9 @@ on:
     branches: [main]
     # What the steps below upload, and the scripts that build some of it: a change to one of
     # those changes a deployed file (atlas.json, atlas.csv, atlas-ai.txt, the share pages, the
-    # events page, the What's new feed), so it deploys. tests/deploy-filter.spec.js checks that
-    # this list names every script the build steps run, and what those scripts require.
+    # events page, the What's new feed, the KPI page's figures), so it deploys.
+    # tests/deploy-filter.spec.js checks that this list names every script the build steps run,
+    # and what those scripts require.
     paths:
       - "index.html"
       - "atlas3d.html"
@@ -36,15 +37,19 @@ on:
       - "events/**"
       - "credits/**"
       - "updates/**"
+      - "kpis/**"
       - "scripts/build-events-page.js"
       - "scripts/build-feed.js"
+      - "scripts/build-kpis.js"
       - "scripts/build-pages.js"
       - "scripts/export-ai.js"
       - "scripts/export-csv.js"
       - "scripts/export-json.js"
       - "scripts/feed.js"
+      - "scripts/kpi.js"
       - "scripts/load-data.js"
       - "scripts/today.js"
+      - "scripts/towns.js"
   workflow_dispatch:
 
 # One deploy at a time. Without this, two quick merges start two runs that upload
@@ -96,6 +101,15 @@ jobs:
       # atlas.json; the rsync of updates/ below uploads it with the page.
       - name: Build the What's new feed
         run: node scripts/build-feed.js
+      # kpis/kpis.json, the figures the KPI page draws: the same result as `node scripts/kpi.js
+      # --json`. Built here and never committed, like the feed. The full history checked out
+      # above gives it the re-checks and month ends, and the job's token the review figures (it
+      # only reads the public issue and pull request lists). Without either, those parts read
+      # "not available", the page says so, and the step still passes.
+      - name: Build the KPI page's figures
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/build-kpis.js
       - name: Set up SSH
         run: |
           mkdir -p ~/.ssh
@@ -116,12 +130,15 @@ jobs:
           # entries' share pages clean up without touching anything else
           rsync -avz --delete -e "ssh -i ~/.ssh/id_deploy" site-pages/e/ \
             "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/e/"
-          # the credits and updates pages. Their data, data/credits.yml and data/updates.yml,
-          # went up with data/ above. Last, so a failure here leaves every other file in place.
+          # the credits, updates and KPI pages. The first two read data/credits.yml and
+          # data/updates.yml, which went up with data/ above; the KPI page reads its kpis.json,
+          # which goes up with it. Last, so a failure here leaves every other file in place.
           rsync -avz -e "ssh -i ~/.ssh/id_deploy" credits/ \
             "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/credits/"
           rsync -avz -e "ssh -i ~/.ssh/id_deploy" updates/ \
             "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/updates/"
+          rsync -avz -e "ssh -i ~/.ssh/id_deploy" kpis/ \
+            "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/kpis/"
 
       - name: Notify Slack (deployed)
         if: success()

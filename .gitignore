@@ -19,3 +19,6 @@ node_modules/
 # Playwright output (run: npm run test:e2e)
 test-results/
 playwright-report/
+
+# The KPI page's figures (run: node scripts/build-kpis.js); the deploy builds them
+kpis/kpis.json
