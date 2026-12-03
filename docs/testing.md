@@ -336,6 +336,7 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | `schedules.spec.js` | a cron minute field that ever fires at minute 0 is caught, however it is written | a schedule written as `0,17`, `*/15` or `*` slipping past the check below, which reads the minute field with this. `7/15` (minutes 7, 22, 37 and 52) must pass |
 | | no workflow is scheduled at the start of an hour | a scheduled run GitHub drops. On Dec. 1, 2026 it dropped the monthly health check, set for 13:00 UTC, and the month's report, KPIs and digest waited a day |
 | | the monthly health check has second chances, and a gate that lets only one run post | a month with no report, or a second chance that posts the report twice. The gate must read this workflow's own runs, leave its own run out, and go ahead when run by hand or when it can't tell |
+| | the deploy also runs on the 1st, after the health check, so the KPI page moves to the new month | a month with no merge leaving the KPI page on last month's figures and forecast. The deploy must still run on a merge and by hand, skip a copy made from the template, build and upload `kpis/`, and post to Slack on a scheduled run only when it fails, saying it was the monthly run |
 | `updates.spec.js` | every update, newest first | the page drifting from `data/updates.yml`, or a date out of order |
 | | every Try it link lands inside the atlas | a `try` link pointing at something that isn't there. A pathway link must open that pathway, and a checklist link must open that checklist |
 | | a Try it link on the page opens what it says | the page building the wrong address from a `try` value |
@@ -679,7 +680,8 @@ for it instead of uploading alongside it, and a newer run never cancels one
 that is running. GitHub keeps one waiting run per group, so a newer run
 replaces a waiting one. That loses no change, since the newer run deploys a
 later `main`, but the replaced push's commits are missing from the Slack
-summary. A deploy run normally takes about 20 seconds, and `timeout-minutes: 15`
+summary. The monthly scheduled run posts no summary at all, so a push it
+replaces goes live without one. A deploy run normally takes about 20 seconds, and `timeout-minutes: 15`
 stops one whose upload hangs, so it cannot hold the group, and every deploy
 behind it, for GitHub's default limit of six hours.
 

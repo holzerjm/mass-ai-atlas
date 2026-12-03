@@ -1,7 +1,9 @@
 # Hands-off deploys: rsync the atlas to the web server on every merge to main
 # that matches the paths filter below, so accepted community PRs go live
 # automatically. Can also be run manually from the Actions tab
-# (workflow_dispatch), e.g. to test the pipeline.
+# (workflow_dispatch), e.g. to test the pipeline. It also runs by itself on the
+# 1st of each month, so the KPI page's figures move to the new month even when
+# nothing was merged (see the schedule below).
 #
 # Repository secrets (Settings → Secrets and variables → Actions):
 #   DEPLOY_SSH_KEY     dedicated private key authorized on the server
@@ -50,6 +52,17 @@ on:
       - "scripts/load-data.js"
       - "scripts/today.js"
       - "scripts/towns.js"
+  # The KPI page's figures (kpis/kpis.json) are built here and count by the month, so in a month
+  # with no merge the page would keep last month's. A scheduled run deploys main as it stands.
+  # That rebuilds them, and the other files built from the date: atlas-ai.txt's open deadlines,
+  # the What's new feed's finished months, atlas.json's timestamp. Everything else it uploads is
+  # already live. It runs after the monthly health check (13:17 UTC), so the page and that check's
+  # KPI message count the same day. Off the hour, as GitHub can drop a run set for the start of
+  # one; the 2nd is a second chance, and a second deploy of the same main changes only those
+  # date-built files.
+  schedule:
+    - cron: "47 13 1 * *"   # the 1st, 13:47 UTC: 8:47am EST, 9:47am EDT
+    - cron: "47 13 2 * *"   # the 2nd, in case GitHub dropped the 1st
   workflow_dispatch:
 
 # One deploy at a time. Without this, two quick merges start two runs that upload
@@ -57,7 +70,8 @@ on:
 # the older commit. cancel-in-progress stays false so no upload stops halfway.
 # GitHub keeps one waiting run per group: a newer run replaces a waiting one,
 # which loses no change (it deploys a later main) but leaves the replaced push's
-# commits out of the Slack summary.
+# commits out of the Slack summary. A scheduled run posts no summary at all, so a
+# push it replaces goes live without one.
 concurrency:
   group: deploy-atlas
   cancel-in-progress: false
@@ -140,8 +154,10 @@ jobs:
           rsync -avz -e "ssh -i ~/.ssh/id_deploy" kpis/ \
             "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/kpis/"
 
+      # Not for a scheduled run: it deploys nothing anyone changed, and "Mass AI Atlas updated"
+      # every month would teach the channel to skim these. A scheduled run that fails still posts.
       - name: Notify Slack (deployed)
-        if: success()
+        if: success() && github.event_name != 'schedule'
         continue-on-error: true
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -220,6 +236,7 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           RSYNC_OUTCOME: ${{ steps.rsync.outcome }}
           JOB_STATUS: ${{ job.status }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           [ -z "$SLACK_WEBHOOK_URL" ] && { echo "SLACK_WEBHOOK_URL not set — skipping"; exit 0; }
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
@@ -245,7 +262,9 @@ jobs:
               NEXT="" ;;
           esac
           WHY=""
-          if [ "$JOB_STATUS" = "cancelled" ]; then WHY="The run was cancelled or hit its time limit. "; fi
+          # The subject above is main's latest commit, which a scheduled run did not bring. Say what it was.
+          if [ "$EVENT_NAME" = "schedule" ]; then WHY="This was the monthly run that rebuilds the KPI page's figures. "; fi
+          if [ "$JOB_STATUS" = "cancelled" ]; then WHY="${WHY}The run was cancelled or hit its time limit. "; fi
           jq -n --arg subject "$SUBJECT" --arg run "$RUN_URL" --arg why "$WHY" --arg state "$STATE" --arg next "$NEXT" '
             {text: "🚨 Mass AI Atlas deploy FAILED",
              blocks: [

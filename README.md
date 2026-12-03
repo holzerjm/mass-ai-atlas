@@ -144,7 +144,7 @@ scripts/trigger-weekly-events.sh  server-side cron that starts the weekly refres
 scripts/sync-to-site.sh           manual deploy fallback (CI normally deploys on merge)
 .github/ISSUE_TEMPLATE/           suggest & flag forms
 .github/workflows/validate.yml    CI validation + freshness summary on every data PR
-.github/workflows/deploy.yml      auto-deploy to the live site + Slack notification
+.github/workflows/deploy.yml      auto-deploy to the live site + Slack notification; also on the 1st, for the KPI page
 .github/workflows/suggest-to-pr.yml  the suggestion bot (maintainer-gated, drafts PRs)
 .github/workflows/weekly-events.yml  Monday 7am ET events refresh + Slack post
 .github/workflows/e2e.yml         browser tests on every pull request and push to main
