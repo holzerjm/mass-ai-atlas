@@ -334,7 +334,8 @@ Right after the health report, the same action posts a second message, **Atlas K
 It is the output of `node scripts/kpi.js`, which you can run yourself at any time (add
 `--offline` to leave GitHub out). The full figures are in the action's job summary.
 Nothing is stored: today's figures come from `data/`, the history from git, and the
-review figures from this repository's own issues and pull requests.
+review figures from this repository's own issues and pull requests, plus the few that
+GitHub no longer lists (see **Review** below).
 
 Each figure is printed with what it hides, because each one misleads on its own:
 
@@ -343,7 +344,7 @@ Each figure is printed with what it hides, because each one misleads on its own:
 | **Geography** | Entries whose `town` is neither Boston nor Cambridge, then entries whose pin is more than 25 miles from Boston City Hall. Each with and without companies and corporate labs. | A pin is where an organization sits, not whom it serves: a statewide program counts in the town its office is in. So the message also says how many entries are marked `statewide`, and how many of those sit in the two cities. And outside the two cities isn't far from them. Somerville and Brookline count as outside, which is why the 25-mile figure follows. |
 | **Freshness** | Entries checked within six months, counted the way `stale.js` counts. | While the oldest check is younger than six months, it reads 100% whatever anyone does. So it comes with a forecast: what it will read on the 1st of each coming month if every month's queue is checked. |
 | **Re-checks** | From git: each time an entry's `lastVerified` moved forward, and whether anything else in that entry changed in the same commit. | It includes entries fixed because someone already knew they were wrong, so it runs high. If it says **no entry was re-checked** last month, the queue was skipped. |
-| **Review** | Issues and pull requests from anyone but a maintainer or a bot: how many a machine checked, how many it prepared, how many it decided. | **Machine-decided has to read 0.** Nothing is published without a maintainer. If it doesn't, the message names the issue or pull request to look at. |
+| **Review** | Issues and pull requests from anyone but a maintainer or a bot: how many a machine checked, how many it prepared, how many it decided. | **Machine-decided has to read 0.** Nothing is published without a maintainer. If it doesn't, the message names the issue or pull request to look at. GitHub stops listing a submission when its author's account is gone, as it did with #69 in November 2026, so `UNLISTED` in `scripts/kpi.js` keeps each one as it was last read. If the message says **GitHub no longer lists** a number, look it up in your notes or the git log. If it was an outside submission, add a record to `UNLISTED`. If it was spam a maintainer deleted, leave it out. |
 
 A figure that reads **not available** says why: the re-checks need the repository's full
 history, and the review figures need GitHub to answer. The others still stand. Trouble
