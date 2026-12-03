@@ -33,7 +33,9 @@
  *             entries fixed because they were already known to be wrong, so it runs high.
  * REVIEW      Issues and pull requests from anyone but a maintainer or a bot: how many a
  *             machine checked, how many a machine prepared, how many a machine decided.
- *             The last is 0 by rule: nothing is published without a maintainer.
+ *             The last is 0 by rule: nothing is published without a maintainer. One that
+ *             GitHub stops listing, because its author's account is gone, is counted as
+ *             last read from UNLISTED, and any other number GitHub skips is reported.
  *
  * With no git history (a shallow clone) the re-checks and the month-end figures read
  * "not available". With no token and no `gh`, or no network, the review figures do.
@@ -298,13 +300,31 @@ const isOutside = item => (item.user || {}).type !== "Bot" && !INSIDE.has(item.a
 const DRAFT_LABEL = "bot:draft";
 const draftBranch = n => `suggestion/issue-${n}`;
 
-/* raw = { issues, pulls, checks, closers }:
+// GitHub lists an issue or pull request only while its author's account stands: when
+// GitHub suspends or removes the account, the submission answers 404 and drops out of
+// the lists, though a merged one's commit stays on main. A count of every submission
+// since the first would then shrink. These are the outside submissions that has
+// happened to, as the script last read them, so each is still counted. When the
+// summary says GitHub no longer lists a number and it was an outside submission, add
+// it here. Each record names its repository, so a copy of the template never counts it.
+const UNLISTED = [
+  // "Put the events page's dark faint tier back below muted" (bfs2021), merged Oct. 30,
+  // 2026 as 2e763bc. Read on Nov. 19, 2026; by Dec. 1 it and the account answered 404.
+  { repo: "holzerjm/mass-ai-atlas", number: 69, kind: "pull request", opened: "2026-10-30",
+    hours: 0.5, checked: true, closedBy: "User" },
+];
+
+/* raw = { issues, pulls, checks, closers, unlisted, gaps }:
      issues   GitHub's list of issues, which includes pull requests
      pulls    GitHub's list of pull requests (for each one's branch and head commit)
      checks   {pull number: completed check runs on its head commit}
-     closers  {number: the account type that closed or merged it, "User" or "Bot"} */
+     closers  {number: the account type that closed or merged it, "User" or "Bot"}
+     unlisted outside submissions GitHub no longer lists, as last read (UNLISTED)
+     gaps     numbers below the highest GitHub lists that it doesn't list */
 function review(raw, now) {
   const draftBranches = new Set((raw.pulls || []).map(p => (p.head || {}).ref));
+  const listed = new Set((raw.issues || []).map(i => i.number));
+  const kept = (raw.unlisted || []).filter(u => !listed.has(u.number));
   const items = (raw.issues || []).filter(isOutside).map(i => {
     const pr = Boolean(i.pull_request);
     const decided = i.state === "closed";
@@ -320,7 +340,11 @@ function review(raw, now) {
       machineDecided: decided && (raw.closers || {})[i.number] === "Bot",
       hours: decided ? (new Date(i.closed_at) - new Date(i.created_at)) / 36e5 : null,
     };
-  }).sort((a, b) => a.number - b.number);
+  }).concat(kept.map(u => ({
+    number: u.number, kind: u.kind, opened: u.opened, open: false,
+    checked: Boolean(u.checked), prepared: false, machineDecided: u.closedBy === "Bot",
+    hours: u.hours, unlisted: true,
+  }))).sort((a, b) => a.number - b.number);
   const n = f => items.filter(f).length;
   const last = addMonths(now, -1);
   return {
@@ -331,6 +355,8 @@ function review(raw, now) {
     medianHours: tenth(median(items.filter(i => i.hours !== null).map(i => i.hours))),
     since: items.length ? items.map(i => i.opened).sort()[0].slice(0, 7) : null,
     lastMonth: { month: last, opened: n(i => i.opened.slice(0, 7) === last) },
+    unlisted: kept.map(u => u.number).sort((a, b) => a - b),
+    gaps: (raw.gaps || []).filter(g => !kept.some(u => u.number === g)).sort((a, b) => a - b),
     items: items.map(i => ({ ...i, hours: tenth(i.hours) })),
   };
 }
@@ -374,7 +400,7 @@ async function inTurns(jobs, atOnce = 6) {
     async () => { while (queue.length) await queue.shift()(); }));
 }
 
-async function fetchReview(client, now) {
+async function fetchReview(client, now, repo) {
   if (!client.get) return { available: false, reason: client.reason };
   // One slow answer must not hold a monthly job: give the whole exchange a minute.
   const deadline = Date.now() + 60000;
@@ -405,7 +431,14 @@ async function fetchReview(client, now) {
       });
     }
     await inTurns(jobs);
-    return review({ issues, pulls, checks, closers }, now);
+    // A number below the highest GitHub lists that it doesn't list: a submission whose
+    // author's account is gone, an issue a maintainer deleted, or, where discussions are
+    // turned on, a discussion, which takes a number too.
+    const listed = new Set(issues.map(i => i.number));
+    const gaps = [];
+    for (let k = 1; k < Math.max(0, ...listed); k++) if (!listed.has(k)) gaps.push(k);
+    const unlisted = UNLISTED.filter(u => repo && u.repo.toLowerCase() === repo.toLowerCase());
+    return review({ issues, pulls, checks, closers, unlisted, gaps }, now);
   } catch (e) {
     return { available: false, reason: String(e.message || e).slice(0, 120) };
   }
@@ -426,6 +459,7 @@ async function compute({ DATA, now, today, months, cycle, repo, offline, env }) 
   const history = readSnapshots();
   let commit = null;
   try { commit = git("rev-parse", "--short", "HEAD").trim(); } catch {}
+  const slug = repoSlug(repo, env);
   return {
     schema: SCHEMA, generated: today, month: now, commit, entries: DATA.length,
     geography: geography(DATA),
@@ -433,7 +467,7 @@ async function compute({ DATA, now, today, months, cycle, repo, offline, env }) 
     rechecks: history.available ? rechecks(history.snapshots) : { available: false, reason: history.reason },
     monthEnds: history.available ? { available: true, months: monthEnds(history.snapshots, now) }
       : { available: false, reason: history.reason },
-    review: await fetchReview(githubClient({ env, repo: repoSlug(repo, env), offline }), now),
+    review: await fetchReview(githubClient({ env, repo: slug, offline }), now, slug),
   };
 }
 
@@ -544,6 +578,12 @@ function sentences(r) {
       ],
     };
     if (rv.medianHours !== null) rev.more.push(`Median time to a decision: ${rv.medianHours} hours`);
+    const nums = list => list.map(k => `#${k}`).join(", ");
+    const kept = rv.unlisted || [], gaps = rv.gaps || [];
+    if (kept.length) rev.more.push(`Counted as last read, since GitHub no longer lists ${kept.length === 1 ? "it" : "them"}: ${nums(kept)}`);
+    // A gap needs a maintainer to look, so it also goes into the Slack message.
+    if (gaps.length) rev.more.push(rev.alert = `GitHub no longer lists ${nums(gaps)}, so ${gaps.length === 1 ? "it isn't" : "they aren't"} counted. ` +
+      `If ${gaps.length === 1 ? "it was an outside submission" : "any was an outside submission"}, add it to UNLISTED in scripts/kpi.js.`);
   }
   return { geo, fresh, re, rev };
 }
@@ -581,7 +621,7 @@ function renderSlack(r, env = process.env) {
     bullet("Geography", s.geo, s.geo.next ? `${s.geo.next}.` : ""),
     bullet("Freshness", s.fresh, s.fresh.forecastEnd ? `At the rota's ${r.freshness.rota.batch} a month it reads ${s.fresh.forecastEnd}.` : ""),
     bullet("Re-checks", s.re),
-    bullet("Review", s.rev),
+    bullet("Review", s.rev, s.rev.alert || ""),
   ];
   const server = env.GITHUB_SERVER_URL, repo = env.GITHUB_REPOSITORY;
   const context = [];
@@ -659,7 +699,7 @@ async function main() {
 }
 
 module.exports = {
-  milesFromCityHall, geography, towns, freshness, rechecks, monthEnds, review, isOutside,
+  milesFromCityHall, geography, towns, freshness, rechecks, monthEnds, review, isOutside, UNLISTED,
   githubClient, fetchReview, renderText, renderSlack, parseArgs, RING_MILES, CORE_TOWNS, SCHEMA,
   compute, repoSlug,   // scripts/build-kpis.js runs the same computation for the KPI page
 };

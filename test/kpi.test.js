@@ -350,6 +350,86 @@ test("machine-checked, machine-prepared and machine-decided each need their own 
   assert.deepEqual([r.checked, r.prepared, r.machineDecided], [2, 1, 1]);
 });
 
+// A pull request GitHub stopped listing: in the fixture, #11 is not among RAW.issues.
+const GONE = { repo: "o/n", number: 11, kind: "pull request", opened: "2026-10-30", hours: 0.5, checked: true, closedBy: "User" };
+
+test("a submission GitHub no longer lists is still counted, as it was last read", () => {
+  const r = kpi.review({ ...RAW, unlisted: [GONE] }, "2026-11");
+  assert.deepEqual(r.items.map(i => i.number), [3, 4, 5, 6, 7, 8, 11]);
+  assert.deepEqual([r.total, r.issues, r.pulls, r.open, r.decided], [7, 4, 3, 1, 6]);
+  assert.deepEqual([r.checked, r.prepared, r.machineDecided], [3, 1, 1]);
+  assert.equal(r.medianHours, 5);                 // of 0.5, 2, 4, 6, 10 and 24 hours
+  assert.deepEqual(r.unlisted, [11]);
+  const i = r.items.find(x => x.number === 11);
+  assert.deepEqual([i.kind, i.opened, i.open, i.hours, i.unlisted], ["pull request", "2026-10-30", false, 0.5, true]);
+});
+
+test("a kept record steps aside if GitHub lists the number again, so nothing counts twice", () => {
+  const again = kpi.review({ ...RAW, unlisted: [{ ...GONE, number: 4 }] }, "2026-11");
+  assert.deepEqual(again.items.map(i => i.number), [3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(again.unlisted, []);
+  assert.equal(again.items.find(x => x.number === 4).hours, 10);   // GitHub's reading wins
+});
+
+test("a number GitHub skips is reported, unless a kept record explains it", () => {
+  const r = kpi.review({ ...RAW, unlisted: [GONE], gaps: [11, 12] }, "2026-11");
+  assert.deepEqual(r.gaps, [12]);
+  const text = kpi.renderText(result({ review: r }));
+  assert.match(text, /Counted as last read, since GitHub no longer lists it: #11/);
+  assert.match(text, /GitHub no longer lists #12, so it isn't counted\. If it was an outside submission, add it to UNLISTED in scripts\/kpi\.js\./);
+  const quiet = kpi.renderText(result({ review: kpi.review(RAW, "2026-11") }));
+  assert.doesNotMatch(quiet, /no longer lists/);
+  // Slack carries the gap, which needs a maintainer to look, and not the kept record.
+  const slack = JSON.stringify(kpi.renderSlack(result({ review: r }), {}));
+  assert.match(slack, /GitHub no longer lists #12, so it isn't counted/);
+  assert.doesNotMatch(slack, /Counted as last read/);
+  const kept = JSON.stringify(kpi.renderSlack(result({ review: kpi.review({ ...RAW, unlisted: [GONE] }, "2026-11") }), {}));
+  assert.doesNotMatch(kept, /no longer lists/);
+});
+
+// GitHub's side of fetchReview, from a fixture: the lists by page, each pull request's
+// check runs, and who closed each item.
+function fakeGitHub(issues, pulls = []) {
+  return {
+    get: async p => {
+      const page = Number((p.match(/[?&]page=(\d+)/) || [])[1] || 1);
+      if (p.startsWith("issues?")) return page === 1 ? issues : [];
+      if (p.startsWith("pulls?")) return page === 1 ? pulls : [];
+      if (p.startsWith("commits/")) return { total_count: 1 };
+      const n = Number((p.match(/^issues\/(\d+)$/) || [])[1]);
+      if (n) return { closed_by: { type: "User" } };
+      throw new Error(`unexpected request ${p}`);
+    },
+  };
+}
+
+test("fetchReview finds the numbers GitHub skips and keeps only this repository's records", async () => {
+  const issues = [
+    item(1, "OWNER", { closed: "2026-10-05T01:00:00Z" }),
+    item(3, "NONE", { closed: "2026-10-05T02:00:00Z" }),
+    item(5, "NONE", {}),
+  ];
+  const mine = kpi.UNLISTED[0];
+  const atlas = await kpi.fetchReview(fakeGitHub(issues), "2026-11", "o/n");
+  assert.deepEqual(atlas.gaps, [2, 4]);           // 6 and on: nothing to tell yet
+  assert.deepEqual(atlas.unlisted, []);           // the atlas's own record names another repository
+  // The atlas's record of its own unlisted pull request, against a list that skips it.
+  const around = [item(mine.number - 1, "NONE", { closed: "2026-10-05T02:00:00Z" }),
+    item(mine.number + 1, "NONE", { closed: "2026-10-05T02:00:00Z" })];
+  const own = await kpi.fetchReview(fakeGitHub(around), "2026-11", mine.repo.toUpperCase());
+  assert.deepEqual(own.unlisted, [mine.number]);
+  assert.ok(own.items.some(i => i.number === mine.number && i.unlisted));
+  assert.ok(!own.gaps.includes(mine.number));
+  const copy = await kpi.fetchReview(fakeGitHub(around), "2026-11", "someone/their-atlas");
+  assert.deepEqual(copy.unlisted, []);
+  assert.ok(copy.gaps.includes(mine.number));      // a template copy is told, and counts nothing
+});
+
+test("the atlas's kept record is #69, the pull request GitHub stopped listing in November 2026", () => {
+  assert.deepEqual(kpi.UNLISTED.map(u => [u.repo, u.number, u.kind, u.opened]),
+    [["holzerjm/mass-ai-atlas", 69, "pull request", "2026-10-30"]]);
+});
+
 /* ---------- rendering ---------- */
 
 const ENTRIES = [
