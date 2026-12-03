@@ -387,6 +387,15 @@ test("a number GitHub skips is reported, unless a kept record explains it", () =
   assert.doesNotMatch(kept, /no longer lists/);
 });
 
+test("a gap is told even when no outside submission is counted, since it may be the only one", () => {
+  const onlyMaintainers = kpi.review({ issues: [item(1, "OWNER", {}), item(3, "OWNER", {})], gaps: [2] }, "2026-11");
+  assert.equal(onlyMaintainers.total, 0);
+  const text = kpi.renderText(result({ review: onlyMaintainers }));
+  assert.match(text, /REVIEW: no outside submissions yet/);
+  assert.match(text, /GitHub no longer lists #2, so it isn't counted/);
+  assert.match(JSON.stringify(kpi.renderSlack(result({ review: onlyMaintainers }), {})), /GitHub no longer lists #2/);
+});
+
 // GitHub's side of fetchReview, from a fixture: the lists by page, each pull request's
 // check runs, and who closed each item.
 function fakeGitHub(issues, pulls = []) {

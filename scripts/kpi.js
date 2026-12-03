@@ -58,6 +58,7 @@ const monthAt = i => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "
 const addMonths = (ym, n) => monthAt(monthIndex(ym) + n);
 const pct = (n, of) => (of ? Math.round((n / of) * 100) : 0);
 const tenth = x => (x === null ? null : Math.round(x * 10) / 10);
+const numbers = list => list.map(k => `#${k}`).join(", ");
 const median = list => {
   if (!list.length) return null;
   const s = [...list].sort((a, b) => a - b), mid = s.length >> 1;
@@ -578,13 +579,14 @@ function sentences(r) {
       ],
     };
     if (rv.medianHours !== null) rev.more.push(`Median time to a decision: ${rv.medianHours} hours`);
-    const nums = list => list.map(k => `#${k}`).join(", ");
-    const kept = rv.unlisted || [], gaps = rv.gaps || [];
-    if (kept.length) rev.more.push(`Counted as last read, since GitHub no longer lists ${kept.length === 1 ? "it" : "them"}: ${nums(kept)}`);
-    // A gap needs a maintainer to look, so it also goes into the Slack message.
-    if (gaps.length) rev.more.push(rev.alert = `GitHub no longer lists ${nums(gaps)}, so ${gaps.length === 1 ? "it isn't" : "they aren't"} counted. ` +
-      `If ${gaps.length === 1 ? "it was an outside submission" : "any was an outside submission"}, add it to UNLISTED in scripts/kpi.js.`);
+    const kept = rv.unlisted || [];
+    if (kept.length) rev.more.push(`Counted as last read, since GitHub no longer lists ${kept.length === 1 ? "it" : "them"}: ${numbers(kept)}`);
   }
+  // A gap needs a maintainer to look, so it also goes into the Slack message. It is
+  // told even when nothing is counted: the gap may be the only outside submission.
+  const gaps = (rv.available && rv.gaps) || [];
+  if (gaps.length) rev.more.push(rev.alert = `GitHub no longer lists ${numbers(gaps)}, so ${gaps.length === 1 ? "it isn't" : "they aren't"} counted. ` +
+    `If ${gaps.length === 1 ? "it was an outside submission" : "any was an outside submission"}, add it to UNLISTED in scripts/kpi.js.`);
   return { geo, fresh, re, rev };
 }
 
