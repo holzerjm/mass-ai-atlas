@@ -250,6 +250,11 @@ summary lands in the TOA Slack channel (what deployed, which entries are new or
 updated). If the deploy fails, is cancelled or hits its time limit, a 🚨 alert lands
 there instead; see below for what a failed deploy leaves live.
 
+The deploy also runs by itself on the 1st of each month (and again on the 2nd, in case GitHub
+dropped the first), to rebuild [the KPI page](#the-kpi-page)'s figures. It deploys `main` as it
+stands, so it also uploads any change whose own deploy failed and was never re-run. It posts to
+Slack only if it fails.
+
 So: **merging IS publishing.** There is no step 3 anymore.
 
 If the deploy ever fails (red ✗ on the "Deploy to TOA site" action, or the 🚨 Slack
@@ -350,8 +355,10 @@ The same figures are public at `/ecosystem/kpis/`, "How the atlas is doing", lin
 atlas's footer. The page, `kpis/index.html`, is hand-written. It draws `kpis/kpis.json`, which
 the deploy writes with `node scripts/build-kpis.js` and which is not in git: the same result as
 `node scripts/kpi.js --json`, plus the repository its "Suggest it" link opens an issue in. So
-the page changes with each deploy, not each month, and it gives the date of the run it shows.
-To see it with today's figures, run the script and open the page from a local server.
+the page changes with each deploy, and it gives the date of the run it shows. So that a month
+with no merge doesn't leave it on last month's figures, the deploy also runs by itself on the 1st
+of each month, half an hour after the health check, with a second chance on the 2nd. To see it
+with today's figures, run the script and open the page from a local server.
 
 It shows what the Slack message shows, with the same cautions beside each figure. It works out
 nothing of its own beyond differences and the two lowest shares, and a part the run couldn't

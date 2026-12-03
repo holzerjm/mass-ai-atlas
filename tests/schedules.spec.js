@@ -1,7 +1,8 @@
 /* The workflows GitHub starts on a schedule. GitHub says a scheduled run at the start of an hour can
    be delayed, and dropped when it is busy: on Dec. 1, 2026 the monthly health check, set for 13:00
    UTC, never ran, so its report, its KPIs and the first digest waited a day for someone to run it by
-   hand. These read the workflow files; no browser is involved. */
+   hand. The deploy has a schedule too, so the KPI page's figures move to each new month. These
+   read the workflow files; no browser is involved. */
 const { test, expect } = require("./helpers/atlas");
 const fs = require("fs");
 const path = require("path");
@@ -54,4 +55,32 @@ test("the monthly health check has second chances, and a gate that lets only one
   expect(gate).toMatch(/\$EVENT" != "schedule"/);
   expect(gate).toMatch(/else\s+echo "::warning::/);
   expect(wf.jobs.gate.if).toBe("github.repository == 'holzerjm/mass-ai-atlas'");
+});
+
+// The KPI page's figures are built at deploy and count by the month. Before this schedule, a month
+// with no merge left the page on last month's figures and forecast.
+test("the deploy also runs on the 1st, after the health check, so the KPI page moves to the new month", () => {
+  const { wf } = flows.find(f => f.file === "deploy.yml");
+  const health = flows.find(f => f.file === "monthly-health.yml").wf;
+  const crons = on(wf).schedule.map(s => s.cron.trim().split(/\s+/));
+  // the 1st, and the 2nd as a second chance; every month, any weekday
+  expect(crons.map(c => c.slice(2).join(" "))).toEqual(["1 * *", "2 * *"]);
+  // after the health check on the 1st, so the page and its KPI message count the same day
+  const minutes = c => Number(c[1]) * 60 + Number(c[0]);
+  expect(minutes(crons[0])).toBeGreaterThan(minutes(on(health).schedule[0].cron.trim().split(/\s+/)));
+  // still on a merge and by hand, and still skipped in a copy made from the template
+  expect(on(wf).push.branches).toEqual(["main"]);
+  expect(on(wf)).toHaveProperty("workflow_dispatch");
+  expect(wf.jobs.deploy.if).toBe("github.repository == 'holzerjm/mass-ai-atlas'");
+  // it builds the figures and uploads them
+  const steps = wf.jobs.deploy.steps;
+  const runs = steps.map(s => s.run || "").join("\n");
+  expect(runs).toContain("node scripts/build-kpis.js");
+  expect(runs).toMatch(/rsync [^\n]* kpis\/ /);
+  // a scheduled run posts to Slack only when it fails, and then says it was the monthly run
+  expect(steps.find(s => s.name === "Notify Slack (deployed)").if).toBe("success() && github.event_name != 'schedule'");
+  const failed = steps.find(s => s.name === "Notify Slack (deploy failed)");
+  expect(failed.if).toBe("failure() || cancelled()");
+  expect(failed.env.EVENT_NAME).toBe("${{ github.event_name }}");
+  expect(failed.run).toContain('if [ "$EVENT_NAME" = "schedule" ]');
 });
