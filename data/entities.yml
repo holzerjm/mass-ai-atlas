@@ -2907,9 +2907,9 @@
   stages: [2, 4]
   links: []
   offers: [grants, mentorship, community]
-  applyBy: '2026-12-01'
-  applyNote: Aspire Medtech; E-Team Nov 9–Jan 25
-  applyUrl: https://venturewell.org/aspire-medtech/
+  applyBy: '2027-01-25'
+  applyNote: E-Team Spring 2027 (U.S. students)
+  applyUrl: https://venturewell.org/e-team-program/
   added: 2026-10
   lastVerified: 2026-10
 - id: lever
