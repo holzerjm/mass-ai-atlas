@@ -418,6 +418,77 @@
   links: [etower]
   added: 2026-11
   lastVerified: 2026-11
+- id: umass-chan-ai-assurance
+  name: Health AI Assurance Laboratory (UMass Chan)
+  cat: university
+  loc: 55 N Lake Ave, Room S6-213, Worcester
+  town: Worcester
+  lat: 42.2777
+  lng: -71.7593
+  url: https://www.umassmed.edu/ai-assurance-lab/
+  desc: Publicly funded lab at UMass Chan Medical School that evaluates healthcare AI for bias, transparency and reliability, run with MITRE and UMass Lowell and supported by MassTech. It tests systems with people in the loop, in a 24,000 sq ft simulation center that recreates clinical settings, and offers companies its datasets, simulation environments, and business and technical advice.
+  why: 'An independent check on a health AI product before hospitals or regulators ask for one. Companies must be in the U.S., document compliance with rules such as HIPAA and FDA standards, have bias, governance and privacy practices in place, and share their training data. Companies working with UMass incubators such as M2D2 or CAPCaT are not eligible, to keep the review independent. Its pages mention no fee.'
+  firstMove: Check the lab's eligibility criteria, then send a project request through the intake form on its For Companies pages.
+  facts: [[Focus, 'Healthcare AI: bias, transparency, reliability'], [Terms, U.S. companies that share training data]]
+  tags: [healthcare, AI safety, research]
+  stages: [2, 3]
+  links: [mitre-bedford, masstech]
+  offers: [mentorship]
+  added: 2026-12
+  lastVerified: 2026-12
+- id: whoi-oceanworks
+  name: WHOI OceanWorks
+  cat: university
+  loc: 266 Woods Hole Rd, Woods Hole
+  town: Falmouth
+  lat: 41.5413
+  lng: -70.6467
+  url: https://www.whoi.edu/oceanworks/
+  desc: The industry partnership office of the Woods Hole Oceanographic Institution, founded in 1930. Companies work with WHOI teams on sponsored research, at-sea testing, facility access, ocean data and AI-driven models, and can license from its 300-plus patents. Its Ocean IQ consortium, launched in July 2026, joins companies and WHOI researchers on ocean analytics, AI among them.
+  why: For a marine AI or ocean-sensing startup, a route to WHOI's scientists, data and test facilities, and to validation at sea. It is built for industry partners of every size and names no program for startups. Each engagement is scoped with WHOI, and its pages list no fees.
+  firstMove: Start a conversation through the OceanWorks form, saying what you need, such as a testing partner, facility access or data.
+  facts: [[Terms, Scoped per project; no published fees], [Focus, 'Ocean data, sensing and at-sea testing']]
+  tags: [research, deep tech]
+  stages: [2, 3]
+  links: []
+  offers: [space]
+  added: 2026-12
+  lastVerified: 2026-12
+- id: uml-aicore
+  name: UMass Lowell Center for AI Computing Research (AICORE)
+  cat: university
+  loc: Dandeneau Hall, 1 University Ave, Lowell
+  town: Lowell
+  lat: 42.6533
+  lng: -71.3249
+  url: https://www.uml.edu/research/aicore/
+  desc: UMass Lowell's interdisciplinary AI research center, drawing on its colleges of sciences, engineering, business and the humanities, and based in the Miner School of Computer and Information Sciences. Its mission is fundamental and applied AI research, with applications in cybersecurity, defense, healthcare, business and education.
+  why: One door to UMass Lowell's AI faculty for a startup with a research question. The center says it welcomes companies looking for research partnerships, and it counts a talent pipeline for industry among its aims. Its pages describe no startup program, compute access or fees, so expect a sponsored-research conversation.
+  firstMove: Email the center, at the address on its Partner with Us page, about the research partnership your company has in mind.
+  tags: [research, applied AI]
+  stages: [2, 3]
+  links: []
+  offers: [talent]
+  added: 2026-12
+  lastVerified: 2026-12
+- id: colosseum
+  name: Colosseum (Northeastern)
+  cat: university
+  loc: Northeastern Innovation Campus, 147 S Bedford St, Burlington
+  town: Burlington
+  lat: 42.4811
+  lng: -71.1908
+  url: https://advancedwireless.org/colosseum/
+  desc: Northeastern University's wireless network emulator on its Burlington campus, with 256 programmable software radios that recreate settings from a dense city to a desert. More than 500 researchers use it remotely, for work that includes machine learning for wireless. In December 2026 Northeastern announced Colosseum 2.0, an AI-native 6G testbed with GPUs from NVIDIA.
+  why: For a startup building AI for wireless or radio networks, repeatable experiments under realistic conditions before a field trial. It is open to academic, government and industry researchers through an approved account, and its pages list no fee. Colosseum 2.0 has no opening date; Northeastern expects it to serve 2,500 to 3,000 researchers within three years, startups among them.
+  firstMove: Request a Colosseum team and account through the form in its Getting Started guide; accounts need approval.
+  facts: [[Focus, Wireless and AI-RAN experiments], [Terms, Approved accounts; no published fee]]
+  tags: [research, infrastructure, Northeastern]
+  stages: [2, 3]
+  links: []
+  offers: [compute]
+  added: 2026-12
+  lastVerified: 2026-12
 
 # ---------- CORPORATE AI LABS ----------
 - id: mit-ibm
@@ -2648,16 +2719,16 @@
   lng: -71.0368
   url: https://www.massrobotics.org
   desc: 'The world''s largest independent robotics innovation hub: shared labs, test space and corporate partners for robotics & physical-AI startups.'
-  why: Embodied-AI founders get equipment, space and intros that nowhere else in the US concentrates this densely. Its women's group, run with the Boston chapter of Women in Robotics, held four meet-ups in 2025, and a form on its site signs you up.
+  why: Embodied-AI founders get equipment, space and intros that nowhere else in the US concentrates this densely. Its women's group, run with the Boston chapter of Women in Robotics, held four meet-ups in 2025, and a form on its site signs you up. Its virtual Physical AI Fellowship with AWS and NVIDIA, on its third cohort from April 5 to June 8, 2027, gives up to $200K in AWS credits, weekly time with AWS experts and NVIDIA support. It is for launched products with institutional or strategic backing, at companies that already use AWS.
   firstMove: Apply to become a resident through the form on its site; fees depend on your company's size and the space you need.
   facts: [[Equity, 0% — nonprofit innovation hub], [Focus, Robotics and physical AI], [Terms, 'Paid monthly residency; shared labs, test space']]
   tags: [robotics, lab space]
   stages: [3]
   links: [masstech, nvidia-bos, amazon-sea]
-  offers: [space, customers, community]
-  applyBy: rolling
-  applyNote: Resident startups
-  applyUrl: https://www.massrobotics.org/startups/resident-application/
+  offers: [space, customers, community, compute]
+  applyBy: '2027-01-29'
+  applyNote: Spring 2027 Physical AI Fellowship
+  applyUrl: https://www.massrobotics.org/physical-ai-fellowship-supported-by-aws-nvidia-and-massrobotics/
   added: 2026-06
   lastVerified: 2026-11
 - id: greentown
@@ -2921,7 +2992,7 @@
   lng: -73.2354
   url: https://www.berkshireinnovationcenter.com
   desc: Nonprofit innovation center in Pittsfield with prototyping, optics, simulation and wet labs. Its six-month hybrid Founders Accelerator backs early-stage hard-tech startups moving from prototype to product, at no cost and for no equity, and its AI Leadership Group brings business, academic and civic leaders together on applied AI for western Massachusetts.
-  why: For a hardware or deep-tech founder in the Berkshires, a no-cost, no-equity cohort inside a center that has prototyping and test labs. The accelerator works on the founder as much as the product, so expect coaching on judgment and hard decisions rather than a pitch bootcamp. Its AI group is a regional coalition, not a startup program. The current cohort runs to March 2027, and the next application window isn't posted.
+  why: For a hardware or deep-tech founder in the Berkshires, a no-cost, no-equity cohort inside a center that has prototyping and test labs. The accelerator works on the founder as much as the product, so expect coaching on judgment and hard decisions rather than a pitch bootcamp. Its AI Leadership Group is a regional coalition, not a startup program; its page has a survey on how the region uses AI, and in May 2026 the center held the first of a series of AI salons on entrepreneurship. The current cohort runs to March 2027, and the next application window isn't posted.
   facts: [[Program length, '6 months, hybrid'], [Equity, None; no cost], [Focus, 'Hard tech, prototype to product']]
   tags: [equity-free, deep tech, lab space]
   stages: [2, 3]
@@ -3001,6 +3072,44 @@
   offers: [customers, community]
   added: 2026-11
   lastVerified: 2026-11
+- id: bluerisc-ai-incubator
+  name: BlueRISC AI Incubator
+  cat: accel
+  loc: 400 Amity St, Amherst
+  town: Amherst
+  lat: 42.3739
+  lng: -72.5315
+  url: https://www.bluerisc.com/ai-incubator/
+  desc: Incubator run by BlueRISC, an Amherst company founded in 2002 that builds AI-driven security and system assurance tools for defense and government customers. It supports BlueRISC's own AI projects and selected outside startups, researchers and founders with GPU infrastructure, engineering mentorship, and office space in Amherst and in Vero Beach, Florida.
+  why: 'Compute and senior engineers for a founder working in its areas: agentic systems, probabilistic AI, autonomous systems, sensor fusion and cyber resilience. It may take a small equity stake, typically from about 5%, with terms set project by project. It names no outside company it has incubated: the examples it shows are its own projects, several of which became BlueRISC products.'
+  firstMove: Contact BlueRISC through its Contact page about your AI project; it picks the projects it supports and sets terms for each.
+  facts: [[Equity, 'Typically from about 5%, set per project'], [Focus, 'Agentic, probabilistic and autonomous AI']]
+  tags: [incubator, security, defense]
+  stages: [3]
+  links: []
+  offers: [compute, mentorship, space]
+  added: 2026-12
+  lastVerified: 2026-12
+- id: wne-fintech
+  name: Western New England University FinTech Incubator
+  cat: accel
+  loc: 1215 Wilbraham Rd, Springfield
+  town: Springfield
+  lat: 42.1176
+  lng: -72.5172
+  url: https://wne.edu/business/fintech.cfm
+  desc: Incubator at Western New England University's College of Business focused on fintech and AI, with an NVIDIA A100 GPU cluster, 500TB of storage and meeting space on campus. Its yearly FinTech + AI 413 series, open to Massachusetts students and entrepreneurs, runs a spring pitch contest, a six-week summer fellowship and a fall demo day.
+  why: A western Massachusetts route into fintech AI with real compute behind it. In 2026, pitch winners got micro-grants of up to $1,000 and a summer fellowship paying $1,500 a person, and startups funded at demo day became eligible for a grant to keep using the GPU cluster for at least a year. The 2026 series ended on September 24; the last two began with an info session in late February or early March.
+  firstMove: Email the incubator, at the address on its FinTech page, to ask when the 2027 FinTech + AI 413 series begins.
+  facts: [[Focus, Fintech and AI], [Program length, 'Yearly series, March to September']]
+  tags: [fintech, incubator, students]
+  stages: [1, 2, 3]
+  links: []
+  offers: [grants, compute, mentorship]
+  applyNote: 2027 series dates not yet posted
+  applyUrl: https://wne.edu/fintech/startup-launch.cfm
+  added: 2026-12
+  lastVerified: 2026-12
 
 # ---------- SPACES & HUBS ----------
 - id: cic
@@ -3203,6 +3312,24 @@
   offers: [space]
   added: 2026-11
   lastVerified: 2026-11
+- id: nb-research-robotics
+  name: New Bedford Research & Robotics
+  cat: space
+  loc: 1265 Purchase St, New Bedford
+  town: New Bedford
+  lat: 41.6424
+  lng: -70.9273
+  url: https://researchandrobotics.org/
+  desc: Nonprofit lab and hardware incubator in downtown New Bedford, founded in 2021 to widen access to AI, advanced manufacturing and marine robotics. Members get a prototyping lab with industrial robots, 3D printers, VR and marine robots, open and private workspace, and help from its engineers, designers and interns.
+  why: For a marine-robotics or hardware founder on the South Coast, equipment and engineering help before buying your own; by its own account the lab has the largest industrial robot in Massachusetts. Membership fees aren't published, so ask. Its renovated headquarters is to add mentoring space, pitch nights, demo days and an investor pipeline in 2027.
+  firstMove: Get in touch through the Join Us link on its Startups page; it publishes no membership fees, so ask about terms.
+  facts: [[Focus, 'Marine robotics, hardware, manufacturing']]
+  tags: [robotics, lab space, incubator]
+  stages: [2, 3]
+  links: []
+  offers: [space, mentorship, community]
+  added: 2026-12
+  lastVerified: 2026-12
 
 # ---------- COMMUNITIES & MEETUPS ----------
 - id: tinkerers
@@ -3364,6 +3491,40 @@
   offers: [community, talent]
   added: 2026-11
   lastVerified: 2026-11
+- id: metrowest-ml
+  name: Metrowest Boston Developers Machine Learning Group
+  cat: community
+  loc: Plymouth Church, 87 Edgell Rd, Framingham
+  town: Framingham
+  lat: 42.3033
+  lng: -71.4328
+  url: https://www.meetup.com/natick-artificial-intelligence-meetup/
+  desc: Meetup for software engineers working with machine learning, from predictive analytics to machine vision, and lately LLM tools, workflows and agents. It has over 1,000 members and 94 past events. In 2026 it met on Thursday evenings in June at Plymouth Church in Framingham, and meets there again on December 3.
+  why: A place west of Boston to meet developers who build with ML and LLMs and compare the tools they use. Its page lists no fee. Past presentations are on the group's GitHub, last updated in April 2024.
+  firstMove: Join the group on Meetup to see its next meeting; in 2026 it met on Thursday evenings in Framingham.
+  tags: [ML, generative AI, events]
+  stages: [1]
+  links: []
+  offers: [community]
+  added: 2026-12
+  lastVerified: 2026-12
+- id: airam-techhub
+  name: Lower Merrimack Valley AIRAM TechHub
+  cat: community
+  loc: Merrimack College, 315 Turnpike St, North Andover
+  town: North Andover
+  lat: 42.6714
+  lng: -71.1236
+  url: https://www.merrimack.edu/lower-merrimack-valley-techhub/
+  desc: Regional coalition for AI, robotics and advanced materials and manufacturing in Andover, North Andover, Lawrence, Methuen and Haverhill, convened by Merrimack College. MassTech named it one of 14 Massachusetts TechHubs in November 2025, with a $100,000 strategy grant for an 18-month planning phase, which is under way.
+  why: A say for a manufacturing or robotics AI founder in the Merrimack Valley while the region decides what to build. There is no facility or program yet; a shared advanced-manufacturing center is planned, tied to a larger state grant the coalition hopes to win. For now you can join the planning committee or a listening session.
+  firstMove: Fill in the TechHub's Join Us form for a seat on its planning committee, 8 to 12 hours in all, or a listening session.
+  tags: [industrial, robotics, policy]
+  stages: [1]
+  links: [masstech]
+  offers: [community]
+  added: 2026-12
+  lastVerified: 2026-12
 
 # ---------- STUDENT GROUPS ----------
 - id: aimit
