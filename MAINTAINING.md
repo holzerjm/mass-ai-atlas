@@ -323,10 +323,10 @@ To keep those honest, do a small sweep about once a month:
    An organization can close, move, or stop fitting its step.
 
 `--cycle 12` sizes that list from the dataset, so it keeps pace as the atlas grows:
-every entry comes round within a year without anyone re-tuning a number. At 226
-entries that is **19 re-checks a month, about half an hour**. A fixed `--queue`
+every entry comes round within a year without anyone re-tuning a number. At 235
+entries that is **20 re-checks a month, about half an hour**. A fixed `--queue`
 quietly stops covering everything as soon as entries outrun it — at 13 a month it
-would now take **18 months** to come round, against a 12-month threshold.
+would now take **19 months** to come round, against a 12-month threshold.
 
 ### The KPI message
 
@@ -674,6 +674,12 @@ the reasoning is open rather than a silent judgment.
 | **Dorm Room Fund** | Real, and it backs student founders at Massachusetts schools with first checks of $90,000 to $500,000. But its site names no office here: its student investors work from their campuses. A pin implies a presence, as with Y Combinator, and its companies belong in the atlas as their own entries. |
 | **Tectonic Ventures** | Real and active: an early-stage venture firm led by an MIT Sloan professor who, by its own account, helps MIT researchers spin out applied-AI companies. But its site prints no address, email, phone number or contact form, only an investor login and a LinkedIn page, so it gives a founder no way in. The one address found is in a regulatory filing, and the atlas does not pin an address a firm has not published itself. Revisit if it prints an office address or a way to pitch. |
 | **Innovation and Digital Health Accelerator** (Boston Children's Hospital) | Real and active: the hospital's digital health group, with an Accelerator Program and spinouts such as Ladder Health in 2023. But its stated mission is to surface, support and accelerate innovations at Boston Children's, and the program works with the hospital's own staff and experts. It shows no application for outside companies: the way in is an interest form, answered within 5 to 10 business days if the team sees an opportunity to connect. AI is one of its tools, not its claim. Revisit if it opens a program outside companies can apply to. |
+| **MathWorks Startup Program** (Natick) | Real: MathWorks, headquartered in Natick, offers MATLAB and Simulink to startups at low cost, typically to companies under five years old with fewer than 15 engineers and under $1 million in revenue, and free licenses through more than 500 partner accelerators (read on December 3, 2026). But it is a discounted software license, which makes it a vendor selling to founders, out under the same rule as NineTwoThree. |
+| **Chatham Oaks Technologies** (Cape Cod) | Real: by its own account a full-stack AI development firm and consultancy, running its own AI models on servers on Cape Cod. Its Cape Cod AI Readiness Hub gave local business owners free 30-minute sessions in Hyannis and Mashpee, but the summer pilot has ended and no new dates were posted (read on December 3, 2026). The free sessions come from a firm that sells AI development, so it is out under the vendor rule, same as NineTwoThree. |
+| **Cape Cod Technology Council** (Barnstable) | Real and active: a membership nonprofit for technology on Cape Cod and the Islands, with monthly First Friday breakfasts at Cape Cod Community College. Two of its seven events from December 2026 to June 2027 are about AI. But its mission is technology in general, from broadband to energy and the workforce, and it runs nothing for founders. Revisit if it starts an AI series or a program for founders. |
+| **Smaht.AI** (Boston) | A free, selective online community for AI engineers and entrepreneurs, founded in Boston, which admits members to a private Slack after an application and a 15-minute call. But it has no place or meeting here: its events page says "coming soon" and points to other groups' calendars, and its site showed nothing dated 2026 (read on December 3, 2026). A pin implies a presence, as with Dorm Room Fund. Revisit if it holds events in Massachusetts. |
+| **Enterprise Center at Salem State University** (Salem) | Real: a small-business center with workshops, peer groups, office space and one-on-one help, most of it free. It hosted the North Shore Alliance's first AI session for entrepreneurs on September 29, 2026, but its own pages make no AI claim, and its next workshops, read on December 3, 2026, are on nonprofit branding and business finance. A general business-support center, like EforAll. Revisit if it runs AI sessions regularly. |
+| **AI For Business \| Western Mass** (Springfield) | Real and free: a meetup for small-business owners learning AI tools, run by one organizer. It met in Ludlow in September 2026 and again in October, has 23 members, and listed no later session when read on December 3, 2026. It is about using AI in a business rather than building with it, and has not yet shown a regular schedule. Revisit if it meets regularly. |
 
 The rules those add up to:
 
