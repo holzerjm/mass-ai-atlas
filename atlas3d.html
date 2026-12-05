@@ -929,9 +929,11 @@ function start({ CATS, STAGES, DATA, LINES }, EVENTS){
   };
 
   renderLegend(); renderGuide();
-  // map.loaded() goes false again while tiles stream in, so remember the first load instead
-  let mapReady = false; map.once("load", () => { mapReady = true; });
-  const whenReady = fn => mapReady ? fn() : map.once("load", fn);
+  // A linked entry's card opens when the page is ready: once the style is in and our layers
+  // are drawn (the style.load handler above runs first and sets api.ready). The map's own
+  // "load" waits for every tile of the first view, terrain included, and a slow tile server
+  // once held a linked card back for more than 10 s.
+  const whenReady = fn => api.ready ? fn() : map.once("style.load", fn);
   const deep = new URLSearchParams(location.search).get("entry");
   if(deep && byId[deep]) whenReady(() => select(byId[deep], true));
 
