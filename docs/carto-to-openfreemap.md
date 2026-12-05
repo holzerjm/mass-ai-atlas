@@ -68,7 +68,7 @@ With the other scripts, **after** Leaflet and **before** your app code:
 
 ```html
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.min.js"></script>
-<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 ```
 
 The CSS matters — without it the GL canvas mis-sizes and attribution breaks.
