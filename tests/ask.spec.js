@@ -68,6 +68,10 @@ test("a search already typed in the Directory starts the situation", async ({ pa
   await page.goto("./#directory");
   await waitForApp(page);
   await page.locator("#dirSearch").fill("we need gpu time for a robotics startup");
+  // The search redraws the cards 220 ms after typing stops, and that redraw lengthens the count
+  // and shows "Clear filters" in the button's row, which moves the button about 300 px right.
+  // A click aimed before then lands on the count's text, and the dialog never opens.
+  await expect(page.locator(".dir-count-row .filter-clear")).toBeVisible();
   await page.locator("#askOpen").click();
   await expect(page.locator("#askSituation")).toHaveValue("we need gpu time for a robotics startup");
   expect(await prompt(page)).toContain("My situation: we need gpu time for a robotics startup");
