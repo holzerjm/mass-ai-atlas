@@ -237,6 +237,33 @@ test("entries re-dated this month count toward this month's batch; new ones do n
   assert.equal(f.forecast.find(p => p.month === "2027-03").within, 24 - 14);
 });
 
+test("the rota's pace is weekly, PER_WEEK, and --cycle still sizes it by the month", () => {
+  const { PER_WEEK, perMonth } = kpi;
+  assert.equal(PER_WEEK, 15);
+  assert.equal(perMonth(15), 65);              // 15 × 52 / 12 = 65
+  assert.equal(perMonth(10), 44);              // 43.3, rounded up
+  const o = kpi.parseArgs([]);
+  assert.equal(o.perWeek, PER_WEEK);
+  assert.equal(o.cycle, null);
+  assert.equal(kpi.parseArgs(["--per-week", "10"]).perWeek, 10);
+  assert.throws(() => kpi.parseArgs(["--per-week", "0"]), /whole number/);
+  const weekly = kpi.freshness(dated(24, "2026-08"), "2026-11", { months: 6 });
+  assert.deepEqual(weekly.rota, { perWeek: 15, cycle: null, batch: 65, doneThisMonth: 0, leftThisMonth: 65 });
+  const byCycle = kpi.freshness(dated(24, "2026-08"), "2026-11", { months: 6, perWeek: 15, cycle: 12 });
+  assert.equal(byCycle.rota.perWeek, null);    // a cycle, when given, wins
+  assert.equal(byCycle.rota.batch, 2);
+});
+
+test("the text and the Slack post name the pace a week", () => {
+  const f = kpi.freshness(dated(24, "2026-08"), "2026-11", { months: 6 });
+  const r = { schema: kpi.SCHEMA, generated: "2026-11-05T00:00:00Z", month: "2026-11", commit: null, entries: 24,
+    geography: kpi.geography(dated(24, "2026-08")), freshness: f,
+    rechecks: { available: false, reason: "test" }, monthEnds: { available: false, reason: "test" },
+    review: { available: false, reason: "test" } };
+  assert.match(kpi.renderText(r), /if the rota's 15 a week \(about 65 a month\) are all checked/);
+  assert.match(JSON.stringify(kpi.renderSlack(r, {})), /At the rota's 15 a week it reads 100% by Nov\. 2027/);
+});
+
 /* ---------- re-checks and month ends, from snapshots ---------- */
 
 const snap = (sha, date, entries) => ({ sha, date: `${date}T12:00:00Z`, subject: `commit ${sha}`, entries });
@@ -658,8 +685,8 @@ test("--now sets the month the figures are counted for", () => {
   assert.equal(out.month, "2031-02");
   assert.equal(out.generated, "2031-02-09T00:00:00Z");
   assert.equal(out.freshness.forecast[0].month, "2031-03");
-  const { months, cycle } = kpi.parseArgs([]);     // the script's own window and rota cycle
-  assert.deepEqual(out.freshness, kpi.freshness(loadData().DATA, "2031-02", { months, cycle }));
+  const { months, perWeek, cycle } = kpi.parseArgs([]);     // the script's own window and rota pace
+  assert.deepEqual(out.freshness, kpi.freshness(loadData().DATA, "2031-02", { months, perWeek, cycle }));
 });
 
 test("a wrong option, or a file that is not a saved result, exits 1 and says why", () => {

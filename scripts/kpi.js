@@ -12,7 +12,8 @@
  *   node scripts/kpi.js --offline       leave GitHub out
  *
  *   --months N    the freshness window (default 6)
- *   --cycle N     the rota's cycle, as monthly-health.yml passes it to stale.js (default 12)
+ *   --per-week N  the rota's pace, entries checked a week (default PER_WEEK below, 15)
+ *   --cycle N     size the rota as stale.js --cycle N does instead: a 1/N share of the atlas a month
  *   --repo o/n    the GitHub repository (default: GITHUB_REPOSITORY, then git's origin)
  *   --now DATE    count as if today were YYYY-MM-DD (for tests)
  *
@@ -25,8 +26,8 @@
  * FRESHNESS   Entries whose lastVerified month is within N months of this month, counted
  *             as scripts/stale.js counts it. While the oldest check is younger than the
  *             window, 100% says nothing, so the figure comes with a forecast: what it
- *             reads on the 1st of each coming month if the rota's batch is checked every
- *             month and the atlas stays the size it is.
+ *             reads on the 1st of each coming month if the rota is kept (PER_WEEK, 15 a
+ *             week, about 65 a month) and the atlas stays the size it is.
  * RE-CHECKS   The other half of freshness: how often a check finds something to fix.
  *             From git: every time an existing entry's lastVerified moved forward, and
  *             whether any other field of that entry changed in the same commit. It counts
@@ -46,6 +47,16 @@ const path = require("path");
 const fs = require("fs");
 const vm = require("vm");
 const { execFileSync, execFile } = require("child_process");
+
+/* The re-check pace, in one place: how many entries are checked each week. scripts/stale.js
+ * --week lists this week's batch, the freshness forecast below assumes it, and the monthly health
+ * check's Slack post names it. Read on the 1st, an entry stays fresh for 6 months, so holding
+ * every entry fresh takes a sixth of the atlas a month: 15 a week is about 65 a month, which holds
+ * up to about 390 entries, and the forecast says when the atlas outgrows it. It lives in this file
+ * because the deploy builds the KPI page with it, and deploy.yml's path filter names this file. */
+const PER_WEEK = 15;
+// A month is 52/12 weeks on average: 15 a week is 65 a month.
+const perMonth = perWeek => Math.ceil(perWeek * 52 / 12);
 
 const REPO = path.join(__dirname, "..");
 const SCHEMA = 1;
@@ -70,6 +81,8 @@ const MONTHS = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.",
 const monthLabel = ym => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
 const monthShort = ym => MONTHS[Number(ym.slice(5, 7)) - 1];
 const dayLabel = iso => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}, ${iso.slice(0, 4)}`;
+// The rota's pace in words: "15 a week (about 65 a month)", or "20 a month" for a cycle.
+const pace = rota => (rota.perWeek ? `${rota.perWeek} a week (about ${rota.batch} a month)` : `${rota.batch} a month`);
 
 /* ---------- geography ---------- */
 
@@ -156,7 +169,7 @@ function towns(DATA) {
 
 /* ---------- freshness and its forecast ---------- */
 
-function freshness(DATA, now, { months = 6, cycle = 12, horizon = 12 } = {}) {
+function freshness(DATA, now, { months = 6, perWeek = PER_WEEK, cycle = null, horizon = 12 } = {}) {
   const lv = d => (typeof d.lastVerified === "string" && YYYY_MM.test(d.lastVerified) ? d.lastVerified : null);
   const dated = DATA.filter(lv);
   const fresh = (ym, at) => monthIndex(at) - monthIndex(ym) <= months;   // stale.js: age <= months
@@ -164,11 +177,13 @@ function freshness(DATA, now, { months = 6, cycle = 12, horizon = 12 } = {}) {
   const oldest = dated.reduce((a, d) => (a === null || d.lastVerified < a ? d.lastVerified : a), null);
   const oldestAge = oldest === null ? null : monthIndex(now) - monthIndex(oldest);
 
-  // The rota, as stale.js --cycle sizes and orders it: the batch least recently
-  // verified, file order inside a month. An entry re-dated this month has had its
-  // check, so it counts toward this month's batch; one added this month was dated
-  // when it was written, which is not a re-check.
-  const batch = Math.ceil(DATA.length / Math.max(1, cycle));
+  // The rota, as stale.js --week orders it: the entries least recently verified,
+  // file order inside a month, `perWeek` a week, which is perMonth(perWeek) a month
+  // (or a 1/cycle share of the atlas a month, when a cycle is given). An entry
+  // re-dated this month has had its check, so it counts toward this month's batch;
+  // one added this month was dated when it was written, which is not a re-check.
+  if (cycle) perWeek = null;
+  const batch = cycle ? Math.ceil(DATA.length / Math.max(1, cycle)) : perMonth(Math.max(1, perWeek));
   const doneThisMonth = DATA.filter(d => d.lastVerified === now && d.added !== now).length;
   const state = DATA.map((d, i) => ({ i, ym: lv(d) || "0000-00" }));
   const forecast = [];
@@ -188,7 +203,7 @@ function freshness(DATA, now, { months = 6, cycle = 12, horizon = 12 } = {}) {
     oldest, oldestAge,
     // true while no entry has had the time to fall out of the window
     young: oldestAge !== null && oldestAge <= months,
-    rota: { cycle, batch, doneThisMonth, leftThisMonth: Math.max(0, batch - doneThisMonth) },
+    rota: { perWeek, cycle, batch, doneThisMonth, leftThisMonth: Math.max(0, batch - doneThisMonth) },
     forecast,
     // Read on the 1st, a check made in one month counts on the next `months`
     // month-starts and no longer. So holding every entry inside the window takes a
@@ -456,7 +471,7 @@ function repoSlug(explicit, env = process.env) {
 
 /* ---------- putting it together ---------- */
 
-async function compute({ DATA, now, today, months, cycle, repo, offline, env }) {
+async function compute({ DATA, now, today, months, perWeek, cycle, repo, offline, env }) {
   const history = readSnapshots();
   let commit = null;
   try { commit = git("rev-parse", "--short", "HEAD").trim(); } catch {}
@@ -464,7 +479,7 @@ async function compute({ DATA, now, today, months, cycle, repo, offline, env }) 
   return {
     schema: SCHEMA, generated: today, month: now, commit, entries: DATA.length,
     geography: geography(DATA),
-    freshness: freshness(DATA, now, { months, cycle }),
+    freshness: freshness(DATA, now, { months, perWeek, cycle }),
     rechecks: history.available ? rechecks(history.snapshots) : { available: false, reason: history.reason },
     monthEnds: history.available ? { available: true, months: monthEnds(history.snapshots, now) }
       : { available: false, reason: history.reason },
@@ -530,7 +545,7 @@ function sentences(r) {
       : f.young ? `The oldest check is ${monthLabel(f.oldest)}, so no entry has had time to fall out of the window.`
       : `The oldest check is ${monthLabel(f.oldest)}.`,
     more: [
-      `Forecast, read on the 1st, if the rota's ${f.rota.batch} a month are all checked: ` +
+      `Forecast, read on the 1st, if the rota's ${pace(f.rota)} are all checked: ` +
         points.map((p, i) => `${i === points.length - 1 ? monthLabel(p.month) : monthShort(p.month)} ${p.pct}%`).join(", "),
       `Holding every entry inside ${f.months} months on the 1st takes ${f.perMonthToHold} a month`,
     ],
@@ -621,7 +636,7 @@ function renderSlack(r, env = process.env) {
   const lines = [
     `*${r.entries} organizations* as of ${dayLabel(r.generated)}`,
     bullet("Geography", s.geo, s.geo.next ? `${s.geo.next}.` : ""),
-    bullet("Freshness", s.fresh, s.fresh.forecastEnd ? `At the rota's ${r.freshness.rota.batch} a month it reads ${s.fresh.forecastEnd}.` : ""),
+    bullet("Freshness", s.fresh, s.fresh.forecastEnd ? `At the rota's ${r.freshness.rota.perWeek ? `${r.freshness.rota.perWeek} a week` : `${r.freshness.rota.batch} a month`} it reads ${s.fresh.forecastEnd}.` : ""),
     bullet("Re-checks", s.re),
     bullet("Review", s.rev, s.rev.alert || ""),
   ];
@@ -649,7 +664,7 @@ function renderSlack(r, env = process.env) {
 /* ---------- command line ---------- */
 
 function parseArgs(argv) {
-  const o = { format: "text", months: 6, cycle: 12, offline: false, from: null, repo: null, today: null };
+  const o = { format: "text", months: 6, perWeek: PER_WEEK, cycle: null, offline: false, from: null, repo: null, today: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const value = () => { if (argv[i + 1] === undefined) throw new Error(`${a} needs a value`); return argv[++i]; };
@@ -659,6 +674,7 @@ function parseArgs(argv) {
     else if (a === "--from") o.from = value();
     else if (a === "--repo") o.repo = value();
     else if (a === "--months") o.months = whole();
+    else if (a === "--per-week") o.perWeek = whole();
     else if (a === "--cycle") o.cycle = whole();
     else if (a === "--now") {
       o.today = value();
@@ -684,7 +700,7 @@ async function main() {
     catch (e) { console.error(`kpi.js: cannot read data/: ${e.message}`); process.exit(1); }
     // The current month in UTC, as stale.js takes it.
     const today = o.today ? `${o.today}T00:00:00Z` : new Date().toISOString().slice(0, 19) + "Z";
-    result = await compute({ DATA, now: today.slice(0, 7), today, months: o.months, cycle: o.cycle,
+    result = await compute({ DATA, now: today.slice(0, 7), today, months: o.months, perWeek: o.perWeek, cycle: o.cycle,
       repo: o.repo, offline: o.offline, env: process.env });
   }
 
@@ -704,6 +720,7 @@ module.exports = {
   milesFromCityHall, geography, towns, freshness, rechecks, monthEnds, review, isOutside, UNLISTED,
   githubClient, fetchReview, renderText, renderSlack, parseArgs, RING_MILES, CORE_TOWNS, SCHEMA,
   compute, repoSlug,   // scripts/build-kpis.js runs the same computation for the KPI page
+  PER_WEEK, perMonth,  // the rota's pace: scripts/stale.js --week and monthly-health.yml read it
 };
 
 if (require.main === module) main();

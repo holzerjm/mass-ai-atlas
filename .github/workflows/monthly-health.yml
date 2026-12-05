@@ -91,9 +91,11 @@ jobs:
           node scripts/linkcheck.js | tee linkcheck.txt
           { echo '## Link check'; echo '```'; cat linkcheck.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      # The rota is weekly (PER_WEEK in scripts/kpi.js: 15 a week, about 65 a month), so the month's post
+      # lists the first week's batch; each week after takes the next batch longest without a check.
       - name: Verification rota
         run: |
-          node scripts/stale.js --cycle 12 | tee rota.txt
+          node scripts/stale.js --week | tee rota.txt
           { echo '## Verification rota'; echo '```'; cat rota.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Post to Slack
@@ -110,14 +112,15 @@ jobs:
           # host under whichever heading came before it: in November 2026 the whole
           # blocked list appeared under "MOVED — update the url field".
           LINKS=$(tail -n +2 linkcheck.txt 2>/dev/null | grep -E '^(BROKEN|MOVED|BLOCKED|  )' | head -25 || true)
-          # head -40 is a safety rail, not the rota size — --cycle sets that. At 15
-          # it silently cut the list short the moment the rota outgrew it.
+          # head -40 is a safety rail, not the rota size — PER_WEEK in scripts/kpi.js sets that. At 15
+          # it once silently cut the list short the moment the rota outgrew it.
           ROTA=$(tail -n +2 rota.txt 2>/dev/null | grep '^  ' | head -40 || true)
+          PACE=$(node -p 'require("./scripts/kpi").PER_WEEK' 2>/dev/null || true)
           # Say so out loud rather than posting a blank-looking all-clear
           [ -z "$SUMMARY" ] && SUMMARY="Link check did not finish — see the run log"
           [ -z "$ROTA" ] && ROTA="  (rota unavailable — see the run log)"
           REPO_URL="${{ github.server_url }}/${{ github.repository }}"
-          jq -n --arg summary "$SUMMARY" --arg links "$LINKS" --arg rota "$ROTA" --arg repo "$REPO_URL" '
+          jq -n --arg summary "$SUMMARY" --arg links "$LINKS" --arg rota "$ROTA" --arg pace "$PACE" --arg repo "$REPO_URL" '
             {text: ("🩺 Atlas monthly health check — " + $summary),
              blocks: ([
                {type:"header", text:{type:"plain_text", text:"🩺 Atlas monthly health check", emoji:true}},
@@ -126,7 +129,7 @@ jobs:
              + (if $links != "" then [{type:"section", text:{type:"mrkdwn",
                  text:("*Needs attention:*\n```" + $links + "```")}}] else [] end)
              + [{type:"section", text:{type:"mrkdwn",
-                 text:("*This month'\''s verification queue:*\n```" + $rota + "```")}},
+                 text:("*This week'\''s verification queue" + (if $pace != "" then " (" + $pace + " a week)" else "" end) + ":*\n```" + $rota + "```")}},
                 {type:"context", elements:[{type:"mrkdwn",
                  text:("Fix an entry: edit data/entities.yml on <" + $repo + "|GitHub>, bump lastVerified, merge — it deploys itself.")}]}])
             }' \

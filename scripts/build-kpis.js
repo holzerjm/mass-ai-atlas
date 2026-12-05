@@ -7,7 +7,7 @@
  *   node scripts/build-kpis.js                       write kpis/kpis.json
  *   node scripts/build-kpis.js --out some/file.json  write somewhere else (tests)
  *
- * It takes kpi.js's own options too (--months, --cycle, --repo, --now, --offline). Re-checks and
+ * It takes kpi.js's own options too (--months, --per-week, --cycle, --repo, --now, --offline). Re-checks and
  * month ends need git history and the review figures need GITHUB_TOKEN or `gh`; without them
  * those parts read "not available", the page says so where they would be, and this still exits 0.
  * It exits 1 only when data/ cannot be read or an option is wrong, which stops the deploy before
@@ -40,7 +40,7 @@ async function main() {
 
   // As kpi.js counts it: the current month in UTC.
   const today = o.today ? `${o.today}T00:00:00Z` : new Date().toISOString().slice(0, 19) + "Z";
-  const result = await compute({ DATA, now: today.slice(0, 7), today, months: o.months, cycle: o.cycle,
+  const result = await compute({ DATA, now: today.slice(0, 7), today, months: o.months, perWeek: o.perWeek, cycle: o.cycle,
     repo: o.repo, offline: o.offline, env: process.env });
   result.repo = repoSlug(o.repo, process.env);
 

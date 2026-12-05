@@ -244,7 +244,7 @@
       <dt>Checked in the last <span class="fresh-months" data-computed>6</span> months</dt>
       <dd>Entries whose last-verified month is within <span class="fresh-months" data-computed>6</span> months of this month.</dd>
       <dt>Forecast</dt>
-      <dd>What that share reads on the 1st of each coming month if the monthly rota is checked and the atlas stays the size it is.</dd>
+      <dd>What that share reads on the 1st of each coming month if the weekly rota is checked and the atlas stays the size it is.</dd>
       <dt>A check, and an edit</dt>
       <dd>A check is a change that moved an existing entry's last-verified month forward. It needed an edit when anything else in that entry changed at the same time.</dd>
       <dt>Outside issues and pull requests</dt>
@@ -452,7 +452,7 @@ function drawFresh(d){
   const rows = [{ month: d.month, pct: f.pct, within: f.within, now: true }, ...f.forecast];
   const H = 270, top = 30, foot = 44;
   const { svg, width, hover } = frame(el, H, `Line: share of entries checked in the last ${f.months} months: ` +
-    rows.map(r => `${monthName(r.month)} ${r.pct}%`).join(", ") + `, at ${f.rota.batch} checks a month.`);
+    rows.map(r => `${monthName(r.month)} ${r.pct}%`).join(", ") + `, at ${f.rota.perWeek ? `${f.rota.perWeek} checks a week` : `${f.rota.batch} checks a month`}.`);
   const left = widest(svg, ["100%"]) + 14, right = 14;
   const y = scale(0, 100, H - foot, top);
   for(const v of [0, 25, 50, 75, 100]){
@@ -610,7 +610,7 @@ function fill(d){
   const low = f.forecast.reduce((a, r) => (r.pct < a.pct ? r : a), f.forecast[0] || { pct: f.pct });
   const lowAt = low && f.forecast.find(r => r.pct === low.pct);
   setText("freshNote", (f.pct === 100 ? `Every entry was checked in the last ${f.months} months.` : `${f.pct}% of entries, ${int(f.within)} of ${int(f.total)}, were checked in the last ${f.months} months.`) +
-    ` The checks run on a rota of ${int(f.rota.batch)} entries a month.` +
+    (f.rota.perWeek ? ` The checks run on a rota of ${int(f.rota.perWeek)} entries a week, about ${int(f.rota.batch)} a month.` : ` The checks run on a rota of ${int(f.rota.batch)} entries a month.`) +
     (drop && lowAt ? ` At that pace, the share falls to ${lowAt.pct}% by ${monthName(lowAt.month)}, so keeping every entry inside ${f.months} months takes ${int(f.perMonthToHold)} checks a month.`
       : ` At that pace, the share holds through ${monthName(f.forecast[f.forecast.length - 1].month)}.`));
 
