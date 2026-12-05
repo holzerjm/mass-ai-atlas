@@ -97,7 +97,7 @@
       entries: [amazon-sea, google, nerd]
     - do: Look for compute that comes with a desk or a check
       why: Some programs include credits or GPU time with something else. Read what you give in return.
-      entries: [link-ventures, mass-ai-coalition, toa, worclab]
+      entries: [bluerisc-ai-incubator, link-ventures, mass-ai-coalition, toa, wne-fintech, worclab]
 
 - id: build-bench
   stage: 3
@@ -109,10 +109,10 @@
       entries: [artisans, umassd-cie, worclab]
     - do: Pay by the hour to test it
       why: A test site gives you results a customer or an investor can check, and you don't sign a lease. You pay for the hours you use, so arrive with a test plan.
-      entries: [nerve-center, practicepoint]
+      entries: [nerve-center, practicepoint, whoi-oceanworks]
     - do: Apply to the lab for your field
       why: These are built around one field, with equipment and neighbors to match. Each has its own application.
-      entries: [greentown, labcentral, massrobotics]
+      entries: [greentown, labcentral, massrobotics, nb-research-robotics]
     - do: Rent tough-tech space if you outgrow those
       why: When the equipment costs more than you could raise at this stage, paying month to month beats buying it.
       entries: [engine]
