@@ -296,9 +296,9 @@ org is real, active, and the entry's facts are right.
 > **The robot starts this for you.** On the 1st of each month, the "Monthly health
 > check" action posts two lists to the TOA Slack: URLs that are **broken or have
 > moved** (fix these first — a dead link on a "verified" atlas is the worst look),
-> and the entries longest without a check — your queue for the month. The same
+> and the entries longest without a check — the first week's batch of the rota. The same
 > report is in the action's job summary, or run it yourself:
-> `node scripts/linkcheck.js` and `node scripts/stale.js --cycle 12`.
+> `node scripts/linkcheck.js` and `node scripts/stale.js --week`.
 > GitHub sometimes starts a scheduled run late, or not at all, so the action tries again on the
 > 2nd and the 3rd, and goes ahead only if no check has succeeded that month. If a month still has
 > no report by the 3rd, start it by hand: **Actions → Monthly health check → Run workflow**.
@@ -309,11 +309,11 @@ org is real, active, and the entry's facts are right.
 > answers like a healthy one, so the checker reads the start of each page and reports
 > those as broken.
 
-To keep those honest, do a small sweep about once a month:
+To keep those honest, check a small batch every week:
 
-1. Run `node scripts/stale.js` on your computer — it lists the entries that have gone
-   longest without a check. (No terminal? The robot prints the same list in the **job
-   summary** of every CI run.)
+1. Run `node scripts/stale.js --week` on your computer — it lists this week's batch, the
+   entries that have gone longest without a check. (No terminal? The health check's job
+   summary has the first week's batch.)
 2. For each stale org: open its website, fix anything that changed — or confirm it's
    all still right. If the entry has a `firstMove`, check that the way in is still what
    the line says: a form or a meeting night changes more often than an address. If it has
@@ -324,11 +324,15 @@ To keep those honest, do a small sweep about once a month:
 4. If a change you made affects a [pathway](#founder-pathways), read that pathway again.
    An organization can close, move, or stop fitting its step.
 
-`--cycle 12` sizes that list from the dataset, so it keeps pace as the atlas grows:
-every entry comes round within a year without anyone re-tuning a number. At 235
-entries that is **20 re-checks a month, about half an hour**. A fixed `--queue`
-quietly stops covering everything as soon as entries outrun it — at 13 a month it
-would now take **19 months** to come round, against a 12-month threshold.
+The pace lives in one place, `PER_WEEK` in `scripts/kpi.js`: **15 re-checks a week**, about 65 a
+month. `stale.js --week` lists that many, the KPI forecast assumes it, and the health
+check's Slack post uses it, so changing the number there changes all three. At 235 entries
+every entry comes round in under four months, well inside the KPI's six-month window.
+Holding every entry inside six months takes a sixth of the atlas a month, so 15 a week
+holds up to about 390 entries; past that, the KPI message's forecast starts to fall and
+says how many a month it would take. (`--cycle 12`, a twelfth of the atlas a month, was
+the pace until December 2026: 20 a month at 235 entries, which let the oldest checks
+drift past six months.)
 
 ### The KPI message
 
@@ -344,7 +348,7 @@ Each figure is printed with what it hides, because each one misleads on its own:
 | Figure | What it counts | What it hides |
 |---|---|---|
 | **Geography** | Entries whose `town` is neither Boston nor Cambridge, then entries whose pin is more than 25 miles from Boston City Hall. Each with and without companies and corporate labs. | A pin is where an organization sits, not whom it serves: a statewide program counts in the town its office is in. So the message also says how many entries are marked `statewide`, and how many of those sit in the two cities. And outside the two cities isn't far from them. Somerville and Brookline count as outside, which is why the 25-mile figure follows. |
-| **Freshness** | Entries checked within six months, counted the way `stale.js` counts. | While the oldest check is younger than six months, it reads 100% whatever anyone does. So it comes with a forecast: what it will read on the 1st of each coming month if every month's queue is checked. |
+| **Freshness** | Entries checked within six months, counted the way `stale.js` counts. | While the oldest check is younger than six months, it reads 100% whatever anyone does. So it comes with a forecast: what it will read on the 1st of each coming month if every week's batch is checked. |
 | **Re-checks** | From git: each time an entry's `lastVerified` moved forward, and whether anything else in that entry changed in the same commit. | It includes entries fixed because someone already knew they were wrong, so it runs high. If it says **no entry was re-checked** last month, the queue was skipped. |
 | **Review** | Issues and pull requests from anyone but a maintainer or a bot: how many a machine checked, how many it prepared, how many it decided. | **Machine-decided has to read 0.** Nothing is published without a maintainer. If it doesn't, the message names the issue or pull request to look at. GitHub stops listing a submission when its author's account is gone, as it did with #69 in November 2026, so `UNLISTED` in `scripts/kpi.js` keeps each one as it was last read. If the message says **GitHub no longer lists** a number, look it up in your notes or the git log. If it was an outside submission, add a record to `UNLISTED`. If it was spam a maintainer deleted, leave it out. |
 

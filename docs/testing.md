@@ -364,6 +364,7 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | the sentences say what the run says | a sentence quoting a figure the run doesn't hold |
 | | the suggest link opens a new-entry issue in the repository the run names | a copy of the atlas sending suggestions to the repository it was copied from |
 | | a run without git history or GitHub says so where each missing part would be, and draws the rest | an empty chart, or a dash with no reason, when the deploy couldn't read the history or GitHub |
+| | a run on the weekly rota names the pace a week and a month, and says the share holds | the page still describing a monthly rota after the pace went weekly. The saved run predates it, so this test gives the page a copy with the weekly pace (`PER_WEEK` in `scripts/kpi.js`) |
 | | no `kpis.json`: the page says the figures didn't load | empty tiles and charts with no word of why |
 | | at 375 × 667 in both themes and at 1024 × 768, nothing runs off the side and no chart label covers another | a label cut off or printed over another. Text in a chart never wraps, so a narrow window is where it breaks: the review chart's time labels collided at 375 px until the page learned to leave one out |
 | | each section wears one pair of The Open Accelerator's colors, in both themes | an off-palette color, or a section mixing pairs. Each section takes one bright and deep pair, the bright on the dark theme's Jet and the deep on the light theme's Putty |

@@ -94,6 +94,22 @@ test.describe("a run without git history or GitHub", () => {
   });
 });
 
+test.describe("a run on the weekly rota", () => {
+  // The saved run above is from before the rota went weekly (a 12-month cycle, 19 a month).
+  // A run since carries the weekly pace, and the page says it in weeks.
+  const weekly = kpisFixture(), f = weekly.freshness;
+  f.rota = { perWeek: 15, cycle: null, batch: 65, doneThisMonth: 0, leftThisMonth: 65 };
+  f.forecast = f.forecast.map(r => ({ ...r, within: f.total, pct: 100 }));
+  test.use({ kpisFeed: weekly });
+
+  test("names the pace a week and a month, and says the share holds", async ({ page }) => {
+    await openKpis(page);
+    await expect(page.locator("#freshNote")).toContainText("rota of 15 entries a week, about 65 a month");
+    await expect(page.locator("#freshNote")).toContainText(`holds through ${monthName(f.forecast[f.forecast.length - 1].month)}`);
+    await expect(page.locator("#freshChart svg")).toHaveAttribute("aria-label", /at 15 checks a week\.$/);
+  });
+});
+
 test.describe("no kpis.json", () => {
   test.use({ kpisFeed: "missing", expectedHttpErrors: [/\/kpis\/kpis\.json/] });
 
