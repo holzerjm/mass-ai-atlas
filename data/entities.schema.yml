@@ -91,6 +91,13 @@ items:
       pattern: *nohtml
       minLength: 12
       maxLength: 140
+    noFirstMove:
+      description: >-
+        the month ("YYYY-MM") someone read the organization's own site and found it doesn't say
+        how a founder gets in, so the entry has no firstMove on purpose. The next re-check looks
+        again; an entry has one or the other, never both
+      type: string
+      pattern: &month ^\d{4}-(0[1-9]|1[0-2])$
     tags:
       description: 2-4 short lowercase tags (vocabulary in scripts/validate.js)
       type: array
@@ -147,7 +154,7 @@ items:
     added:
       description: the month ("YYYY-MM") the entry joined the atlas
       type: string
-      pattern: &month ^\d{4}-(0[1-9]|1[0-2])$
+      pattern: *month
     lastVerified:
       description: >-
         the month ("YYYY-MM") a maintainer last confirmed the org is real,

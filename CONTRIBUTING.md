@@ -62,7 +62,9 @@ An annotated example:
   firstMove: Apply through the form on its site.   # optional, max 140 chars: the first thing a
                                     # founder does to get in, as one sentence starting with a
                                     # verb, taken from the organization's own page (link the
-                                    # page in your PR). Leave it out if the page doesn't say
+                                    # page in your PR). If the page doesn't say, write
+                                    # noFirstMove: YYYY-MM instead, the month you looked.
+                                    # A company or a corporate lab needs neither
   tags: [robotics, lab space]       # 2-4 short lowercase tags
   stages: [1, 3]                    # founder stages served: 1 Spark, 2 Validate,
                                     # 3 Build, 4 Fund, 5 Scale
