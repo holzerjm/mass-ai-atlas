@@ -3999,14 +3999,14 @@
   lng: -71.0838
   url: https://www.roboticssummit.com/
   desc: Two-day technical conference and expo for people who design and build robots, from The Robot Report, with MassRobotics as its strategic partner. The 2027 edition is June 2 to 3 at the Hynes Convention Center. Artificial intelligence is one of its six conference tracks. The 2026 edition included a Physical AI Showcase and a MassRobotics showcase of healthcare robotics startups.
-  why: Robotics engineers, suppliers and buyers in one hall for two days, so a robotics founder can meet customers, recruit and see the competition. Speakers attend free with two guests, and the call for 2027 presentations is open with no deadline printed. Prices and registration for 2027 are not posted yet. In 2026 a conference pass ran from $795 to $1,195, and an expo-only pass from $125.
+  why: Robotics engineers, suppliers and buyers in one hall for two days, so a robotics founder can meet customers, recruit and see the competition. Speakers attend free with two guests, and the call for 2027 presentations is open until Dec. 30, 2026. Prices and registration for 2027 are not posted yet. In 2026 a conference pass ran from $795 to $1,195, and an expo-only pass from $125.
   firstMove: Submit a talk through its call for presentations; speakers attend free.
   tags: [events, robotics, industrial]
   stages: [3, 5]
   links: [massrobotics]
   offers: [community, talent]
-  applyBy: rolling
-  applyNote: 'Speak: 2027 call open, no deadline'
+  applyBy: '2026-12-30'
+  applyNote: 'Speak: call for 2027 presentations'
   applyUrl: https://www.roboticssummit.com/call-for-presentations/
   added: 2026-11
   lastVerified: 2026-11
