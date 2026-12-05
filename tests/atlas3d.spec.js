@@ -50,6 +50,18 @@ test("an entry's card describes the atlas's record and links each signal to its 
   }
 });
 
+test("a linked entry's card opens when the page is ready, without waiting for the terrain tiles", async ({ page }) => {
+  // hold the terrain tiles back well past the card's wait, as a slow tile server would
+  await page.route(/elevation-tiles-prod/, route =>
+    new Promise(r => setTimeout(r, 20_000)).then(() => route.abort()).catch(() => {}));
+  const d = DATA[0];
+  await page.goto(`./atlas3d.html?entry=${d.id}`);
+  await ready(page);
+  const card = page.locator("#card");
+  await expect(card).toHaveClass(/open/);
+  await expect(card.locator("h3")).toHaveText(d.name);
+});
+
 test("an event the feed says an entry hosts shows on its card as a fact, not a guess", async ({ page }) => {
   const host = DATA[0];   // eventsFixture() makes DATA[0] the host of its first event
   await page.goto(`./atlas3d.html?entry=${host.id}`);
