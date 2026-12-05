@@ -37,6 +37,7 @@
   url: https://www.csail.mit.edu
   desc: MIT's Computer Science & Artificial Intelligence Laboratory — the largest research lab at MIT and one of the most influential AI labs on Earth.
   why: Birthplace of countless spinouts (including Liquid AI). Public talks, open events, and researchers who answer cold emails more often than you'd think.
+  noFirstMove: 2026-12
   tags: [research, MIT spinout, events]
   stages: [1, 3]
   links: [liquid, tamr, mit-ibm, socc]
@@ -53,6 +54,7 @@
   url: https://www.media.mit.edu
   desc: MIT's antidisciplinary lab mixing AI with design, health, music and society. Hosts major AI gatherings including Imagination in Action.
   why: If your AI idea is weird in a good way, this is its spiritual home — and the E14 Fund invests in its spinouts.
+  noFirstMove: 2026-12
   tags: [research, generative AI]
   stages: [1]
   links: [e14, imagination]
@@ -69,6 +71,7 @@
   url: https://computing.mit.edu
   desc: MIT's $1B college uniting computing and AI education across every discipline, headquartered in Building 45 on Vassar Street.
   why: The front door to MIT's AI curriculum and cross-disciplinary collaborations.
+  noFirstMove: 2026-12
   tags: [education, research]
   stages: [1]
   offers: [talent]
@@ -85,6 +88,7 @@
   approx: true
   desc: MIT's epicenter for AI in health — machine learning for drug discovery, diagnostics and clinical care.
   why: 'Health AI founders: their open-source models and clinical partnerships are a map of where healthcare AI is going.'
+  noFirstMove: 2026-12
   tags: [healthcare, research]
   stages: [1, 2]
   offers: [talent]
@@ -100,6 +104,7 @@
   url: https://kempnerinstitute.harvard.edu
   desc: Harvard's institute for the study of natural and artificial intelligence, backed by a $500M Chan-Zuckerberg gift.
   why: Frontier research on how intelligence works — and a deep bench of researchers one river-crossing from your startup.
+  noFirstMove: 2026-12
   tags: [research]
   stages: [1]
   offers: [talent]
@@ -115,6 +120,7 @@
   url: https://datascience.harvard.edu
   desc: University-wide hub connecting Harvard's data science and AI research across schools.
   why: Seminars and industry partnerships open to the broader community.
+  noFirstMove: 2026-12
   tags: [research, ML]
   stages: [1]
   offers: [talent, community]
@@ -130,6 +136,7 @@
   url: https://cyber.harvard.edu
   desc: Harvard's center for internet & society — a leading voice on AI governance, ethics and policy.
   why: If your product touches AI regulation, content, or safety, their fellows and events are your early-warning radar.
+  firstMove: RSVP for a talk on its events page, in person or on Zoom.
   tags: [policy]
   stages: [1, 5]
   offers: [community]
@@ -164,6 +171,7 @@
   url: https://www.bu.edu/cds-faculty/
   desc: BU's computing & data sciences faculty in the iconic 'Jenga' tower, alongside the Hariri Institute.
   why: A fast-growing AI program in the geographic center of Boston's student population.
+  firstMove: Submit a project to BU Spark!, its student project program; it lists no-cost and low-cost options.
   tags: [education, research]
   stages: [1]
   links: [iaifi]
@@ -180,6 +188,7 @@
   url: https://www.cics.umass.edu
   desc: UMass Amherst's Manning College of Information and Computer Sciences, about 90 miles west of Boston. Research areas include artificial intelligence, machine learning and human language technologies, and a UMass AI safety initiative works on alignment, robustness, interpretability and governance.
   why: 'The practical door is the Center for Data Science and Artificial Intelligence inside CICS: an Industry Affiliates Program for partners recruiting data science students, an Industry Mentorship Program that puts a student team on a company-sponsored project for a semester, and an open line for research and recruiting inquiries.'
+  firstMove: Ask about its Industry Affiliates or Industry Mentorship Program through its data science center's contact form.
   tags: [ML, research, AI safety]
   stages: [1]
   offers: [talent]
@@ -197,6 +206,7 @@
   url: https://www.wpi.edu/about/ai
   desc: Worcester Polytechnic Institute — project-based engineering school with a BS, an MS and a graduate certificate in AI, plus a Robotics Engineering department granting BS, MS and PhD degrees. About 45 miles west of Boston.
   why: A hiring and cofounder pool of robotics and AI engineers with project portfolios. The i3 Lab accelerator is students-only; the Kalenian Award (up to $25K) also takes faculty and alumni. OTIE licenses WPI IP.
+  noFirstMove: 2026-12
   tags: [robotics, research, education]
   stages: [1]
   offers: [talent]
@@ -213,6 +223,7 @@
   approx: true
   desc: Tufts computer science, home to the Human-Robot Interaction Lab and — since 2025 — the university-wide Tufts Institute for AI and a new MS in AI.
   why: Deep bench on human-centered AI, and a growing pipeline of AI and robotics graduates.
+  noFirstMove: 2026-12
   tags: [robotics, research]
   stages: [1]
   offers: [talent]
@@ -246,6 +257,7 @@
   url: https://ciir.cs.umass.edu
   desc: UMass Amherst's information-retrieval research center, formed in 1992 and now housed in the Manning College of Information and Computer Sciences. Current NSF-funded projects cover retrieval-enhanced ML, conversational search and evidence-attributable retrieval; a paid affiliates program gives companies pre-publication research reports, student recruiting and, at higher tiers, software licensing.
   why: If you are building search, RAG or agent retrieval, this is the Massachusetts lab working on exactly that. The $2,500 Industrial Affiliate tier buys pre-publication research reports and recruiting access to its PhD, MS and undergraduate students; the Oct 2026 unveiling of Project Naget (naget.com, in early access) shows the center actively pushes research into technology transfer.
+  firstMove: Fill out the interest form on its Contact page; membership carries an annual fee.
   facts: [[Terms, 'Industrial Affiliate $2,500/yr; tiers to $100K'], [Focus, 'Search, RAG, conversational IR, agents']]
   tags: [research, open source, generative AI]
   stages: [1, 3]
@@ -264,6 +276,7 @@
   url: https://ai.umb.edu/
   desc: UMass Boston's cross-campus applied-AI institute, launched in 2023 with a $5M gift from alumnus and Kayak co-founder Paul English plus a $2M UMass Foundation match. Runs a Distinguished Speaker Series, student-run AI workshops, a fall hackathon-and-symposium (held in 2024 and 2025) and a paid summer AI camp; it has no dedicated building and works through the colleges on the Dorchester campus.
   why: Public speaker-series talks and a fall AI symposium on the Columbia Point campus in Dorchester, far from Kendall and the Seaport, plus UMass Boston students from many majors who have been through its AI workshops and hackathons — a low-competition place to recruit interns and first hires. There is no industry-partnership or founder program, so come for events and talent, not pilots.
+  firstMove: Register for its fall AI symposium through its Events page.
   facts: [[Focus, Applied AI across disciplines; education]]
   tags: [applied AI, education, events]
   stages: [1]
@@ -302,6 +315,7 @@
   url: https://ai.tufts.edu/
   desc: Tufts' university-wide AI hub, launched February 2025 and run by the School of Engineering. Two centers so far — Data Foundations in AI (Abani Patra) and Human-AI Interaction (Matthias Scheutz); a Center for AI in Health was planned at launch. A February 2026 endowed gift funds research and staffing toward a goal of five new AI professorships; a national director search is under way.
   why: The front door to Tufts' AI faculty across all ten schools — useful if you want a research collaborator in health, nutrition or human-robot interaction. Its events are mostly internal and it runs no founder program; to hire Tufts AI graduates and co-ops, go through the Tufts Career Center's employer relations team rather than the institute.
+  noFirstMove: 2026-12
   facts: [[Focus, 'AI for social good: health, HAI/HRI, data']]
   tags: [Tufts, research, healthcare, robotics]
   stages: [1]
@@ -321,6 +335,7 @@
   badge: $4.98M/yr NSF
   desc: NSF AI institute for AI + physics, anchored in MIT's Laboratory for Nuclear Science with Harvard, Northeastern, Tufts and, from 2026, Boston University. Renewed by NSF in June 2026 for five years at $4.98M a year. Runs a public colloquium series at MIT roughly every other Friday in term, a free application-only PhD summer school and an annual August workshop with open registration for a $200 fee.
   why: A deep pool of PhDs and postdocs building ML for messy scientific data. Founders working on AI for science or deep tech can sit in the public colloquia, submit openings to its job board, and if they are at a Boston-area company apply as a Friend of IAIFI to join internal lightning talks, journal clubs and socials.
+  firstMove: Complete the interest form to become a Friend of IAIFI; open to Boston-area university or company affiliates.
   facts: [[Focus, AI for physics and the 'physics of AI'], [Terms, 'Workshop: $200 open reg. Summer school: free'], [Cohort size, 'Summer school ~100 in person, ~300 virtual']]
   tags: [research, deep tech, MIT, events]
   stages: [1, 3]
@@ -395,6 +410,7 @@
   url: https://www.middlesex.edu/academics/micro/offerings/programs/ComputerScienceArtificialIntelligenceMicroCredential.html
   desc: Community college in Bedford and Lowell. Its Computer Science Artificial Intelligence micro-credential is four courses, 13 to 16 credits, over two semesters. Two are AI courses, Introduction to Generative AI and Applied Generative Artificial Intelligence. The others are introductory computer science or programming, and statistics or math. All count toward its computer science associate degree.
   why: A source of entry-level AI talent northwest of Boston, beyond the research universities. The college says the micro-credential teaches machine learning and deep learning fundamentals, with hands-on training in several AI domains. It is two AI courses on top of introductory computer science and math, so look here for interns and entry-level hires rather than machine-learning engineers.
+  firstMove: Apply to the college, then meet with an advisor to register for the micro-credential's classes.
   facts: [[Program length, '4 courses, 13–16 credits, 2 semesters'], [Focus, Generative AI on a computer science base]]
   tags: [education, applied AI, students]
   stages: [3]
@@ -411,6 +427,7 @@
   url: https://www.babson.edu/thegenerator/
   desc: Babson College's interdisciplinary AI lab, part of its C. Dean Metropoulos Institute for Technology and Entrepreneurship. Faculty and students work in eight specialty labs, from AI entrepreneurship and prototyping with AI to AI ethics and the arts. Its student lab runs weekly Generator Cafes at the Weissman Foundry and Ignite, an eight-week incubator.
   why: Mostly a Babson resource. Most of its events are for Babson students and faculty, and Ignite is run by its student lab. What reaches outside is the AI Innovators Bootcamp, a one-day course for small business owners taught in cohorts of 30 or more, and a few talks and workshops open to the wider community. The bootcamp page still shows its April 2026 dates, so ask for the next ones by email. For a founder nearby it is also a place to meet business students who build with AI.
+  firstMove: Register for a cohort of the AI Innovators Bootcamp, a one-day course for small business owners.
   facts: [[Focus, AI for entrepreneurship and business], [Program length, 'Bootcamp, 1 day; Ignite, 8 weeks'], [Cohort size, 30 or more per bootcamp]]
   tags: [Babson, education, events, students]
   stages: [1]
@@ -1619,6 +1636,7 @@
   url: https://www.venx.vc
   desc: Boston's first collaborative deep-tech VC hub, where venture investors co-locate downtown to share knowledge, work with portfolio companies, and syndicate deals in deep tech and AI.
   why: For founders in hard deep-tech/AI problem spaces, it concentrates investors who already understand the domain and pool resources to syndicate larger checks.
+  noFirstMove: 2026-12
   tags: [deep tech]
   stages: [4]
   links: []
@@ -1635,6 +1653,7 @@
   url: https://www.epipelagic.vc
   desc: A founder-first venture studio in Kendall Square that surrounds early-stage startups with capital, mentorship and hands-on operational support to reach their next milestone.
   why: A hands-on venture-studio model for pre-seed founders — especially edtech, consumer, health and wellness, or moonshot ideas — pairing funding with active build support.
+  firstMove: Apply through the Apply Now link on its Venture Studio page, which opens its contact form.
   tags: [venture studio, seed]
   stages: [3, 4]
   links: []
@@ -1651,6 +1670,7 @@
   url: https://nextview.vc
   desc: Pre-seed and seed fund that leads rounds for pre-traction companies using AI and software to tackle mass-market human problems.
   why: 'Boston-native since 2010; leads most of its rounds and usually takes a board or observer seat. Notable exit: Hatch acquired by Yelp for $300M (2026).'
+  firstMove: Ask someone it knows for a referral, or use the contact form on its website.
   facts: [[Stage, Pre-seed and seed], [Check size, $250K–$4M initial investment], [Focus, AI and software for mass-market human problems]]
   tags: [seed, consumer]
   stages: [3, 4]
@@ -1668,6 +1688,7 @@
   url: https://matrix.vc/
   desc: Early-stage VC with a Boston office, investing from idea through Series A.
   why: Led early rounds in HubSpot, Ocient, CloudBees. Strong thesis in SaaS, infrastructure, and applied AI.
+  noFirstMove: 2026-12
   tags: [seed, enterprise, infrastructure]
   stages: [4, 5]
   offers: [funding]
@@ -1702,6 +1723,7 @@
   url: https://www.generalcatalyst.com
   desc: Global venture firm with deep Cambridge roots — among the most active AI investors anywhere.
   why: Seed through growth; their healthcare-AI and applied-AI theses fit Boston founders.
+  noFirstMove: 2026-12
   facts: [[Stage, Seed through growth], [Focus, 'Applied AI, healthcare AI']]
   tags: [multi-stage]
   stages: [4, 5]
@@ -1719,6 +1741,7 @@
   url: https://glasswing.vc
   desc: Pre-seed and seed firm backing AI-native startups in enterprise and security markets. Closed a third fund of over $200M in November 2025, aimed at vertical AI, enterprise defense and next-generation compute.
   why: Publishes Rudina Seseri's weekly AI Atlas newsletter and the public AI Palette, and keeps about 65 advisors across its enterprise, AI-research and security councils, who make warm customer, partner and talent intros for portfolio founders.
+  noFirstMove: 2026-12
   facts: [[Stage, Pre-seed and seed], [Focus, AI-native enterprise and security], [Terms, First institutional investor in 90%+ of deals]]
   tags: [AI-native, security, pre-seed, seed]
   stages: [4]
@@ -1737,6 +1760,7 @@
   url: https://www.pillar.vc
   desc: Founder-friendly pre-seed and seed firm that partners at inception with technical founders across AI and bio.
   why: Among the most accessible institutional seed money for first-time technical founders.
+  firstMove: Reach out to one of the investors on its team page; it invests at pre-seed and seed.
   facts: [[Stage, Pre-seed and seed], [Focus, AI and bio]]
   tags: [seed, founders]
   stages: [2, 4]
@@ -1754,6 +1778,7 @@
   url: https://www.hyperplane.vc
   desc: Seed fund backing machine-intelligence companies since before it was cool.
   why: Technical partners who actually read your model card.
+  noFirstMove: 2026-12
   tags: [seed, ML]
   stages: [4]
   offers: [funding]
@@ -1770,6 +1795,7 @@
   url: https://www.flybridge.com
   desc: Seed firm with an explicit AI-first thesis and long Boston history.
   why: Publishes practical AI-startup playbooks; strong community programs.
+  noFirstMove: 2026-12
   facts: [[Stage, Pre-seed and seed], [Check size, 'Up to $250K pre-seed (Next Wave); $1M–$3M seed']]
   tags: [seed, AI-native]
   stages: [4]
@@ -1786,6 +1812,7 @@
   url: https://underscore.vc
   desc: Boston seed firm with a community-driven model (Core) connecting founders to operators.
   why: Their operator network doubles as a free advisory bench.
+  firstMove: Ask for an introduction, or write to its team directly; it can't reply to every message.
   tags: [seed, enterprise]
   stages: [2, 4]
   offers: [funding, mentorship, community]
@@ -1803,6 +1830,7 @@
   url: https://www.foundercollective.com
   desc: Seed and pre-seed fund built by founders. It keeps its funds below $100M to stay aligned with them.
   why: Backed Uber, Coupang — and writes great essays on capital efficiency.
+  noFirstMove: 2026-12
   tags: [seed, founders]
   stages: [4]
   offers: [funding]
@@ -1818,6 +1846,7 @@
   url: https://www.battery.com
   desc: Global multi-stage firm headquartered on Fan Pier with active AI/infra practice.
   why: Growth capital without leaving the Seaport.
+  noFirstMove: 2026-12
   tags: [multi-stage, infrastructure]
   stages: [4, 5]
   offers: [funding]
@@ -1833,6 +1862,7 @@
   url: https://www.bvp.com
   desc: One of the oldest VC firms in the world, with a significant Boston presence and AI roadmaps.
   why: Their public 'State of AI' roadmaps tell you exactly what they want to fund.
+  noFirstMove: 2026-12
   tags: [multi-stage]
   stages: [4, 5]
   offers: [funding]
@@ -1865,6 +1895,7 @@
   url: https://www.atlasventure.com
   desc: Seed-led biotech venture firm that builds drug companies from its own incubator. A partner writes that all of its drug discovery companies use some AI.
   why: Its LifeSciVC blog shows how a biotech seed investor weighs AI claims in drug discovery.
+  noFirstMove: 2026-12
   tags: [biotech, seed]
   stages: [4]
   offers: [funding]
@@ -1880,6 +1911,7 @@
   url: https://www.polarispartners.com
   desc: Long-standing Boston firm investing in healthcare and biotech. An affiliate, Polaris Growth Fund, backs founder-owned software companies.
   why: Decades of pattern recognition on Boston founders.
+  noFirstMove: 2026-12
   tags: [healthcare]
   stages: [4, 5]
   offers: [funding]
@@ -1895,6 +1927,7 @@
   url: https://engineventures.com
   desc: The MIT-spun fund investing in 'tough tech' — fusion, robotics, AI for the physical world.
   why: Patient capital for science-heavy AI that SaaS funds won't touch.
+  firstMove: Describe your concept in the founder form on its Connect page.
   facts: [[Stage, 'Early-stage, patient capital'], [Focus, 'Tough tech: fusion, robotics, physical AI']]
   tags: [deep tech]
   stages: [4, 5]
@@ -1916,6 +1949,7 @@
   url: https://www.e14.vc/
   desc: The MIT Media Lab-affiliated fund backing MIT-connected founders at the earliest stages.
   why: If you're MIT-affiliated, they should be your first coffee.
+  firstMove: Fill in the pitch form on its Apply page, which asks for your MIT affiliation; applications are rolling.
   tags: [pre-seed, MIT]
   stages: [4]
   links: [medialab]
@@ -1935,6 +1969,7 @@
   url: https://converge.vc
   desc: Early-stage B2B firm investing pre-seed through Series A in AI, enterprise software, cybersecurity and physical intelligence. $650M invested and managed, with offices in Silicon Valley, New York and the Boston area.
   why: A local source of pre-seed and seed capital for B2B AI, security and robotics founders.
+  noFirstMove: 2026-12
   tags: [pre-seed, seed, enterprise]
   stages: [4]
   offers: [funding]
@@ -1950,6 +1985,7 @@
   url: https://www.accomplice.co
   desc: Venture firm and family office (Boston roots of Atlas Venture's tech practice); behind Spearhead, BOSS and other ecosystem efforts. Its 2022 fund was reported as its last.
   why: Long history of seeding Boston's startup community itself.
+  noFirstMove: 2026-12
   tags: [seed]
   stages: [4]
   links: [recfut]
@@ -1966,6 +2002,7 @@
   url: https://www.406ventures.com
   desc: Early-stage firm strong in cybersecurity, healthcare and data/AI.
   why: 'Security-AI founders: they wrote the local playbook.'
+  firstMove: Email a brief overview of your business, ideally a presentation, to the address on its Contact page.
   facts: [[Stage, Early-stage], [Focus, 'Cybersecurity, healthcare, data/AI']]
   tags: [security, seed]
   stages: [4]
@@ -1983,6 +2020,7 @@
   url: https://www.materialimpact.com
   desc: Deep-tech fund turning material science and embodied-AI breakthroughs into companies.
   why: For AI that ships with atoms, not just bits.
+  noFirstMove: 2026-12
   tags: [deep tech]
   stages: [4]
   offers: [funding]
@@ -2039,6 +2077,7 @@
   url: https://www.milemark.capital
   desc: Kendall Square firm founded in 2022 investing pre-seed and seed in startups differentiated by proprietary AI systems, models and data; founding partners include MIT Sloan's Sinan Aral.
   why: Backing diverse founding teams is the explicit thesis, the MIT connection is real, and the portfolio already lists 17+ applied-AI companies — a natural first-round conversation in Kendall's orbit.
+  noFirstMove: 2026-12
   facts: [[Stage, Pre-seed and seed], [Focus, 'Proprietary AI systems, models, data']]
   tags: [pre-seed, seed, applied AI]
   stages: [4]
@@ -2055,6 +2094,7 @@
   url: https://cybernetix.vc
   desc: Boston fund investing in robotics, automation and physical AI at pre-seed through Series A; raising a $100M Fund II after 23 Fund I investments.
   why: Purpose-built for robotics and physical-AI founders — checks from robotics operators, plus the annual Robotics Invest event that gathers the sector's investors.
+  noFirstMove: 2026-12
   facts: [[Stage, Pre-seed to Series A], [Focus, 'Robotics, automation, physical AI']]
   tags: [robotics]
   stages: [4]
@@ -2072,6 +2112,7 @@
   url: https://www.2l.vc
   desc: Pre-seed and seed fund backing AI-native and AI-empowered startups across the US and Israel, founded by MassChallenge founder John Harthorne.
   why: Pre-seed and seed checks from the founder of MassChallenge, for AI-native and AI-empowered startups.
+  noFirstMove: 2026-12
   facts: [[Stage, Pre-seed and seed], [Focus, 'AI-native startups, US and Israel']]
   tags: [pre-seed, AI-native]
   stages: [4]
@@ -2090,6 +2131,7 @@
   url: https://innospark.vc
   desc: Boston seed fund investing where AI is the core product — applied AI and deep tech across healthcare, life sciences and enterprise; checks typically $1M–$3M.
   why: Run by a repeat AI founder; invests in applied AI and deep tech companies where AI is the core product.
+  firstMove: Send your company and raise details, with your investor deck, through the pitch option on its Contact page.
   facts: [[Check size, $1M–$3M typical], [Stage, Seed], [Focus, 'AI-core only: health, life sci, enterprise']]
   tags: [applied AI, seed]
   stages: [4]
@@ -2107,6 +2149,7 @@
   url: https://firststar.vc
   desc: Cambridge pre-seed fund writing $100K–$1M first checks into AI, robotics and frontier-computing companies; the three partners are ex-founders.
   why: First-check money from partners who are ex-founders and back research-driven founders.
+  noFirstMove: 2026-12
   facts: [[Check size, $100K–$1M first checks], [Stage, Pre-seed], [Focus, 'AI, robotics, frontier computing']]
   tags: [pre-seed, deep tech]
   stages: [4]
@@ -2143,6 +2186,7 @@
   url: https://www.hubspot.com/ventures
   desc: HubSpot's strategic venture arm — $500K–$5M checks from seed through Series B, focused on AI & agent development and intelligent apps for SMBs; investments include Lovable and ElevenLabs.
   why: 'Strategic capital with distribution: the HubSpot platform and its SMB customer base come with the check.'
+  noFirstMove: 2026-12
   facts: [[Check size, $500K–$5M], [Stage, Seed through Series B], [Focus, AI agents and SMB intelligent apps], [Terms, Strategic — HubSpot distribution]]
   tags: [strategic, generative AI]
   stages: [4, 5]
@@ -2159,6 +2203,7 @@
   url: https://www.sparkcapital.com
   desc: Multi-stage firm founded in Boston in 2005, investing seed through growth across consumer, enterprise and AI — led Anthropic's Series C.
   why: A Boston-rooted firm that has led a frontier-AI-lab round — credibility that matters when you're raising for ambitious AI.
+  noFirstMove: 2026-12
   tags: [multi-stage]
   stages: [4, 5]
   links: [anthropic-bos]
@@ -2175,6 +2220,7 @@
   url: https://www.baincapitalventures.com
   desc: Boston-founded multi-stage firm with named AI-apps and AI-infrastructure practices — $1–5M seed checks through $100M growth rounds, plus BCV Labs, early-stage support and community for builders.
   why: Seed through growth without leaving the cap table, and early-stage support and community through BCV Labs.
+  firstMove: Send a message through the Contact form on its website, choosing the Seeking Investment topic.
   facts: [[Check size, $1M–$5M seed; up to $100M growth], [Stage, Seed through growth], [Focus, AI apps and AI infrastructure]]
   tags: [multi-stage, infrastructure]
   stages: [4, 5]
@@ -2192,6 +2238,7 @@
   url: https://www.gv.com
   desc: Alphabet's venture arm, with a Kendall Square office co-located with Google — multi-stage across AI, healthcare and life sciences, with 50+ AI-native application companies backed.
   why: A local door into an Alphabet-backed investor with a Cambridge office — it has partnered with 20 AI healthcare companies.
+  noFirstMove: 2026-12
   tags: [multi-stage, healthcare]
   stages: [4, 5]
   links: [google]
@@ -2208,6 +2255,7 @@
   url: https://www.unusual.vc
   desc: Seed-only enterprise software firm with a Boston office on Newbury Street — hands-on, operator-led support for technical founders; recent AI seeds include Fal and Resolve AI.
   why: Operators work full time alongside founders on go-to-market and product-market fit, from a Boston office on Newbury Street.
+  noFirstMove: 2026-12
   facts: [[Stage, Seed only], [Focus, Enterprise software], [Terms, Hands-on go-to-market support]]
   tags: [seed, enterprise]
   stages: [4]
@@ -2224,6 +2272,7 @@
   url: https://www.ventureguides.com
   desc: Boston operator-led fund investing seed and Series A in infrastructure software — cloud infrastructure, security, AI and data; closed a $262.5M Fund II in 2025.
   why: Operators from the Turbonomic lineage writing early checks specifically for infrastructure founders — a natural fit if you're building AI infra.
+  firstMove: Use the Contact Us page on its website to ask for an introduction to the team.
   facts: [[Stage, Seed and Series A], [Focus, 'Infra software: cloud, security, AI, data']]
   tags: [infrastructure, pre-seed]
   stages: [4]
@@ -2241,6 +2290,7 @@
   url: https://j2vp.com
   desc: Boston early-stage firm investing in dual-use technologies — advanced computing, cybersecurity, AI and biomedical tools serving both national-security and commercial markets; closed the $250M Brookhaven Fund in 2024.
   why: The natural first call if your AI serves both commercial and defense markets — their portfolio averages $2 of non-dilutive government funding for every $1 invested.
+  noFirstMove: 2026-12
   facts: [[Stage, Early-stage], [Focus, 'Dual-use: national security + commercial']]
   tags: [defense]
   stages: [4]
@@ -2276,6 +2326,7 @@
   url: https://www.january.ventures
   desc: Woman-led pre-seed fund writing $150K–$750K checks before product, customers or revenue — currently focused on founders transforming healthcare, manufacturing and supply chain with AI.
   why: True pre-seed money with an explicit thesis on AI founders from non-traditional backgrounds — they invest earlier than almost anyone.
+  firstMove: Pitch it through the form on its Pitch Us page; it invests at pre-seed.
   facts: [[Check size, $150K–$750K], [Stage, 'Pre-seed — pre-product, pre-revenue'], [Focus, 'AI in health, manufacturing, supply chain']]
   tags: [pre-seed, diverse founders]
   stages: [4]
@@ -2293,6 +2344,7 @@
   url: https://companyon.vc
   desc: Boston expansion-stage fund leading post-seed rounds for B2B AI and software startups — just four investments a year, with hands-on go-to-market and recruiting support.
   why: Specialists in the awkward round between seed and Series A — useful exactly when traction is real but not yet Series-A-shaped.
+  firstMove: Email a PDF pitch deck with your raise and KPIs to the address on its Contact page.
   facts: [[Stage, Post-seed / expansion], [Focus, B2B AI and software], [Terms, Leads; about 4 investments a year]]
   tags: [seed, enterprise]
   stages: [4]
@@ -2310,6 +2362,7 @@
   url: https://www.xfund.com
   desc: Seed fund purpose-built for research-university founders, with offices in Harvard Square and Palo Alto; recent investments lean heavily AI.
   why: If you're spinning a company out of a Harvard or MIT lab, their Harvard Square office is one of the most natural first stops.
+  firstMove: Submit the pitch form on its Pitch Us page.
   tags: [MIT spinout, seed]
   stages: [4]
   offers: [funding]
@@ -2327,6 +2380,7 @@
   url: https://bostonseed.com
   desc: One of Boston's first institutional seed funds (2010), investing pre-seed and seed with artificial intelligence now a named expertise area alongside consumer and B2B SaaS.
   why: Long-running first-check money in the western suburbs — a fit for consumer- and SaaS-flavored AI founders.
+  firstMove: Fill in the form on its home page and link your business plan.
   tags: [pre-seed, seed]
   stages: [4]
   offers: [funding]
@@ -2343,6 +2397,7 @@
   url: https://www.fprimecapital.com
   desc: Fidelity-rooted Kendall Square firm investing from seed through growth across life sciences, healthcare, tech and fintech — one of the region's highest-volume seed and Series A leads.
   why: Especially relevant for AI founders in healthcare, life sciences and fintech, where its scientist-operator bench runs deepest.
+  noFirstMove: 2026-12
   tags: [multi-stage, healthcare]
   stages: [4, 5]
   offers: [funding]
@@ -2358,6 +2413,7 @@
   url: https://www.lama.vc
   desc: A $50M seed fund and venture studio operating from Boston and Tel Aviv, backing AI-native cybersecurity and IT-infrastructure companies from inception.
   why: Purpose-built for cybersecurity-and-AI founders, with LPs drawn from partners at Insight, Battery, Bessemer and CRV.
+  noFirstMove: 2026-12
   facts: [[Stage, Inception / seed], [Focus, 'AI-native cybersecurity, IT infra']]
   tags: [security, AI-native]
   stages: [4]
@@ -2375,6 +2431,7 @@
   url: https://www.sbxi.com
   desc: Sponsor-backed syndicate writing fast first checks exclusively for MIT-alumni founders — $10K–$100K on SAFEs, up to $1M matching a qualifying term sheet; grew out of the MIT Sandbox program.
   why: One of the quickest paths to a first yes for the large MIT-born share of Boston AI startups.
+  firstMove: Fill out the short application form on its website; it backs only MIT graduates.
   facts: [[Check size, $10K–$100K; up to $1M match], [Terms, SAFEs; match needs qualifying term sheet], [Focus, MIT-alumni founders only]]
   tags: [MIT, pre-seed]
   stages: [4]
@@ -2414,6 +2471,7 @@
   url: https://misneach.ai
   desc: Boston "founder propulsion platform" backed by Great Hill Partners co-founder Chris Gaffney, with no outside limited partners. It writes first checks from formation to seed, as a SAFE or equity, and pairs each with an in-house Earned Media Studio and hands-on go-to-market help. AI is the largest group in its portfolio.
   why: A first check before the story is obvious, from a team that then works on it with you. Its studio builds your pitch narrative and makes the video, podcast and press work, and its operators help with positioning, pricing and enterprise access. Send a short note through the site, and it says every founder hears back within five business days. It doesn't publish a check size.
+  firstMove: Tell it what you are working on through the short form on its website.
   facts: [[Stage, Formation to seed; first checks], [Terms, SAFE or equity; no outside LPs], [Focus, 'AI, robotics, enterprise, consumer']]
   tags: [pre-seed, seed]
   stages: [2, 4]
@@ -2434,6 +2492,7 @@
   badge: $950M Fund VI
   desc: Boston growth equity firm, founded in 2010, that invests in founder-owned software, internet and consumer companies. It closed Fund VI at $950 million in September 2026, which took its assets under management to over $2.6 billion. AI companies in its portfolio include Tamr, whose $21 million round it led in October 2026, and it tags part of the portfolio as physical AI.
   why: Money for a company that already sells. It looks for $5 million or more in revenue, growth of 25% or more a year and founders who still own at least 20%, and it favors companies built on customers' money over venture capital. Checks are $5 million to $50 million for a minority stake and a board seat. That is too late for a first round, but its pitch page takes a deck from anyone and promises feedback by email. Submitting one also signs you up for its mailings.
+  firstMove: Submit a PDF pitch deck through the form on its website; it replies with feedback by email.
   facts: [[Check size, $5M–$50M], [Stage, 'Growth; $5M or more in revenue'], [Board seat, 'Yes'], [Focus, 'Software, internet, consumer']]
   tags: [multi-stage, enterprise, consumer]
   stages: [5]
@@ -2453,6 +2512,7 @@
   url: https://www.acp.vc/
   desc: Early-stage venture firm, launched in 2021 by Catalant co-founder Rob Biederman, that looks for practical uses of AI in long-established industries. In 2026 it led the Series A rounds of Rebuild, an AI-native operating system for property restoration, and of Voomi Supply, an AI-native marketplace for HVAC and plumbing supplies. It makes two to four new investments a year.
   why: A lead investor for a company that already has recurring revenue, in an industry most funds pass over. It writes first institutional checks of $5 million to $10 million for a stake in the high teens to 20% and takes a board seat, and it says it invests from pre-seed through Series A. A pitch starts with a 30-minute first meeting. Its site prints no email address for pitches, so the way in is a partner, and each partner's page links their LinkedIn profile.
+  noFirstMove: 2026-12
   facts: [[Check size, 'Up to $10M; first checks $5M–$10M'], [Stage, Pre-seed through Series A], [Equity, High teens to 20%], [Board seat, 'Yes']]
   tags: [seed, applied AI]
   stages: [4]
@@ -2820,6 +2880,7 @@
   url: https://www.c10labs.com
   desc: AI-native venture studio and fund at CIC in Kendall Square — invests pre-seed to Series A and co-builds applied-AI companies; runs the AI BioHub with LabCentral and a Dimensional AI Hub with CIC.
   why: 'A venture-studio path: trade some ownership for hands-on company building, with dedicated tracks for AI-in-bio and enterprise AI.'
+  firstMove: Apply to its NYC AI Nexus accelerator through the form on its Apply page; the program runs in Manhattan.
   facts: [[Stage, Pre-seed to Series A], [Terms, Venture studio — co-builds companies], [Focus, Applied AI; AI-bio and enterprise tracks]]
   tags: [venture studio, applied AI]
   stages: [2, 3, 4]
@@ -2861,6 +2922,7 @@
   url: https://learnlaunch.com
   desc: EdTech-focused accelerator supporting startups building AI-powered tools for education and workforce development.
   why: The definitive EdTech accelerator in the Northeast. Strong connections to K-12 districts, higher ed institutions, and workforce development organizations.
+  firstMove: Apply to the Breakthrough to Scale accelerator in its application window; applicants need a product, revenue and a market entry.
   tags: [education]
   stages: [3, 4]
   offers: [funding, mentorship, customers]
@@ -2879,6 +2941,7 @@
   url: https://pharmstars.com
   desc: Digital health accelerator creating direct pathways between AI/health startups and pharmaceutical companies.
   why: 'Unique value prop: accelerates startups by providing warm intros to pharma buyers, not just mentorship. Critical for AI-health founders in the Boston biotech ecosystem.'
+  firstMove: Submit the online application when a cohort opens; semi-finalists pay a refundable deposit and accepted startups pay tuition.
   facts: [[Check size, $100K SAFE on graduation], [Terms, '$35K tuition; balance payable from the SAFE'], [Program length, 10 weeks]]
   tags: [healthcare, biotech]
   stages: [3, 4]
@@ -2896,6 +2959,7 @@
   url: https://www.labcentral.org/startup-support/ai-biohub
   desc: Ten-week accelerator for pre-seed and seed startups applying AI to therapeutics, diagnostics, devices and life-science platforms. Co-led by LabCentral and AI venture studio C10 Labs, housed in LabCentral's Kendall Square wet lab, and funded by a $1.9M MassTech Sector Spark grant that covered two cohorts, the second finishing in June 2026.
   why: Wet-lab bench time at LabCentral plus office space at the CIC through C10 Labs, paired AI experts and an industry mentor network, and a closing Brilliant Collisions showcase that pitches to investors and pharma. Teams must work onsite in Kendall Square at least one full day a week. Fees and equity terms are not published — ask. No third cohort announced yet.
+  firstMove: Apply to become a LabCentral resident company to use the AI BioHub.
   tags: [biotech, applied AI, pre-seed, lab space]
   stages: [2, 3, 4]
   links: [c10, labcentral, masstech, cic]
@@ -2913,6 +2977,7 @@
   url: https://www.worcesterchamber.org/startup-worcester/
   desc: 'Pre-accelerator run by the Worcester Regional Chamber of Commerce with the WorcLab incubator: up to 10 early-stage companies a year get free year-long Chamber and WorcLab memberships, downtown coworking, one-on-one and SCORE mentoring, and networking and fundraising opportunities. No fee to apply or take part; the award is memberships, not investment. The 12th cohort of 10 began in October 2026.'
   why: 'The free on-ramp for a Central Massachusetts founder: a desk downtown, a mentor and the Chamber''s business network for a year at no cost. It is generalist, so expect a few software or AI peers per cohort (none AI-focused in 2026-27) rather than an AI program.'
+  noFirstMove: 2026-12
   facts: [[Cohort size, Up to 10 a year (12 in 2024-25); 10 in 2026-27], [Program length, Full-year memberships; cohort starts in fall], [Equity, 'No fee; award is memberships, not investment'], [Terms, 'Free Chamber + WorcLab membership, SCORE mentor'], [Focus, 'Innovative, scalable ideas; all ages; generalist'], [Stage, Pre-launch to early revenue]]
   tags: [equity-free, coworking, incubator, founders]
   stages: [2, 3]
@@ -2993,6 +3058,7 @@
   url: https://www.berkshireinnovationcenter.com
   desc: Nonprofit innovation center in Pittsfield with prototyping, optics, simulation and wet labs. Its six-month hybrid Founders Accelerator backs early-stage hard-tech startups moving from prototype to product, at no cost and for no equity, and its AI Leadership Group brings business, academic and civic leaders together on applied AI for western Massachusetts.
   why: For a hardware or deep-tech founder in the Berkshires, a no-cost, no-equity cohort inside a center that has prototyping and test labs. The accelerator works on the founder as much as the product, so expect coaching on judgment and hard decisions rather than a pitch bootcamp. Its AI Leadership Group is a regional coalition, not a startup program; its page has a survey on how the region uses AI, and in May 2026 the center held the first of a series of AI salons on entrepreneurship. The current cohort runs to March 2027, and the next application window isn't posted.
+  firstMove: Apply through the form on its Accelerator page when applications open; it costs nothing and takes no equity.
   facts: [[Program length, '6 months, hybrid'], [Equity, None; no cost], [Focus, 'Hard tech, prototype to product']]
   tags: [equity-free, deep tech, lab space]
   stages: [2, 3]
@@ -3011,6 +3077,7 @@
   url: https://www.uml.edu/new-venture-development/
   desc: UMass Lowell's office for turning university-owned inventions into startups. It coaches teams on commercialization, ran an AI entrepreneurship training series in spring 2026 for the university's faculty, researchers and graduate students, and manages the River Hawk New Venture Fund, a $500,000 seed fund for technology developed at UMass Lowell.
   why: The door for anyone building on UMass Lowell research. It helps test the market, recruit a management team and reach regional angel groups, and its own fund can invest once there is proof of concept. The fund backs only technology developed in whole or in part at the university, though outside startups that want to work with UMass Lowell can start here too.
+  firstMove: Contact the office through its Engage page about the River Hawk fund or doing business with the university.
   facts: [[Stage, Pre-seed and seed; proof of concept], [Terms, UMass Lowell technology only], [Focus, 'University spinouts, AI training series']]
   tags: [research, pre-seed, seed]
   stages: [2, 4]
@@ -3066,6 +3133,7 @@
   url: https://ilpstex.mit.edu/pages/STEX
   desc: MIT program that connects startups that have an MIT tie with the 200-plus member companies of its Industrial Liaison Program. About 800 startups are in its network. It runs calls for startups on problems the companies pose, one-to-one meetings with corporate leaders, pitch sessions, demo days and workshops.
   why: A route to enterprise pilots that costs nothing. There is no fee, no equity, no cohort and no deadline, and its own success stories are proofs of concept and pilots with large companies. It is only for startups connected to MIT, it isn't an AI program, and an introduction is all it promises, so the deal is yours to close.
+  noFirstMove: 2026-12
   facts: [[Equity, None; no fee], [Terms, MIT-connected startups only], [Focus, Partnerships with industry]]
   tags: [MIT, enterprise]
   stages: [2, 3, 5]
@@ -3122,6 +3190,7 @@
   url: https://cic.com
   desc: The original innovation campus — flexible offices and coworking that have housed thousands of startups since 1999.
   why: The default first office for a funded Boston startup; the building itself is a networking event.
+  firstMove: Book a tour on its website to lease an office, coworking seat or dedicated desk on 30-day terms.
   tags: [coworking]
   stages: [3]
   links: [vcafe, c10]
@@ -3156,6 +3225,7 @@
   url: https://theventurelane.com
   desc: Curated startup hub & community downtown for early-stage B2B tech.
   why: Smaller and more curated than big coworking — neighbors become advisors.
+  firstMove: Apply for a desk through the Coworking Application on its website; membership is curated by stage and sector.
   tags: [coworking]
   stages: [3]
   offers: [space, community]
@@ -3171,6 +3241,7 @@
   url: https://www.cambridgefoundry.org/
   desc: City-backed community space for art, tech and education events in East Cambridge.
   why: Affordable event space for community-building workshops and demos.
+  firstMove: Submit an inquiry on its Event Rentals page to rent space; rates are on a sliding scale.
   tags: [events]
   stages: [1]
   offers: [space, community]
@@ -3204,6 +3275,7 @@
   url: https://harvardst.co
   desc: Boston's flagship hacker house — co-living and build space for founders in AI, biotech and fintech next to Harvard, with demo nights and VC-sponsored dinners; 150+ founders through.
   why: Live where the other obsessed people live — the fastest way to a peer group that's also building.
+  firstMove: Apply through the form on its website to live in the house.
   tags: [co-living]
   stages: [1, 3]
   offers: [space, community]
@@ -3219,6 +3291,7 @@
   url: https://cic.com/boston
   desc: Downtown sibling of CIC Cambridge — four floors of coworking, dedicated desks and private offices for teams up to 80, with 30+ conference rooms in the Financial District.
   why: The CIC community machinery on the Boston side of the river, with a downtown address.
+  firstMove: Book a tour on its website to lease an office, coworking seat or dedicated desk on 30-day terms.
   tags: [coworking]
   stages: [3]
   links: [cic]
@@ -3412,6 +3485,7 @@
   url: https://www.meetup.com/pydata-boston-cambridge/
   desc: Long-running technical meetup for the Python data/ML stack.
   why: Recruit senior ML engineers by giving a good talk.
+  firstMove: Join the group on its Meetup page, where its events are listed.
   tags: [ML]
   stages: [1, 3]
   links: [nerd]
@@ -3485,6 +3559,7 @@
   url: https://www.cbai.ai
   desc: Cambridge-based nonprofit, founded in 2022, working to reduce risks from advanced AI. Runs fully funded AI safety research fellowships and CAMBRIA, a free three-week technical bootcamp, and is the fiscal sponsor of the Harvard and MIT student AI safety teams.
   why: Trains AI safety researchers in Cambridge, which makes it a talent pool and community for founders working on evaluations, interpretability or alignment.
+  noFirstMove: 2026-12
   tags: [AI safety, research]
   stages: [1]
   links: [hcsai, maia]
@@ -3538,6 +3613,7 @@
   url: https://aiatmit.com/
   desc: MIT's undergraduate AI club — reading groups, hackathons and industry collaboration.
   why: Sponsor a workshop and meet your future founding engineer.
+  firstMove: Join its mailing list to become an associate member; general membership is by application.
   tags: [MIT, students]
   stages: [1]
   offers: [community, talent]
@@ -3554,6 +3630,7 @@
   url: https://sloangroups.mit.edu/aiml/home/
   desc: Sloan's AI club, a co-presenter of the MIT Sloan Tech Summit.
   why: MBA talent that speaks both model and market.
+  firstMove: Join through the club's sign-up page on the Sloan groups site; membership is paid.
   tags: [MIT, students]
   stages: [1]
   links: [sloan-conf]
@@ -3570,6 +3647,7 @@
   url: https://mitaialignment.org/
   desc: Student group focused on AI safety research and field-building.
   why: Boston's hub for safety-minded AI talent.
+  firstMove: Apply for membership through the form on its website; it expects AI Safety Fundamentals or equivalent experience.
   tags: [AI safety, research]
   stages: [1]
   offers: [community, talent]
@@ -3586,6 +3664,7 @@
   url: https://aisafetyteam.org/
   desc: Harvard's AI safety student research community.
   why: Rigorous student researchers thinking about AI's hardest problems.
+  firstMove: Apply to its fellowship when applications open; its mailing list announces them.
   tags: [AI safety, Harvard]
   stages: [1]
   links: [maia]
@@ -3603,6 +3682,7 @@
   url: https://ainortheastern.com/
   desc: Northeastern's student AI community, tied into the co-op pipeline.
   why: Co-op students = full-time-caliber interns for your startup.
+  noFirstMove: 2026-12
   tags: [students]
   stages: [1]
   offers: [community, talent]
@@ -3619,6 +3699,7 @@
   url: https://www.humic.ai
   desc: Harvard's flagship undergraduate AI/ML club — runs the Future of Intelligence Fellowship, an AI project incubator, tech talks and workshops.
   why: Where Harvard's technical AI undergrads congregate — recruit a co-founder or your first engineer.
+  firstMove: Join its mailing list to hear about its events, workshops and opportunities.
   tags: [Harvard, ML]
   stages: [1]
   offers: [community, talent]
@@ -3637,6 +3718,7 @@
   url: https://ai.hcs.harvard.edu
   desc: Harvard undergrad AI community running speaker dinners, an AI bootcamp, fellowships and industry mixers.
   why: A second, distinct hub of Harvard AI talent alongside HUMIC — double the surface area for finding collaborators.
+  firstMove: Join its mailing list from its home page to hear about its events.
   tags: [Harvard]
   stages: [1]
   offers: [community, talent]
@@ -3653,6 +3735,7 @@
   url: https://tuftsai.org
   desc: Tufts' primary student AI organization — hands-on workshops from neural networks to prompt engineering, semester project showcases and cross-campus AI mixers.
   why: The AI talent pool on the Medford campus, and a bridge into Tufts' CS and robotics research community.
+  firstMove: Fill in the registration form on its website to join; all are welcome.
   tags: [Tufts, events]
   stages: [1]
   links: [tufts]
@@ -3723,6 +3806,7 @@
   url: https://www.etower.org
   desc: Babson's live-in entrepreneurship community — 21 residents and 250+ alumni whose startups have raised $50M+, with an open Wednesday-night speaker series.
   why: The weekly open speaker night is a standing invitation — founders and investors show up at a dorm in Wellesley because the community is that good.
+  firstMove: Apply through its online form if you are a Babson student; selected applicants are interviewed.
   tags: [Babson, co-living]
   stages: [1, 2]
   offers: [community, talent]
@@ -3741,6 +3825,7 @@
   url: https://www.buaisociety.com
   desc: Boston University's largest student-run AI community — hands-on project groups in robotics, drug discovery and local intelligence, plus deep-learning workshops.
   why: BU's AI talent pool, organized into project teams that actually build — a natural place to find technical collaborators.
+  firstMove: Email the club at the address on its Contact page, or join its Discord.
   tags: [BU, students]
   offers: [community, talent]
   stages: [1]
@@ -3757,6 +3842,7 @@
   url: https://umassai.com
   desc: UMass Amherst's student organization for machine learning and AI. It holds a lecture every Wednesday of the semester, from neural-network basics to agentic coding and AI safety, runs hands-on projects, and asks for no experience.
   why: The way into UMass Amherst's student AI talent. Its members work in university labs, big tech and seed-stage AI startups, so it is a place to meet a technical co-founder or a first hire in the Pioneer Valley. It is a student club, so reach it through its Discord rather than a recruiting office.
+  firstMove: Come to any of its weekly lectures; no experience is needed.
   tags: [students, ML, events]
   stages: [1]
   offers: [community, talent]
@@ -3845,6 +3931,7 @@
   url: https://www.mitsloantechsummit.com/
   desc: Student-led conference on AI and technology, presented by MIT Sloan's AI, product management and technology clubs. The 2027 edition is March 5 at the MIT Media Lab.
   why: Dense one-day download of where AI-meets-business is heading.
+  firstMove: Register your company for a recruiting table at its Careers & Networking Night.
   tags: [events, MIT]
   stages: [1, 5]
   links: [sloanai]
@@ -3861,6 +3948,7 @@
   url: https://www.imaginationinaction.co
   desc: High-wattage AI summit at the MIT Media Lab drawing global AI leaders to Cambridge.
   why: Davos-grade AI speakers, a T-ride away.
+  firstMove: Apply to attend its free events; attendance is by invitation or approved application.
   tags: [events]
   stages: [1, 5]
   links: [medialab]
@@ -3877,6 +3965,7 @@
   url: https://entrepreneurship.mit.edu/accelerator/
   desc: The September showcase where MIT's delta v cohort launches to a packed house of students, supporters and investors.
   why: See what's next a year early — and meet the cohort before everyone else does.
+  noFirstMove: 2026-12
   tags: [events]
   stages: [4]
   links: [deltav]
@@ -3894,6 +3983,7 @@
   url: https://www.tech-week.com
   desc: The a16z-organized decentralized tech week hit Boston in 2026 — hundreds of community-hosted events. The 2027 edition runs April 26–May 2.
   why: A second 'whole ecosystem in one week' moment each spring.
+  firstMove: Host an event or attend; sign up on its Boston page to hear when the calendar opens.
   tags: [events]
   stages: [1, 4]
   offers: [community]
@@ -3910,6 +4000,7 @@
   url: https://www.roboticssummit.com/
   desc: Two-day technical conference and expo for people who design and build robots, from The Robot Report, with MassRobotics as its strategic partner. The 2027 edition is June 2 to 3 at the Hynes Convention Center. Artificial intelligence is one of its six conference tracks. The 2026 edition included a Physical AI Showcase and a MassRobotics showcase of healthcare robotics startups.
   why: Robotics engineers, suppliers and buyers in one hall for two days, so a robotics founder can meet customers, recruit and see the competition. Speakers attend free with two guests, and the call for 2027 presentations is open with no deadline printed. Prices and registration for 2027 are not posted yet. In 2026 a conference pass ran from $795 to $1,195, and an expo-only pass from $125.
+  firstMove: Submit a talk through its call for presentations; speakers attend free.
   tags: [events, robotics, industrial]
   stages: [3, 5]
   links: [massrobotics]
@@ -3930,6 +4021,7 @@
   url: https://event.technologyreview.com/emtech-ai-2027/
   desc: MIT Technology Review's conference on AI for business leaders, which it calls MIT's longest-running AI business conference. The 2027 edition is May 11 to 13 at the MIT Media Lab and online, with the theme The Reality Test. An in-person pass is $2,895 until Jan. 15, 2027 and rises in steps to $3,495, and the livestream is $945 to $995.
   why: A room of enterprise AI buyers and executives on the MIT campus. Startups get 25% off, which brings the early in-person pass to $2,171.25, and the site does not say who counts as a startup. It says its attendees are director level and above, there is no startup showcase or pitch slot, and the 2027 speakers are not yet announced. Go to meet buyers, not to be discovered.
+  firstMove: Register for a paid in-person or livestream pass; startups get 25% off.
   facts: [[Terms, '25% off for startups; scholarships by form']]
   tags: [events, enterprise, MIT]
   stages: [5]
@@ -3948,6 +4040,7 @@
   url: https://boston.qcon.ai/
   desc: Two-day conference on AI engineering in production, for senior engineers, architects and engineering leaders, where the speakers run the systems they talk about. The 2027 edition is July 8 to 9 at Boston University's George Sherman Union. Program areas include agent runtime design, context engineering, evals and agent security. A ticket is $1,095 until Jan. 12, 2027 and rises in steps to $1,695.
   why: Useful if you build AI systems and want to hear how larger teams run them, or want to meet senior engineers you might hire. There is no startup or founder rate and no pitch slot. Speakers are usually invited, though it takes proposals. It is one stop of a touring series from C4Media, which says it is located in Canada, and it is not affiliated with Boston University.
+  firstMove: Register for a paid ticket on its website.
   tags: [events, infrastructure, enterprise]
   stages: [3, 5]
   links: []
@@ -3988,6 +4081,7 @@
   url: https://masstech.org
   desc: Quasi-public state agency for the Commonwealth's technology and innovation economy, formally the Massachusetts Technology Collaborative. Runs the Massachusetts AI Hub, the Innovation Institute, MeHI and four other divisions. Its AI Hub granted $31M for the AI compute cluster at the university-run MGHPCC in Holyoke.
   why: 'Parent of the Massachusetts AI Hub and MeHI. Most of its grant money goes to universities and entrepreneur-support organizations rather than startups, so founders reach it indirectly — through what Sector Spark and RoboBench fund at LabCentral, SundAI and MassRobotics. Direct routes: the AI Hub''s Open Accelerator, compute at MGHPCC, and free Google AI courses for MA residents through 2027.'
+  noFirstMove: 2026-12
   tags: [infrastructure, policy]
   stages: [3, 4]
   links: [aihub, mghpcc, mehi-sandbox, massrobotics]
@@ -4030,6 +4124,7 @@
   badge: $31M compute
   desc: 'The Massachusetts Green High Performance Computing Center in Holyoke, a nonprofit facility shared by six research universities. Home to the AI Compute Resource (AICR): hundreds of NVIDIA B200 and RTX GPUs funded by a $31M state grant the members are matching, now in use by universities, startups and research organizations across Massachusetts.'
   why: 'State-funded GPU capacity: the AI Hub says at least 40% of AICR compute time is set aside for startups and partner institutions, not just the member universities. Access runs through the Massachusetts AI Hub''s Data Commons intake form, and use cases are prioritized for economic growth, innovation and public good.'
+  firstMove: Submit your interest in AICR compute through the AI Hub's Data Commons Use Case Intake Form, on the Hub's FAQ page.
   tags: [infrastructure, research]
   stages: [3]
   links: [aihub, masstech]

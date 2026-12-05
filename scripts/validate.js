@@ -71,6 +71,15 @@ for (const d of DATA) {
   // page says so is the reviewer's to check.
   if (d.firstMove !== undefined && !/^[A-Z].*[^.!?\s]\.$/.test(d.firstMove))
     err(id, "firstMove is a sentence: start it with a verb and a capital letter, and end it with one full stop");
+  // noFirstMove records that someone looked and the site doesn't say how a founder gets in.
+  // An organization that isn't a company should have one or the other, so a new entry is read
+  // for its way in; a company or corporate lab normally has nothing for a founder to join.
+  if (d.firstMove !== undefined && d.noFirstMove !== undefined)
+    err(id, "has both firstMove and noFirstMove: keep the line, or keep the month if the site no longer says");
+  else if (d.noFirstMove !== undefined && d.noFirstMove > THIS_MONTH)
+    err(id, `noFirstMove ${d.noFirstMove} is in the future`);
+  else if (d.firstMove === undefined && d.noFirstMove === undefined && d.cat !== "startup" && d.cat !== "corporate")
+    warn.push(`  ⚠ [${id}] no firstMove — write one from the organization's own page, or set noFirstMove: YYYY-MM if its site doesn't say how a founder gets in`);
   for (const s of d.stages || [])
     if (!validStages.has(s)) err(id, `invalid stage ${s} (valid: ${[...validStages].join(", ")})`);
   if (d.applyBy !== undefined && d.applyBy !== "rolling" && d.applyBy < today())

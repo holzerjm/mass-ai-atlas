@@ -316,7 +316,9 @@ To keep those honest, do a small sweep about once a month:
    summary** of every CI run.)
 2. For each stale org: open its website, fix anything that changed — or confirm it's
    all still right. If the entry has a `firstMove`, check that the way in is still what
-   the line says: a form or a meeting night changes more often than an address.
+   the line says: a form or a meeting night changes more often than an address. If it has
+   `noFirstMove`, look again for a way in: write the line if the site now says, or set the
+   month you looked.
 3. Bump `lastVerified` to the current month for each one you checked, and put them all
    in **one PR**.
 4. If a change you made affects a [pathway](#founder-pathways), read that pathway again.
@@ -491,6 +493,7 @@ Every entry has these fields. ⭐ = required.
 | `desc` | ⭐ | 1–2 factual sentences (**max 400 characters**). | `A robotics-AI startup…` |
 | `why` |  | One sentence on why an early-stage founder should care. | `Hires from hackathons…` |
 | `firstMove` |  | The **first thing a founder does to get in**, as one sentence that starts with a verb and ends with a full stop (**max 140 characters**): how to register, apply, join, book or turn up. **Take it from the organization's own page**, and link that page in the PR so a reviewer can check it. Say the catch if the page does: a fee, who is eligible, a waitlist. It's a fact about the way in, not advice (which organization to try first is a [pathway's](#founder-pathways) job), so don't write "best" or "start here". Leave it out when the page doesn't say, and for a company or lab with nothing for a founder to join. Don't put an email address or a person's name in the line: say which page has it ("Email the center, at the address on its About page…"). The panel shows it as "Your first move" above why it matters, a pathway and the shortlist show it under the name, and the AI file and the CSV carry it. | `Register for a free Thursday Gathering.` |
+| `noFirstMove` |  | The month (`YYYY-MM`) someone read the organization's own site and found it **doesn't say how a founder gets in**, so the entry has no `firstMove` on purpose. Every entry that isn't a company (`startup`) or a corporate lab (`corporate`) has one or the other: without either, the validator warns. Never both. The next re-check looks again, and replaces it with a `firstMove` if the site now says. Nothing on the page shows it. | `2026-12` |
 | `tags` |  | 2–4 short lowercase tags. | `[robotics, lab space]` |
 | `stages` |  | Which founder stages it serves — **numbers**, see table below. | `[1, 3]` |
 | `links` |  | `id`s of related entries (draws lines in the Galaxy view). Optional. | `[csail, engine]` |
@@ -627,6 +630,8 @@ pattern …`. Common ones:
 | `/desc: must NOT have more than 400 characters` | Trim the description to 400 characters or fewer. |
 | `firstMove is a sentence` | Start the line with a verb and a capital letter, and end it with one full stop: `Register for a free Thursday Gathering.` |
 | `/firstMove: must NOT have more than 140 characters` | Cut the line to the one thing to do first. The rest belongs in `desc` or `why`. |
+| `no firstMove` (a ⚠ warning, not a failure) | Read the organization's own site for how a founder gets in and write the `firstMove`. If the site doesn't say, add `noFirstMove: YYYY-MM` with the month you looked. |
+| `has both firstMove and noFirstMove` | Keep the line if the site says how to get in, or keep the month if it no longer does. |
 | `must have required property` | A ⭐ field from Appendix A is missing. |
 | `must NOT have additional properties "…"` | A field name is misspelled (e.g. `lastverified`) or isn't one of the fields in Appendix A. |
 | `must be string` | A field was left empty (e.g. `badge:` with nothing after it). Fill it in or delete the line. |

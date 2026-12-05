@@ -132,7 +132,9 @@ missing or not on the list, because the KPI summary counts by it) · `statewide:
 an entry whose own text says its mandate or program covers the whole state, which the KPI
 summary counts beside the figures by town · `firstMove` is optional: one sentence, starting
 with a verb, on the first thing a founder does to get in, taken from the organization's own
-page (the validator checks its shape; a reviewer checks it against that page) ·
+page (the validator checks its shape; a reviewer checks it against that page), and an
+entry that isn't a company or a corporate lab gets a warning without one, unless
+`noFirstMove: YYYY-MM` records the month someone looked and the site didn't say ·
 `links` must resolve to real ids (they draw Galaxy edges) · `approx: true` when the pin is
 neighbourhood-level · `lastVerified` is the month a maintainer last **actually checked**
 the org (validator warns if missing, errors if malformed; drawer shows "✓ Verified …",
