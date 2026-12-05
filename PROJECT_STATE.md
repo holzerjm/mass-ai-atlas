@@ -68,13 +68,13 @@ data/*.schema.yml           JSON Schema (draft-07) for each data file
 - **No framework, no bundler.** Serve the folder and `index.html` runs. Node (plus
   `npm ci` for js-yaml and Ajv) is used only for the maintenance scripts.
 - At load, `index.html` fetches `data/*.yml` and the schemas, validates them via
-  `atlas-data.js` (js-yaml + Ajv from cdnjs), sets the `CATS`/`STAGES`/`DATA` globals,
+  `atlas-data.js` (js-yaml from jsDelivr, Ajv from cdnjs), sets the `CATS`/`STAGES`/`DATA` globals,
   then starts the app script (parked as `type="text/plain"` until the data is ready —
   see the comment there for the planned module rewrite). Scripts load the same files
   through `scripts/load-data.js`. **Relative paths matter**: the page must be served at a
   directory URL (`/ecosystem/`), not `/ecosystem`.
-- External runtime deps, all CDN: Leaflet 1.9.4 + MapLibre GL 5.24 + maplibre-gl-leaflet
-  (map), Google Fonts (Red Hat Display), plus the TOA logo hot-linked
+- External runtime deps, all CDN: Leaflet 1.9.4 + Leaflet.markercluster 1.5.3 +
+  MapLibre GL 5.24 + maplibre-gl-leaflet (map), Google Fonts (Red Hat Display), plus the TOA logo hot-linked
   from `the-open-accelerator.com`.
 - **Map basemap (since 2026-08-30): OpenFreeMap vector tiles** — keyless, unlimited,
   commercial use permitted — rendered through MapLibre GL via the `maplibre-gl-leaflet`
