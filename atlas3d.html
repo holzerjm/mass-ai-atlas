@@ -215,8 +215,10 @@ kbd{font:600 11px/1 "Red Hat Display",sans-serif;border:1px solid var(--line);bo
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.min.js"></script>
-<script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js"></script>
-<script src="https://unpkg.com/supercluster@8.0.1/dist/supercluster.min.js"></script>
+<!-- cdnjs hosts neither deck.gl nor supercluster; jsDelivr serves the same npm files as unpkg,
+     which once failed to deliver the atlas's map plugin in time (see index.html) -->
+<script src="https://cdn.jsdelivr.net/npm/deck.gl@9.1.14/dist.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/supercluster@8.0.1/dist/supercluster.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.3.2/dist/js-yaml.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ajv/8.17.1/ajv7.min.js"></script>
 <script src="atlas-data.js?v=c62436b9fc"></script>
