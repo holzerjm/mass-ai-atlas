@@ -3168,7 +3168,7 @@
   url: https://wne.edu/business/fintech.cfm
   desc: Incubator at Western New England University's College of Business focused on fintech and AI, with an NVIDIA A100 GPU cluster, 500TB of storage and meeting space on campus. Its yearly FinTech + AI 413 series, open to Massachusetts students and entrepreneurs, runs a spring pitch contest, a six-week summer fellowship and a fall demo day.
   why: A western Massachusetts route into fintech AI with real compute behind it. In 2026, pitch winners got micro-grants of up to $1,000 and a summer fellowship paying $1,500 a person, and startups funded at demo day became eligible for a grant to keep using the GPU cluster for at least a year. The 2026 series ended on September 24; the last two began with an info session in late February or early March.
-  firstMove: Email the incubator, at the address on its FinTech page, to ask when the 2027 FinTech + AI 413 series begins.
+  firstMove: Email the incubator, at the address on its FinTech page, to ask when the next FinTech + AI 413 series begins.
   facts: [[Focus, Fintech and AI], [Program length, 'Yearly series, March to September']]
   tags: [fintech, incubator, students]
   stages: [1, 2, 3]
@@ -3574,9 +3574,9 @@
   lat: 42.3033
   lng: -71.4328
   url: https://www.meetup.com/natick-artificial-intelligence-meetup/
-  desc: Meetup for software engineers working with machine learning, from predictive analytics to machine vision, and lately LLM tools, workflows and agents. It has over 1,000 members and 94 past events. In 2026 it met on Thursday evenings in June at Plymouth Church in Framingham, and meets there again on December 3.
+  desc: Meetup for software engineers working with machine learning, from predictive analytics to machine vision, and lately LLM tools, workflows and agents. It has over 1,000 members and over 90 past events. In 2026 it met on Thursday evenings at Plymouth Church in Framingham, in April, June and December.
   why: A place west of Boston to meet developers who build with ML and LLMs and compare the tools they use. Its page lists no fee. Past presentations are on the group's GitHub, last updated in April 2024.
-  firstMove: Join the group on Meetup to see its next meeting; in 2026 it met on Thursday evenings in Framingham.
+  firstMove: Join the group on Meetup to see when and where it meets next.
   tags: [ML, generative AI, events]
   stages: [1]
   links: []
@@ -3703,8 +3703,6 @@
   tags: [Harvard, ML]
   stages: [1]
   offers: [community, talent]
-  applyNote: Fellowship runs in the fall
-  applyUrl: https://www.humic.ai/fellowship
   added: 2026-08
   lastVerified: 2026-08
 - id: husai
