@@ -3458,22 +3458,6 @@
   offers: [community]
   added: 2026-06
   lastVerified: 2026-08
-- id: furnace
-  name: The AI Furnace (Boston)
-  cat: community
-  loc: Venues vary
-  town: Boston
-  approx: true
-  lat: 42.355
-  lng: -71.06
-  url: https://luma.com/ai-furnace-boston
-  desc: High-energy AI founder community known for demo nights and investor mixers.
-  why: Where early AI startups get discovered by scouts and angels.
-  tags: [events, founders]
-  stages: [2, 4]
-  offers: [community]
-  added: 2026-06
-  lastVerified: 2026-08
 - id: pydata
   name: PyData Boston
   cat: community
