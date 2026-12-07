@@ -2290,7 +2290,7 @@
   lng: -71.0566
   url: https://j2vp.com
   desc: Boston early-stage firm investing in dual-use technologies — advanced computing, cybersecurity, AI and biomedical tools serving both national-security and commercial markets; closed the $250M Brookhaven Fund in 2024.
-  why: The natural first call if your AI serves both commercial and defense markets — their portfolio averages $2 of non-dilutive government funding for every $1 invested.
+  why: Worth a call if your AI serves both commercial and defense markets — their portfolio averages $2 of non-dilutive government funding for every $1 invested.
   noFirstMove: 2026-12
   facts: [[Stage, Early-stage], [Focus, 'Dual-use: national security + commercial']]
   tags: [defense]
@@ -2306,8 +2306,8 @@
   lat: 42.3281
   lng: -71.0697
   url: https://suffolktech.com
-  desc: Venture platform of Suffolk Construction investing pre-seed through growth in built-environment technology — ConTech, PropTech and infrastructure, with a strong AI tilt; runs the BOOST accelerator.
-  why: The go-to investor for AI founders building for construction and the built world — with Suffolk Construction as a built-in pilot customer.
+  desc: Venture platform of Suffolk Construction investing pre-seed through growth in built-environment technology — ConTech, PropTech and infrastructure; runs the BOOST accelerator.
+  why: An investor for AI founders building for construction and the built world — with Suffolk Construction as a built-in pilot customer.
   firstMove: Submit your pitch with a deck through the form on its home page; it backs startups in construction, real estate and infrastructure.
   facts: [[Stage, Pre-seed through growth], [Focus, 'Built world: ConTech, PropTech, infra'], [Terms, Suffolk Construction as pilot customer]]
   tags: [industrial]
@@ -2319,16 +2319,16 @@
 - id: january
   name: January Ventures
   cat: vc
-  loc: Boston (Back Bay)
+  loc: Boston
   town: Boston
   approx: true
-  lat: 42.3496
-  lng: -71.0746
+  lat: 42.3554
+  lng: -71.062
   url: https://www.january.ventures
-  desc: Woman-led pre-seed fund writing $150K–$750K checks before product, customers or revenue — currently focused on founders transforming healthcare, manufacturing and supply chain with AI.
-  why: True pre-seed money with an explicit thesis on AI founders from non-traditional backgrounds — they invest earlier than almost anyone.
+  desc: Woman-led pre-seed fund investing before product, customers or revenue — focused on founders transforming traditional industries and processes, in the US and Europe.
+  why: True pre-seed money for outlier founders who may not fit the traditional mold — it backs industry expertise and tenacity, not pedigree.
   firstMove: Pitch it through the form on its Pitch Us page; it invests at pre-seed.
-  facts: [[Check size, $150K–$750K], [Stage, 'Pre-seed — pre-product, pre-revenue'], [Focus, 'AI in health, manufacturing, supply chain']]
+  facts: [[Stage, 'Pre-seed — pre-product, pre-revenue'], [Focus, Traditional industries and processes]]
   tags: [pre-seed, diverse founders]
   stages: [4]
   offers: [funding]
@@ -2356,13 +2356,14 @@
 - id: xfund
   name: Xfund
   cat: vc
-  loc: 67 Mount Auburn St, Cambridge
+  loc: Cambridge
   town: Cambridge
+  approx: true
   lat: 42.3718
   lng: -71.1183
   url: https://www.xfund.com
-  desc: Seed fund purpose-built for research-university founders, with offices in Harvard Square and Palo Alto; recent investments lean heavily AI.
-  why: If you're spinning a company out of a Harvard or MIT lab, their Harvard Square office is one of the most natural first stops.
+  desc: Pre-seed and seed fund born from the Harvard and MIT networks, open to students, faculty, staff, alumni and the self-taught; offices in Cambridge and Silicon Valley.
+  why: If you're spinning a company out of a Harvard or MIT lab, Xfund invests in technology spun out of academic research and labs.
   firstMove: Submit the pitch form on its Pitch Us page.
   tags: [MIT spinout, seed]
   stages: [4]
@@ -2379,8 +2380,8 @@
   lat: 42.3255
   lng: -71.2538
   url: https://bostonseed.com
-  desc: One of Boston's first institutional seed funds (2010), investing pre-seed and seed with artificial intelligence now a named expertise area alongside consumer and B2B SaaS.
-  why: Long-running first-check money in the western suburbs — a fit for consumer- and SaaS-flavored AI founders.
+  desc: Boston seed fund founded in 2010, investing pre-seed and seed, with artificial intelligence a named expertise area alongside consumer and B2B SaaS.
+  why: First-check money from a Boston-based firm, a fit for consumer- and SaaS-flavored AI founders.
   firstMove: Fill in the form on its home page and link your business plan.
   tags: [pre-seed, seed]
   stages: [4]
@@ -2396,8 +2397,8 @@
   lat: 42.3622
   lng: -71.08
   url: https://www.fprimecapital.com
-  desc: Fidelity-rooted Kendall Square firm investing from seed through growth across life sciences, healthcare, tech and fintech — one of the region's highest-volume seed and Series A leads.
-  why: Especially relevant for AI founders in healthcare, life sciences and fintech, where its scientist-operator bench runs deepest.
+  desc: Fidelity-rooted Kendall Square firm investing from seed through growth across life sciences, healthcare, tech and fintech.
+  why: Especially relevant for AI founders in healthcare, life sciences and fintech, where its team includes scientists, physicians and operators.
   noFirstMove: 2026-12
   tags: [multi-stage, healthcare]
   stages: [4, 5]
@@ -2431,7 +2432,7 @@
   lng: -71.09
   url: https://www.sbxi.com
   desc: Sponsor-backed syndicate writing fast first checks exclusively for MIT-alumni founders — $10K–$100K on SAFEs, up to $1M matching a qualifying term sheet; grew out of the MIT Sandbox program.
-  why: One of the quickest paths to a first yes for the large MIT-born share of Boston AI startups.
+  why: SAFE notes evaluated in as little as 7 days, for MIT-alumni founders.
   firstMove: Fill out the short application form on its website; it backs only MIT graduates.
   facts: [[Check size, $10K–$100K; up to $1M match], [Terms, SAFEs; match needs qualifying term sheet], [Focus, MIT-alumni founders only]]
   tags: [MIT, pre-seed]
@@ -2446,16 +2447,15 @@
 - id: bosch-v
   name: Bosch Ventures
   cat: vc
-  loc: Cambridge
-  town: Cambridge
-  approx: true
-  lat: 42.365
-  lng: -71.085
+  loc: 280 Summer Street, Boston
+  town: Boston
+  lat: 42.3503
+  lng: -71.0503
   url: https://bosch.ventures
-  desc: Robert Bosch's corporate venture arm, whose Boston-area office anchors its North American enterprise-AI investing — a $270M sixth fund writing $5M–$10M checks, with local investments including Blitzy.
+  desc: Robert Bosch's corporate venture arm, with a Boston office, investing early-stage in AI and deep tech at up to EUR 25m per company; local investments include Blitzy.
   why: Strategic capital plus a route to industrial customers — strongest for AI applied to the physical world.
   firstMove: Send your pitch deck to the funding address on its Open Bosch site; it invests mainly at early stage and prefers to syndicate.
-  facts: [[Check size, $5M–$10M], [Focus, 'Enterprise AI, industrial/physical AI'], [Terms, Corporate strategic investor]]
+  facts: [[Check size, Up to EUR 25m], [Focus, 'Enterprise AI, industrial/physical AI'], [Terms, Corporate strategic investor]]
   tags: [strategic, industrial]
   stages: [4, 5]
   links: [blitzy]
@@ -2578,7 +2578,7 @@
   applyNote: Jan 26 Investor Forum; closes 5 PM
   applyUrl: https://www.tieboston.org/angels
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: walnut
   name: Walnut Venture Associates
   cat: angel
@@ -2632,7 +2632,7 @@
   stages: [4]
   offers: [funding, community]
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 
 # ---------- ACCELERATORS & FOUNDER SUPPORT ----------
 - id: deltav
@@ -2860,10 +2860,10 @@
   lat: 42.3398
   lng: -71.0892
   url: https://www.ideaneu.com/
-  desc: Northeastern's student-led venture accelerator with gap funding up to $10K.
-  why: Equity-free gap funding and coaching, run by students for students.
+  desc: Northeastern's student-run venture accelerator for ventures of students, staff and alumni, with non-equity Gap Fund grants of up to $10K a round in its Go Stage.
+  why: Coaching and gap funding with no equity taken and no fees, run by Northeastern students.
   firstMove: Attend a Ready Stage Orientation, then create a startup profile on its venture platform; founders need a Northeastern connection.
-  facts: [[Check size, Gap funding up to $10K], [Equity, 0% — equity-free], [Focus, Northeastern students]]
+  facts: [[Check size, 'Gap Fund up to $10K a round, $30K total'], [Equity, 0% — equity-free], [Focus, 'Northeastern students, staff and alumni']]
   tags: [students, equity-free]
   stages: [2, 3]
   links: [nu-eclub]
@@ -2873,13 +2873,12 @@
 - id: c10
   name: C10 Labs
   cat: accel
-  loc: CIC, 1 Broadway, Cambridge
+  loc: One Broadway, 3rd Floor, Cambridge
   town: Cambridge
-  approx: true
-  lat: 42.3626
-  lng: -71.0842
+  lat: 42.3629
+  lng: -71.0838
   url: https://www.c10labs.com
-  desc: AI-native venture studio and fund at CIC in Kendall Square — invests pre-seed to Series A and co-builds applied-AI companies; runs the AI BioHub with LabCentral and a Dimensional AI Hub with CIC.
+  desc: AI-native venture studio and fund at CIC in Kendall Square — invests pre-seed to Series A and co-builds applied-AI companies; runs the AI BioHub with LabCentral.
   why: 'A venture-studio path: trade some ownership for hands-on company building, with dedicated tracks for AI-in-bio and enterprise AI.'
   firstMove: Apply to its NYC AI Nexus accelerator through the form on its Apply page; the program runs in Manhattan.
   facts: [[Stage, Pre-seed to Series A], [Terms, Venture studio — co-builds companies], [Focus, Applied AI; AI-bio and enterprise tracks]]
