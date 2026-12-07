@@ -612,10 +612,12 @@ to see how far it got, and add one browser's two counts for its whole suite.
 CI retries a failed test twice (`retries: CI ? 2 : 0`). Locally it does not, so a flake
 stays visible while you work.
 
-A pull request from someone who has not contributed to this repository before lands with
-both workflows in `action_required`. They do not run until a maintainer presses *Approve
-and run workflows* on the PR's Checks tab, so "no checks reported" on such a PR is not a
-red build.
+A pull request from outside the TOA team lands with both workflows in `action_required`, and
+so does every push to it after that (until 2026-12-07, only a contributor's first pull request
+waited). The workflows don't run until a maintainer presses *Approve and run workflows* on the
+PR's Checks tab, so "no checks reported" on such a PR is not a red build.
+[MAINTAINING.md](../MAINTAINING.md#approving-its-checks) says what to look at before
+approving.
 
 To read a CI failure: open the run → Artifacts → download
 **playwright-report** → unzip → `npx playwright show-report <folder>`. `trace:

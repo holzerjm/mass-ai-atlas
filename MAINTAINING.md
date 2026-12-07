@@ -172,7 +172,8 @@ the org by building it.
 ## Part 2 — Review & merge a Pull Request that edits `data/entities.yml`
 
 Use this when a contributor (someone who knows Git) opened a PR themselves. You're the
-reviewer, not the author — most of the work is already done.
+reviewer, not the author — most of the work is already done. If they're outside the TOA team,
+read [Pull requests from outside the team](#pull-requests-from-outside-the-team) too.
 
 ### Step 1 — Open the PR
 
@@ -237,6 +238,87 @@ If a visitor would notice the change, add a line to `data/updates.yml` for the
 [What's new page](#whats-new). New organizations don't need one: the page lists them on its own.
 
 ➡️ Now publish it → [Part 3](#part-3--publish-to-the-live-site).
+
+---
+
+## Pull requests from outside the team
+
+Anyone can open a pull request from a fork. Merging one gives its author no access to the
+repository, its secrets, or anything else on GitHub. Two things still reach further, and these
+rules are for them:
+
+- **What you merge goes live**, on the same site as the rest of TOA's, and it runs in the
+  workflows that hold the web server's key and the Slack webhooks.
+- **What you run on your own machine runs as you**, with your GitHub login and whatever else
+  your account can reach.
+
+The rules hold for every contributor outside the team, however many good pull requests they
+have sent. Building trust with good work and then slipping in a harmful change is how a backdoor
+got into the xz compression library in 2024.
+
+### What an outside pull request may change
+
+The pages and what they load (`index.html`, `atlas3d.html`, `atlas-data.js`,
+`map-style-dark.json`, and the `events/`, `credits/`, `updates/` and `kpis/` folders), `data/`,
+`docs/`, and the test files in `tests/` that end in `.spec.js`.
+[CONTRIBUTING.md](CONTRIBUTING.md#3-fixing-something-in-the-code) tells contributors the same.
+Only maintainers change the files in this table:
+
+| Path | Why |
+|---|---|
+| `.github/` | The workflows. The deploy writes the web server's key to disk, and a pull request's checks run the pull request's own copy of a workflow |
+| `scripts/`, and their tests in `test/` | The deploy and the scheduled workflows run these scripts while they hold the web server's key or the Slack webhooks. The deploy runs `scripts/load-data.js` after the key is on disk |
+| `package.json` and `package-lock.json` | A dependency's code runs in every workflow, and on your machine |
+| `playwright.config.js`, `tests/helpers/`, `tests/server.js` and `tests/deploy/` | They run before every browser test, or as the post-deploy check, on your machine too |
+
+If an outside pull request changes one of these, don't merge it as it stands. Ask the author to
+take that part out and say in the pull request what it needs, or make the change yourself in a
+pull request of your own.
+
+### Approving its checks
+
+Every push to a pull request from outside the team waits for a maintainer before its checks
+run. Since 2026-12-07 that holds for every push, not only a contributor's first pull request:
+**Settings → Actions → General → Approval for running fork pull request workflows from
+contributors → Require approval for all external contributors**.
+
+Before you press **Approve and run workflows**, open **Files changed** and see what the push
+changed. If it touches `.github/`, don't approve it: the run would use their version of the
+workflow. Otherwise approving is low-risk. A run from a fork gets a read-only token and none of
+the repository's secrets, but it does run their code on GitHub's machines.
+
+> **Running a copy of this template?** The setting belongs to each repository. Set it in yours.
+
+### Reading the change
+
+Read every line, not only the description. A description says what the author meant to do,
+and an AI assistant can write a convincing one. In the pages, stop at:
+
+- a new address the page loads from or sends to: a `<script>`, a `fetch`, an image, or a link
+  to a host the page didn't use before
+- `eval`, `new Function`, `document.cookie`, or a new `localStorage` key
+  ([SECURITY.md](SECURITY.md) lists the keys the page uses)
+- a long encoded string, or code that does more than the pull request says it does
+
+In `data/`, a new link goes to the organization's own site. A test file drives the page and
+reads it. A few tests also read files in the repository or run one of its scripts, so read the
+`require` lines at the top: a new `fs`, `os` or `child_process` needs a reason in the test
+itself. Nothing in a test reads environment variables or your home folder, or sends data to
+another host.
+
+### Trying it on your own machine
+
+A pull request's test files run with your permissions. Run them only when the pull request
+changes nothing in the table above and you have read every line of it. Use the dependencies
+that `main` installed, and never run `npm ci` or `npm install` on their branch. Otherwise let
+CI test it: CI holds none of the secrets.
+
+### What never happens
+
+- An outside contributor doesn't get write access to the repository. Write access is for the
+  TOA team.
+- Nobody runs a command, installs anything, opens a link or authorizes an app because a pull
+  request, an issue or a comment asks them to.
 
 ---
 
