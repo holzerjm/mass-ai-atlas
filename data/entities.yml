@@ -1878,9 +1878,10 @@
   url: https://www.flagshippioneering.com
   desc: Venture creation engine (Moderna's maker) now founding AI-for-science companies like Generate and Lila.
   why: They don't fund companies — they build them. A unique path for scientist-founders.
-  facts: [[Stage, Inception — venture creation], [Terms, 'Builds companies in-house, not just funds'], [Focus, 'AI for science, bio platforms']]
+  noFirstMove: 2026-12
+  facts: [[Stage, Inception — venture creation], [Terms, 'Founds, funds and owns its own companies'], [Focus, 'AI for science, bio platforms']]
   tags: [venture studio, biotech]
-  stages: [4, 5]
+  stages: [5]
   links: [generate, lila]
   offers: [funding, mentorship]
   added: 2026-06
