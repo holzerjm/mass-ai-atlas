@@ -123,6 +123,7 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | `?entry=<id>` opens that drawer | shared entry links (and the `/e/<id>/` share stubs, which redirect to them) landing on a blank map |
 | | `?entry=` combines with `#view` | a link copied from the address bar while a drawer is open in, say, the Directory (`?entry=x#directory`) losing its entry |
 | | unknown `?entry=` id | a mistyped or retired id breaking the page |
+| | a closed drawer stays out of the tab order and casts no shadow (light at 1280 px, dark at 390 px) | Tab walking into the ✕ and "Connected to" buttons of a drawer that is closed or was never opened, while they're off screen, and its shadow showing as a grey strip at the window's right edge (#217) |
 | | `#map`, `#galaxy`, `#journey`, `#directory` | each view link showing that view, with real content (pins, canvas, 5 stages, one card per entry) |
 | | tab clicks write the hash; unknown hash → map | the URL staying shareable as people move around |
 | | footer `#footCount` | the footer count being hand-typed again (it said "101 organizations" while the atlas listed 171) |
