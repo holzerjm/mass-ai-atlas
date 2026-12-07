@@ -2319,16 +2319,16 @@
 - id: january
   name: January Ventures
   cat: vc
-  loc: Boston (Back Bay)
+  loc: Boston
   town: Boston
   approx: true
-  lat: 42.3496
-  lng: -71.0746
+  lat: 42.3554
+  lng: -71.062
   url: https://www.january.ventures
-  desc: Woman-led pre-seed fund writing $150K–$750K checks before product, customers or revenue — currently focused on founders transforming healthcare, manufacturing and supply chain with AI.
-  why: True pre-seed money with an explicit thesis on AI founders from non-traditional backgrounds — they invest earlier than almost anyone.
+  desc: Woman-led pre-seed fund investing before product, customers or revenue — focused on founders transforming traditional industries and processes, in the US and Europe.
+  why: True pre-seed money for outlier founders who may not fit the traditional mold — it backs industry expertise and tenacity, not pedigree.
   firstMove: Pitch it through the form on its Pitch Us page; it invests at pre-seed.
-  facts: [[Check size, $150K–$750K], [Stage, 'Pre-seed — pre-product, pre-revenue'], [Focus, 'AI in health, manufacturing, supply chain']]
+  facts: [[Stage, 'Pre-seed — pre-product, pre-revenue'], [Focus, Traditional industries and processes]]
   tags: [pre-seed, diverse founders]
   stages: [4]
   offers: [funding]
@@ -2356,13 +2356,14 @@
 - id: xfund
   name: Xfund
   cat: vc
-  loc: 67 Mount Auburn St, Cambridge
+  loc: Cambridge
   town: Cambridge
+  approx: true
   lat: 42.3718
   lng: -71.1183
   url: https://www.xfund.com
-  desc: Seed fund purpose-built for research-university founders, with offices in Harvard Square and Palo Alto; recent investments lean heavily AI.
-  why: If you're spinning a company out of a Harvard or MIT lab, their Harvard Square office is one of the most natural first stops.
+  desc: Pre-seed and seed fund born from the Harvard and MIT networks, open to students, faculty, staff, alumni and the self-taught; offices in Cambridge and Silicon Valley.
+  why: If you're spinning a company out of a Harvard or MIT lab, Xfund invests in technology spun out of academic research and labs.
   firstMove: Submit the pitch form on its Pitch Us page.
   tags: [MIT spinout, seed]
   stages: [4]
@@ -2577,7 +2578,7 @@
   applyNote: Jan 26 Investor Forum; closes 5 PM
   applyUrl: https://www.tieboston.org/angels
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: walnut
   name: Walnut Venture Associates
   cat: angel
@@ -2631,7 +2632,7 @@
   stages: [4]
   offers: [funding, community]
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 
 # ---------- ACCELERATORS & FOUNDER SUPPORT ----------
 - id: deltav
@@ -2859,10 +2860,10 @@
   lat: 42.3398
   lng: -71.0892
   url: https://www.ideaneu.com/
-  desc: Northeastern's student-led venture accelerator with gap funding up to $10K.
-  why: Equity-free gap funding and coaching, run by students for students.
+  desc: Northeastern's student-run venture accelerator for ventures of students, staff and alumni, with non-equity Gap Fund grants of up to $10K a round in its Go Stage.
+  why: Coaching and gap funding with no equity taken and no fees, run by Northeastern students.
   firstMove: Attend a Ready Stage Orientation, then create a startup profile on its venture platform; founders need a Northeastern connection.
-  facts: [[Check size, Gap funding up to $10K], [Equity, 0% — equity-free], [Focus, Northeastern students]]
+  facts: [[Check size, 'Gap Fund up to $10K a round, $30K total'], [Equity, 0% — equity-free], [Focus, 'Northeastern students, staff and alumni']]
   tags: [students, equity-free]
   stages: [2, 3]
   links: [nu-eclub]
@@ -2872,13 +2873,12 @@
 - id: c10
   name: C10 Labs
   cat: accel
-  loc: CIC, 1 Broadway, Cambridge
+  loc: One Broadway, 3rd Floor, Cambridge
   town: Cambridge
-  approx: true
-  lat: 42.3626
-  lng: -71.0842
+  lat: 42.3629
+  lng: -71.0838
   url: https://www.c10labs.com
-  desc: AI-native venture studio and fund at CIC in Kendall Square — invests pre-seed to Series A and co-builds applied-AI companies; runs the AI BioHub with LabCentral and a Dimensional AI Hub with CIC.
+  desc: AI-native venture studio and fund at CIC in Kendall Square — invests pre-seed to Series A and co-builds applied-AI companies; runs the AI BioHub with LabCentral.
   why: 'A venture-studio path: trade some ownership for hands-on company building, with dedicated tracks for AI-in-bio and enterprise AI.'
   firstMove: Apply to its NYC AI Nexus accelerator through the form on its Apply page; the program runs in Manhattan.
   facts: [[Stage, Pre-seed to Series A], [Terms, Venture studio — co-builds companies], [Focus, Applied AI; AI-bio and enterprise tracks]]
