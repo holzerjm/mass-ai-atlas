@@ -2343,10 +2343,10 @@
   lat: 42.3566
   lng: -71.0528
   url: https://companyon.vc
-  desc: Boston expansion-stage fund leading post-seed rounds for B2B AI and software startups — just four investments a year, with hands-on go-to-market and recruiting support.
-  why: Specialists in the awkward round between seed and Series A — useful exactly when traction is real but not yet Series-A-shaped.
+  desc: Boston early-stage fund backing B2B AI and software startups scaling to Series A and B — just four investments a year, with hands-on go-to-market and recruiting support.
+  why: For B2B startups with $1M in annualized revenue, growing 3x a year and raising a priced round under $10M — it can lead or follow.
   firstMove: Email a PDF pitch deck with your raise and KPIs to the address on its Contact page.
-  facts: [[Stage, Post-seed / expansion], [Focus, B2B AI and software], [Terms, Leads; about 4 investments a year]]
+  facts: [[Stage, 'Early stage, scaling to Series A/B'], [Focus, B2B AI and software], [Terms, Leads or follows; about 4 investments a year]]
   tags: [seed, enterprise]
   stages: [4]
   offers: [funding, mentorship]
@@ -2413,10 +2413,10 @@
   lat: 42.3467
   lng: -71.0756
   url: https://www.lama.vc
-  desc: A $50M seed fund and venture studio operating from Boston and Tel Aviv, backing AI-native cybersecurity and IT-infrastructure companies from inception.
+  desc: A $50M seed fund and venture studio operating from Boston and Tel Aviv, backing cybersecurity and AI founders from inception.
   why: Purpose-built for cybersecurity-and-AI founders, with LPs drawn from partners at Insight, Battery, Bessemer and CRV.
   noFirstMove: 2026-12
-  facts: [[Stage, Inception / seed], [Focus, 'AI-native cybersecurity, IT infra']]
+  facts: [[Stage, Inception / seed], [Focus, Cybersecurity and AI]]
   tags: [security, AI-native]
   stages: [4]
   offers: [funding, mentorship]
