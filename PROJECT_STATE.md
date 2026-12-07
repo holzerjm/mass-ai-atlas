@@ -181,10 +181,18 @@ transparent moderation, contribution history, on-brand for an open-source accele
   GitHub **silently skips** labels that don't (they were missing until 2026-08-28, which
   is why issues #12/#13 arrived unlabelled). If the repo ever moves, recreate them
   (and `bot:draft`, below).
-- **Nothing auto-publishes.** A maintainer converts each issue into a `data/entities.yml` edit —
-  by hand, or with the suggestion bot.
+- **Nothing auto-publishes.** A maintainer converts each issue into a `data/entities.yml` edit
+  by hand. The suggestion bot below is retired on this repository since 2026-12-07.
 
 ### Suggestion bot (`.github/workflows/suggest-to-pr.yml` + `scripts/issue-to-entry.js`)
+
+**Retired on this repository since 2026-12-07.** On that day the GitHub App the bot used turned
+out to be installed on another repository and not on this one, so the bot could no longer open a
+pull request here. It had been used once, for LabCentral (#15, Aug. 29). The repository's two App
+secrets were deleted and no PAT is set, so a `bot:draft` label now ends with a comment asking a
+maintainer to open the pull request by hand. The workflow and the parser stay, for copies of the
+template. To bring the bot back, create a GitHub App for this repository alone and set the two
+secrets below: one App per repository, so a leaked key reaches only one.
 
 Maintainer adds the **`bot:draft`** label to a suggestion issue → the bot parses the
 form, geocodes the address (Nominatim), builds a `yaml.dump`-serialized `data/entities.yml` entry, and

@@ -70,7 +70,8 @@ behavior:
   makes those changes. `MAINTAINING.md` lists the files.
 - **Untrusted input is gated by a human.** The suggestion bot runs only on the `bot:draft`
   label, which a maintainer applies by hand. Until then, nothing in a stranger's issue is
-  parsed, geocoded, or given a token.
+  parsed, geocoded, or given a token. On this repository the bot has been retired since
+  December 2026: it holds no token, so it cannot open a pull request at all.
 - **The bot is split on trust.** The job that parses issue text runs with
   `contents: read` and cannot write to the repository or mint the bot credential; a
   separate job opens the pull request.
