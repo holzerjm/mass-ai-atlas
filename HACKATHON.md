@@ -221,6 +221,10 @@ than quickly. Merging to `main` publishes to the live site within a couple of mi
 change is judged on whether it should be public, not only on whether it is green. An open pull
 request is not a rejection.
 
+If your change needs the workflows, the scripts, the dependencies or the test setup changed, a
+maintainer makes that part. [CONTRIBUTING.md](CONTRIBUTING.md#3-fixing-something-in-the-code)
+lists the files and says why.
+
 Entries in `data/entities.yml` take the slowest path of all. Each one is a public claim about a
 real organization, and `lastVerified` means a person checked it.
 

@@ -113,6 +113,23 @@ Use this path for a change outside `data/`, such as an issue labelled
 `data/*.yml` as it loads. There is no build step, and the
 [house rules](HACKATHON.md#house-rules-worth-keeping) say why a change can't add one.
 
+**What a pull request from outside the TOA team may change:** the pages and what they load
+(`index.html`, `atlas3d.html`, `atlas-data.js`, `map-style-dark.json`, and the `events/`,
+`credits/`, `updates/` and `kpis/` folders), `data/`, `docs/`, and the test files in `tests/`
+that end in `.spec.js`. Only maintainers change the rest:
+
+- `.github/`, the workflows. The deploy holds the web server's key.
+- `scripts/`, and their tests in `test/`. The deploy and the scheduled workflows run these scripts while they
+  hold that key or the Slack webhooks.
+- `package.json` and `package-lock.json`. A dependency's code runs in every workflow and on
+  maintainers' machines.
+- `playwright.config.js`, `tests/helpers/`, `tests/server.js` and `tests/deploy/`. They run
+  before every browser test, or as the post-deploy check, on maintainers' machines too.
+
+If your change needs one of these, say so in the pull request, and a maintainer will make that
+part. It isn't a judgment of you: it holds for everyone outside the team, and
+[MAINTAINING.md](MAINTAINING.md#pull-requests-from-outside-the-team) says why.
+
 1. **Claim the issue.** Comment on it, so two people don't fix the same thing.
 2. **Set up.** Fork and clone the repo. You need Node 20+ and Python 3.
 
@@ -133,7 +150,8 @@ Use this path for a change outside `data/`, such as an issue labelled
      their CSS and the theme code it copies from `index.html`. If you changed either file,
      run `node scripts/build-events-page.js` and commit any change it makes. Never edit
      `events/index.html` by hand. If the script stops with `start not found`, your change
-     removed a marker it copies from, so update the script to match.
+     removed a marker it copies from. Say so in the pull request, and a maintainer will update
+     the script.
    - **The loader's version.** `index.html` and `atlas3d.html` load `atlas-data.js` at an
      address that carries a short hash of the file, so browsers and Cloudflare fetch a changed
      loader at once instead of serving a cached copy. If you changed `atlas-data.js`, run
@@ -144,9 +162,8 @@ Use this path for a change outside `data/`, such as an issue labelled
      HTML report, `npx playwright show-report`, marks it "allowlist entry unused".
    - **The deploy list.** The deploy publishes only the files and folders that
      [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) names. If you add a file
-     the live site needs, add it to that upload list and to the `paths:` filter. If you add a
-     script that builds a file it uploads, add the script to `paths:` too: `tests/deploy-filter.spec.js`
-     fails if you don't.
+     the live site needs, say so in the pull request, and a maintainer will add it to that
+     upload list and to the `paths:` filter.
 5. **Run what CI runs.**
 
    ```bash
@@ -171,8 +188,8 @@ Use this path for a change outside `data/`, such as an issue labelled
 - The browser tests run on every pull request too. They don't block a merge, but a code
   change is expected to pass them. A failure only in the two `webkit, report only` checks,
   which run the same tests in Safari's engine, won't hold up your pull request
-- On your first pull request, the checks wait until a maintainer approves them, so "no
-  checks reported" means waiting, not failing
+- Each time you push to a pull request from a fork, the checks wait until a maintainer
+  approves them, so "no checks reported" means waiting, not failing
 - The **pre-check (advice only)** reads the entries you changed and says what a machine can: does the website answer, does the
   pin match the address and the town, is there a duplicate, is the date current. It never blocks your pull request. Fix a ⚠️ if
   it is right, and ignore it if it isn't

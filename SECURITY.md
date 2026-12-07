@@ -62,6 +62,12 @@ behavior:
   copy it and paste it into their own assistant, whose own terms then apply.
 - **No secret reaches the browser.** The deploy credentials and Slack webhooks are GitHub
   Actions secrets, used only inside CI.
+- **A pull request from a fork runs without secrets.** Its checks get a read-only token and
+  none of the deploy credentials or webhooks, and they wait for a maintainer's approval on
+  every push.
+- **Only maintainers change what runs with the secrets.** A pull request from outside the team
+  doesn't change the workflows, the scripts, the dependencies or the test setup; a maintainer
+  makes those changes. `MAINTAINING.md` lists the files.
 - **Untrusted input is gated by a human.** The suggestion bot runs only on the `bot:draft`
   label, which a maintainer applies by hand. Until then, nothing in a stranger's issue is
   parsed, geocoded, or given a token.
