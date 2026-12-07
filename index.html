@@ -364,8 +364,8 @@ button.chip{font-family:inherit;color:inherit;line-height:inherit;text-align:inh
 /* ---------- DETAIL DRAWER ---------- */
 .drawer{position:fixed;top:0;right:-420px;width:400px;max-width:94vw;height:100%;z-index:2000;
   background:var(--bg2);border-left:1px solid var(--line);transition:right .28s cubic-bezier(.4,0,.2,1);
-  display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
-.drawer.open{right:0}
+  display:flex;flex-direction:column}
+.drawer.open{right:0;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
 .dr-head{padding:22px 22px 16px;border-bottom:1px solid var(--line);position:relative}
 .dr-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
   background:var(--panel);color:var(--muted);font-size:15px;cursor:pointer}
@@ -1025,7 +1025,7 @@ browse the <a href="e/">full organization index</a> or use the open dataset
 </section>
 
 <div class="overlay" id="overlay"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drName" tabindex="-1">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drName" tabindex="-1" inert>
   <div class="dr-head">
     <button class="dr-close" id="drClose">✕</button>
     <div class="dr-cat" id="drCat"></div>
@@ -1699,6 +1699,7 @@ function openDrawer(id){
   </div>`;
   $("drBody").innerHTML = html;
   const mb = $("meetBtn"); if(mb) mb.addEventListener("click", ()=>findMeetingPlaces(d, mb));
+  $("drawer").inert = false;
   $("drawer").classList.add("open");
   $("overlay").classList.add("on");
   drawerId = d.id;
@@ -1706,7 +1707,16 @@ function openDrawer(id){
   dialogOpened($("drawer"), again);
 }
 window.openDrawer = openDrawer;
-function closeDrawer(){ $("drawer").classList.remove("open"); $("overlay").classList.remove("on"); drawerId = null; updateURL(); dialogClosed(); }
+function closeDrawer(){
+  const drawer = $("drawer");
+  drawer.classList.remove("open");
+  // The sliding panel is still painted briefly, but its controls are already closed.
+  drawer.inert = true;
+  $("overlay").classList.remove("on");
+  drawerId = null;
+  updateURL();
+  dialogClosed();
+}
 $("drClose").addEventListener("click", closeDrawer);
 $("overlay").addEventListener("click", closeDrawer);
 

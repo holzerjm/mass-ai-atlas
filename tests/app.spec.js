@@ -57,6 +57,38 @@ test.describe("?entry= deep links", () => {
   });
 });
 
+for(const [theme, width] of [["light", 1280], ["dark", 390]]){
+  test(`a closed entry drawer stays out of Tab order and casts no shadow (${theme}, ${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.addInitScript(theme => localStorage.setItem("toa-atlas-theme", theme), theme);
+    await page.goto("./");
+    await waitForApp(page);
+    const lens = page.locator(".map-3d");
+    const close = page.locator("#drClose");
+    const drawer = page.locator("#drawer");
+
+    const tabPastDrawer = async () => {
+      await lens.focus();
+      await expect(lens).toBeFocused();
+      await page.keyboard.press("Tab");
+      return page.evaluate(() => document.activeElement.closest("#drawer") === null);
+    };
+    expect.soft(await tabPastDrawer(), "the never-opened drawer must not receive Tab").toBe(true);
+    await expect.soft(drawer).toHaveCSS("box-shadow", "none");
+
+    await lens.focus();
+    await page.evaluate(id => openDrawer(id), entry.id);
+    await expect(close).toBeFocused();
+    await expect(drawer).not.toHaveCSS("box-shadow", "none");
+    await page.keyboard.press("Escape");
+    await expect(lens).toBeFocused();
+    await page.keyboard.press("Tab");
+    expect.soft(await page.evaluate(() => document.activeElement.closest("#drawer") === null),
+      "Tab must skip the drawer while it is closing").toBe(true);
+    await expect.soft(drawer).toHaveCSS("box-shadow", "none");
+  });
+}
+
 test.describe("#view deep links", () => {
   for(const view of VIEWS){
     test(`#${view} shows the ${view} view`, async ({ page }) => {
