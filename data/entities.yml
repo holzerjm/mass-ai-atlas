@@ -2352,7 +2352,7 @@
   offers: [funding, mentorship]
   applyUrl: https://companyon.vc/contact/
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: xfund
   name: Xfund
   cat: vc
@@ -2421,7 +2421,7 @@
   stages: [4]
   offers: [funding, mentorship]
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: sbxi
   name: SBXi
   cat: vc
@@ -2582,11 +2582,11 @@
 - id: walnut
   name: Walnut Venture Associates
   cat: angel
-  loc: Boston area
-  town: Boston
+  loc: Babson College, Wellesley
+  town: Wellesley
   approx: true
-  lat: 42.35
-  lng: -71.07
+  lat: 42.2992
+  lng: -71.2624
   url: https://www.walnutventures.com
   desc: Veteran angel group of exited founders and operators.
   why: Angels who have run companies — diligence doubles as advice.
@@ -2595,7 +2595,7 @@
   stages: [4]
   offers: [funding]
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: launchpad
   name: LaunchPad Venture Group
   cat: angel
