@@ -149,8 +149,17 @@ test("a need frames the pins it leaves, and clearing returns to the chosen view"
 });
 
 // Filters can hide the pin a search finds, or the one a drawer's "Show on map" asks for.
+// Motion is reduced here because this is about the filters, and the search's list of results
+// runs below a 1280 × 720 window, so with motion on the page glides about 390 px to show it. A
+// glide can stall: in Chromium the page's scroll position held still for 450 ms before its last
+// 38 px. Playwright takes a target that holds still for two frames as ready to click, so it could
+// press where the result was before the page moved on. Twice in WebKit (2026-11-19 and 12-07) the
+// drawer never opened after the click, which is what a press on the map does: it closes the list.
+// With motion reduced the page jumps while the name is typed, before Playwright looks for the
+// result.
 test("a pin the filters hide can still be reached", async ({ page }) => {
   const hidden = DATA.find(d => !d.offers.includes("compute"));
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./?need=compute");
   await waitForApp(page);
   await page.locator("#mapSearch").fill(hidden.name);
