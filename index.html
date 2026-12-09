@@ -2280,6 +2280,13 @@ function gxResize(){
   gxFollowFit(true);
 }
 window.addEventListener("resize", ()=>{ if(currentView==="galaxy") gxResize(); });
+// The galaxy's space also changes when the category row above it gains or loses a line, as it can
+// when the web font arrives. This runs after the frame's drawing, and a canvas that is resized is
+// cleared, so it's drawn again, or the visitor would see an empty one for a frame.
+new ResizeObserver(([{target}])=>{
+  if(currentView!=="galaxy" || (target.clientWidth===gxW && target.clientHeight===gxH)) return;
+  gxResize(); gxDraw(reduceMotion() ? 0 : performance.now());
+}).observe(gxCanvas.parentElement);
 
 function gxKick(){ gxEnergy = 1; }
 
@@ -2604,13 +2611,15 @@ const GX_NAME_ROOM = 24;   // over a node or under it: its name, and a few pixel
 function gxFocusOn(id){
   const n = gxNodes.find(x=>x.id===id);
   if(!n) return;
+  // asked to see this one in the galaxy, so its category comes back if it was switched off
+  if(!gxCats.has(n.cat)) $("gxCatBar").querySelector(`[data-cat="${n.cat}"]`).click();
   gxLocked = gxPick = n; gxAuto = false;
   gxScale = Math.max(gxScale, 1.5);
   gxOX = -n.x*gxScale; gxOY = -n.y*gxScale;
   gxEnergy = Math.max(gxEnergy, 0.3);
   gxTreeCurrent(id);   // so the keyboard list carries on from the organization the search found
-  // The middle of the galaxy can be below the window. Until 2026-12 a pick at 1440 × 900 ended
-  // there, and looked as if it did nothing.
+  // The middle of the galaxy can be below the window. Until 2026-12 a pick at 1440 × 900 could end
+  // there, out of sight, while the galaxy zoomed in and dimmed.
   const box = gxCanvas.getBoundingClientRect(), mid = (box.top + box.bottom)/2, room = n.r*gxScale + GX_NAME_ROOM;
   bringOnScreen(mid - room, mid + room);
 }

@@ -47,6 +47,34 @@ for(const [screen, use] of [["a phone", PHONE], ["a small laptop", { viewport: {
   });
 }
 
+// The category row can gain or lose a line with no resize of the window: at 1920 × 1080 it loses one
+// when the web font arrives. Until 2026-12 the galaxy was measured only on a resize or a click on its
+// tab, so one opened from a #galaxy link could be drawn 35 px shorter than it was shown. Stretched
+// like that, most clicks from its middle down missed their node, and some opened another one. Fonts
+// arrive when they like, so this moves the row itself.
+test("the galaxy is drawn again at its new size when the category row above it changes height", async ({ page }) => {
+  await page.goto("./#galaxy");
+  await waitForApp(page);
+  const sizes = await page.evaluate(async () => {
+    const wrap = gxCanvas.parentElement, bar = document.getElementById("gxCatBar"), sizes = [];
+    const look = () => sizes.push({ shown: wrap.clientHeight, drawn: gxH, canvas: gxCanvas.height/gxDPR,
+      empty: !gxCtx.getImageData(0, 0, gxCanvas.width, gxCanvas.height).data.some(v => v) });
+    // after the page's own observer, and before the browser shows the frame
+    new ResizeObserver(look).observe(wrap);
+    const frame = () => new Promise(requestAnimationFrame);
+    await frame(); await frame();
+    for(const padding of ["60px", ""]){
+      bar.style.paddingBottom = padding;
+      await frame(); await frame();
+    }
+    return sizes;
+  });
+  expect(sizes.length, "the first look, and one for each change").toBe(3);
+  expect(sizes[1].shown, "the taller row takes room from the galaxy").toBeLessThan(sizes[0].shown);
+  expect(sizes[2].shown).toBe(sizes[0].shown);
+  for(const { shown, drawn, canvas, empty } of sizes) expect({ drawn, canvas, empty }).toEqual({ drawn: shown, canvas: shown, empty: false });
+});
+
 test.describe("on a phone", () => {
   test.use(PHONE);
 
