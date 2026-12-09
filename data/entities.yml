@@ -2297,7 +2297,7 @@
   stages: [4]
   offers: [funding, customers]
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: suffolk-tech
   name: Suffolk Technologies
   cat: vc
@@ -2315,7 +2315,7 @@
   offers: [funding, customers, mentorship]
   applyUrl: https://suffolktech.com/#connect
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: january
   name: January Ventures
   cat: vc
@@ -2334,7 +2334,7 @@
   offers: [funding]
   applyUrl: https://www.january.ventures/contact-us
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: companyon
   name: Companyon Ventures
   cat: vc
@@ -2370,7 +2370,7 @@
   offers: [funding]
   applyUrl: https://www.xfund.com/pitch
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: boston-seed
   name: Boston Seed Capital
   cat: vc
@@ -2388,7 +2388,7 @@
   offers: [funding]
   applyUrl: https://bostonseed.com/#book-consultation
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: fprime
   name: F-Prime Capital
   cat: vc
@@ -2404,7 +2404,7 @@
   stages: [4, 5]
   offers: [funding]
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: lama
   name: Lama Partners
   cat: vc
@@ -2443,7 +2443,7 @@
   applyNote: MIT founders
   applyUrl: https://forms.fillout.com/t/hWZqg8F4jpus
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: bosch-v
   name: Bosch Ventures
   cat: vc
@@ -2461,7 +2461,7 @@
   links: [blitzy]
   offers: [funding, customers]
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: misneach
   name: Misneach
   cat: vc
@@ -2869,7 +2869,7 @@
   links: [nu-eclub]
   offers: [grants, mentorship]
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: c10
   name: C10 Labs
   cat: accel
@@ -2890,7 +2890,7 @@
   applyNote: NYC AI Nexus Spring 2027 cohort
   applyUrl: https://www.c10labs.com/apply
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: founder-institute
   name: Founder Institute Boston
   cat: accel
