@@ -2584,6 +2584,7 @@ function gxHome(){
 window.gxHome = gxHome;
 
 /* galaxy search: find an org, center it, and lock its constellation */
+const GX_NAME_ROOM = 24;   // over a node or under it: its name (18), and the little a settled layout still moves it (5)
 function gxFocusOn(id){
   const n = gxNodes.find(x=>x.id===id);
   if(!n) return;
@@ -2592,6 +2593,10 @@ function gxFocusOn(id){
   gxOX = -n.x*gxScale; gxOY = -n.y*gxScale;
   gxEnergy = Math.max(gxEnergy, 0.3);
   gxTreeCurrent(id);   // so the keyboard list carries on from the organization the search found
+  // The middle of the galaxy can be below the window. Until 2026-12 a pick at 1440 × 900 ended
+  // there, and looked as if it did nothing.
+  const mid = gxCanvas.getBoundingClientRect().top + gxH/2, room = n.r*gxScale + GX_NAME_ROOM;
+  bringOnScreen(mid - room, mid + room);
 }
 (function initGxSearch(){
   const inp = $("gxSearch");

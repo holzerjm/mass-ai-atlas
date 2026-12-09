@@ -1399,6 +1399,88 @@ test.describe("the galaxy search's list and the re-center button", () => {
   });
 });
 
+// #218. A pick centers its node in the galaxy, which starts most of a screen down the page, so until
+// 2026-12 the node could end below the window: at 1440 × 900 the page stayed at the top, and the
+// pick looked as if it did nothing. Where the list doesn't fit, the page has already moved for it,
+// which is why the smaller windows never showed this.
+test.describe("a galaxy search pick", () => {
+  const GLIDE_MS = 800;   // longer than the page's glide to the galaxy, about 400 ms
+  const open = async page => {
+    await page.goto("./#galaxy");
+    await waitForApp(page);
+    await page.waitForTimeout(2500);   // let the layout spread out: until then a node can move 100 px after a pick
+  };
+  // Enter picks a result without the page scrolling to it.
+  const pick = async (page, d) => {
+    const input = page.locator("#gxSearch"), options = page.locator('#gxResults [role="option"][data-id]');
+    await input.fill(d.name);
+    await expect(page.locator(`#gxResults [data-id="${d.id}"]`)).toBeAttached();
+    const place = await options.evaluateAll((all, id) => all.findIndex(o => o.dataset.id === id), d.id);
+    for(let i = 0; i <= place; i++) await input.press("ArrowDown");
+    await input.press("Enter");
+    expect(await page.evaluate(() => gxLocked && gxLocked.id), "the organization the search locked").toBe(d.id);
+  };
+  // the node and its name, against the part of the window that shows under the nav
+  const onScreen = (page, d) => expect.poll(() => page.evaluate(({ id, name }) => {
+    const top = document.querySelector(".nav").getBoundingClientRect().bottom;
+    const bottom = visualViewport.offsetTop + visualViewport.height;
+    const n = gxNodes.find(x => x.id === id), canvas = gxCanvas.getBoundingClientRect().top;
+    const y = canvas + gxH/2 + gxOY + n.y*gxScale, r = n.r*gxScale, label = gxLabelBoxes.find(b => b.text === name);
+    return { node: y - r >= top && y + r <= bottom, name: !!label && canvas + label.y0 >= top && canvas + label.y1 <= bottom };
+  }, d), "the node and its name").toEqual({ node: true, name: true });
+  const other = DATA.find(d => d.cat !== entry.cat);
+
+  for(const [width, height, moves, touch] of [[1440, 900, true], [1920, 1080, false], [390, 844, false, true]]){
+    test.describe(`in a ${width} × ${height} window`, () => {
+      test.use({ viewport: { width, height }, ...touch && { isMobile: true, hasTouch: true } });
+
+      test(moves ? "brings the node on screen, then leaves the page alone" : "shows the node with the page at the top", async ({ page }) => {
+        await open(page);
+        await pick(page, entry);
+        if(moves) await restsAtNav(page, 1, "galaxy");
+        await page.waitForTimeout(GLIDE_MS);   // a glide that is about to start, or its last pixel
+        await onScreen(page, entry);
+        const y = await scrolled(page);
+        if(!moves) expect(y).toBe(0);
+        await pick(page, other);
+        await page.waitForTimeout(GLIDE_MS);
+        await onScreen(page, other);
+        expect(await scrolled(page)).toBe(y);
+      });
+    });
+  }
+
+  // The list has brought the page here, and that's far enough for the node too.
+  test.describe("in a 1280 × 720 window", () => {
+    test.use({ viewport: { width: 1280, height: 720 } });
+
+    test("the page doesn't move a second time", async ({ page }) => {
+      await open(page);
+      await page.locator("#gxSearch").fill("robot");
+      await restsAtNav(page, 1, "galaxy");
+      await page.waitForTimeout(GLIDE_MS);
+      await page.evaluate(() => { window.tops = []; addEventListener("scroll", () => tops.push(scrollY)); });
+      await pick(page, entry);
+      await page.waitForTimeout(GLIDE_MS);
+      await onScreen(page, entry);
+      expect(await page.evaluate(() => tops), "the page's stops").toEqual([]);
+    });
+  });
+
+  // The keyboard stays up after a pick, and here it covers the galaxy's middle with the page at the
+  // nav's place, so the page goes further and the search box gives way to the node.
+  test.describe("on a phone on its side with its keyboard up", () => {
+    test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+
+    test("the node ends above the keyboard", async ({ page }) => {
+      await open(page);
+      await page.evaluate(() => Object.defineProperty(window, "visualViewport", { value: { offsetTop: 0, height: 190 } }));
+      await pick(page, entry);
+      await onScreen(page, entry);
+    });
+  });
+});
+
 // The Founder Journey's organizations were spans that took only a click until 2026-11. As
 // buttons, Tab reaches them from the Journey's tab, Enter opens one, and closing its drawer
 // puts focus back on it.
