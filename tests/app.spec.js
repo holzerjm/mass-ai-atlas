@@ -1402,13 +1402,13 @@ test.describe("the galaxy search's list and the re-center button", () => {
 // #218. A pick centers its node in the galaxy, which starts most of a screen down the page, so until
 // 2026-12 the node could end below the window: at 1440 × 900 the page stayed at the top, and the
 // pick looked as if it did nothing. Where the list doesn't fit, the page has already moved for it,
-// which is why the smaller windows never showed this.
+// which is why the smaller windows never showed this. The picks come as soon as the page is ready,
+// while the layout still drifts, as a visitor's do.
 test.describe("a galaxy search pick", () => {
   const GLIDE_MS = 800;   // longer than the page's glide to the galaxy, about 400 ms
   const open = async page => {
     await page.goto("./#galaxy");
     await waitForApp(page);
-    await page.waitForTimeout(2500);   // let the layout spread out: until then a node can move 100 px after a pick
   };
   // Enter picks a result without the page scrolling to it.
   const pick = async (page, d) => {
@@ -1424,9 +1424,11 @@ test.describe("a galaxy search pick", () => {
   const onScreen = (page, d) => expect.poll(() => page.evaluate(({ id, name }) => {
     const top = document.querySelector(".nav").getBoundingClientRect().bottom;
     const bottom = visualViewport.offsetTop + visualViewport.height;
-    const n = gxNodes.find(x => x.id === id), canvas = gxCanvas.getBoundingClientRect().top;
-    const y = canvas + gxH/2 + gxOY + n.y*gxScale, r = n.r*gxScale, label = gxLabelBoxes.find(b => b.text === name);
-    return { node: y - r >= top && y + r <= bottom, name: !!label && canvas + label.y0 >= top && canvas + label.y1 <= bottom };
+    const n = gxNodes.find(x => x.id === id), r = n.r*gxScale, y = gxH/2 + gxOY + n.y*gxScale;
+    // the canvas can be shown a little taller than it was drawn, when the category row above it wraps late
+    const box = gxCanvas.getBoundingClientRect(), shown = (y0, y1) => box.top + y0*box.height/gxH >= top && box.top + y1*box.height/gxH <= bottom;
+    const label = gxLabelBoxes.find(b => b.text === name);
+    return { node: shown(y - r, y + r), name: !!label && shown(label.y0, label.y1) };
   }, d), "the node and its name").toEqual({ node: true, name: true });
   const other = DATA.find(d => d.cat !== entry.cat);
 
@@ -1477,6 +1479,107 @@ test.describe("a galaxy search pick", () => {
       await page.evaluate(() => Object.defineProperty(window, "visualViewport", { value: { offsetTop: 0, height: 190 } }));
       await pick(page, entry);
       await onScreen(page, entry);
+    });
+  });
+
+  // The layout drifts for seconds after the galaxy opens, and until 2026-12 it took the pick with
+  // it, at times off the window. How far is down to chance (the layout starts from random places),
+  // so these move the node themselves.
+  test.describe("while the layout moves", () => {
+    const offCenter = (page, d) => page.evaluate(id => {
+      const n = gxNodes.find(x => x.id === id);
+      return Math.hypot(gxOX + n.x*gxScale, gxOY + n.y*gxScale);
+    }, d.id);
+    const staysCentered = async (page, d) => {
+      await page.evaluate(id => { const n = gxNodes.find(x => x.id === id); n.x += 150; n.y += 100; }, d.id);
+      await page.waitForTimeout(300);
+      expect(await offCenter(page, d), "px from the middle of the galaxy").toBeLessThan(1);
+    };
+    // a spot on the canvas, clear of the search box and the hint, with no node near it
+    const emptySpot = page => page.evaluate(() => {
+      const r = gxCanvas.getBoundingClientRect();
+      for(let y = r.top + gxH/2; y < Math.min(r.bottom, innerHeight) - 20; y += 9) for(let x = 300; x < gxW - 300; x += 9){
+        if(document.elementFromPoint(x, y) === gxCanvas && !gxNodeAt(x - r.left, y - r.top, 30)) return { x, y };
+      }
+      return null;
+    });
+    const openAndPick = async page => {
+      await open(page);
+      await pick(page, entry);
+      await page.waitForTimeout(GLIDE_MS);
+    };
+
+    test("the node stays in the middle, through a zoom too", async ({ page }) => {
+      await openAndPick(page);
+      await staysCentered(page, entry);
+      const canvas = await page.locator("#galaxy").boundingBox(), scale = await page.evaluate(() => gxScale);
+      await page.mouse.move(canvas.x + canvas.width/2 + 200, canvas.y + canvas.height/2);
+      await page.keyboard.down("Control");
+      await page.mouse.wheel(0, -300);
+      await page.keyboard.up("Control");
+      await expect.poll(() => page.evaluate(() => gxScale)).toBeGreaterThan(scale);
+      await staysCentered(page, entry);
+    });
+
+    test("a pan takes it from the middle for good", async ({ page }) => {
+      await openAndPick(page);
+      const from = await emptySpot(page);
+      expect(from, "an empty spot on the canvas").not.toBeNull();
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x - 250, from.y, { steps: 5 });
+      await page.mouse.up();
+      await page.waitForTimeout(300);
+      expect(await offCenter(page, entry), "px from the middle of the galaxy").toBeGreaterThan(150);
+    });
+
+    // Playwright can tap but not drag a finger, so the page gets the events a finger sends.
+    test("so does a finger's pan", async ({ page }) => {
+      await openAndPick(page);
+      await page.evaluate(() => {
+        const send = (type, ...touches) => gxCanvas.dispatchEvent(Object.assign(new Event(type), { touches }));
+        send("touchstart", { clientX: 600, clientY: 600 });
+        for(let x = 580; x >= 350; x -= 10) send("touchmove", { clientX: x, clientY: 600 });
+        send("touchend");
+      });
+      await page.waitForTimeout(300);
+      expect(await offCenter(page, entry), "px from the middle of the galaxy").toBeGreaterThan(150);
+    });
+
+    test("the node can be dragged, and stays under the pointer", async ({ page }) => {
+      await openAndPick(page);
+      const { x, y } = await page.evaluate(() => { const r = gxCanvas.getBoundingClientRect(); return { x: r.left + gxW/2, y: r.top + gxH/2 }; });
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 200, y + 40, { steps: 5 });
+      await page.waitForTimeout(300);
+      const off = await page.evaluate(id => { const n = gxNodes.find(x => x.id === id); return { x: gxOX + n.x*gxScale, y: gxOY + n.y*gxScale }; }, entry.id);
+      await page.mouse.up();
+      expect(Math.hypot(off.x - 200, off.y - 40), "px from the pointer").toBeLessThan(2);
+    });
+
+    test("clearing the pick leaves the galaxy where it is", async ({ page }) => {
+      await openAndPick(page);
+      await page.keyboard.press("Escape");
+      expect(await page.evaluate(() => gxLocked)).toBeNull();
+      const before = await page.evaluate(() => [gxOX, gxOY]);
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => [gxOX, gxOY])).toEqual(before);
+    });
+
+    test("the keys can take the galaxy to a node out of view", async ({ page }) => {
+      await openAndPick(page);
+      // the farthest organization, at a zoom that leaves it outside the canvas
+      const far = await page.evaluate(id => {
+        gxScale = 4;
+        const a = gxNodes.find(x => x.id === id), away = n => Math.hypot(n.x - a.x, n.y - a.y);
+        return gxNodes.filter(n => !n.hub).sort((m, n) => away(n) - away(m))[0].id;
+      }, entry.id);
+      await page.waitForTimeout(100);
+      expect(await offCenter(page, { id: far })).toBeGreaterThan(await page.evaluate(() => Math.hypot(gxW, gxH)/2));
+      await page.evaluate(id => { gxTreeCurrent(id); document.querySelector(`#gxTree [data-node="${id}"]`).focus(); }, far);
+      await page.waitForTimeout(300);
+      expect(await offCenter(page, { id: far }), "px from the middle of the galaxy").toBeLessThan(150);
     });
   });
 });

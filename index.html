@@ -2226,6 +2226,7 @@ let gxEnergy = 1;
 // until someone pans or zooms; ⌖ hands it back. Until 2026-11 it opened at the layout's own
 // size, of which a phone showed the middle third, with category labels cut off at both sides.
 let gxAuto = true;
+let gxPick = null;                    // the search's pick, kept in the middle of the canvas (gxFollowPick)
 const GX_MIN_SCALE = 0.15, GX_MAX_SCALE = 4;
 let gxKbd = null;                     // the node whose entry in the keyboard list has focus
 let gxTipNode = null, gxTipHow = "";  // a tooltip pinned to a node by a tap ("touch") or the keys ("keys")
@@ -2325,6 +2326,14 @@ function gxFollowFit(snap){
   if(!gxAuto || gxDrag || !gxW || !gxH) return;
   const f = gxFitView(), k = snap || reduceMotion() ? 1 : 0.12;
   gxScale += (f.s-gxScale)*k; gxOX += (f.ox-gxOX)*k; gxOY += (f.oy-gxOY)*k;
+}
+
+// The layout drifts for several seconds after the galaxy opens, and can carry a node 200 px. So a
+// search's pick is kept in the middle every frame, through a zoom too, until someone pans, drags
+// a node, takes the keys to a node out of view, or clears the pick.
+function gxFollowPick(){
+  if(gxPick !== gxLocked) gxPick = null;
+  if(gxPick){ gxOX = -gxPick.x*gxScale; gxOY = -gxPick.y*gxScale; }
 }
 
 function gxStep(){
@@ -2470,6 +2479,7 @@ function gxLoop(t){
     const calm = reduceMotion();
     if(!calm || gxSettleFrames < 300){ gxStep(); gxSettleFrames++; }
     gxFollowFit();
+    gxFollowPick();
     gxDraw(calm ? 0 : (t||0));
     gxPinTip();
   }
@@ -2526,11 +2536,11 @@ gxCanvas.addEventListener("pointermove", e=>{
   const px=e.clientX-rect.left, py=e.clientY-rect.top;
   if(gxDrag){
     const cx=gxW/2+gxOX, cy=gxH/2+gxOY;
-    gxDrag.x=(px-cx)/gxScale; gxDrag.y=(py-cy)/gxScale; gxKick(); return;
+    gxPick=null; gxDrag.x=(px-cx)/gxScale; gxDrag.y=(py-cy)/gxScale; gxKick(); return;
   }
   if(gxPanning){
     if(Math.hypot(e.clientX-gxDownX, e.clientY-gxDownY) < 4) return;   // a click's jitter is no pan
-    gxAuto=false; gxOX+=px-gxLastX; gxOY+=py-gxLastY; gxLastX=px; gxLastY=py; return;
+    gxAuto=false; gxPick=null; gxOX+=px-gxLastX; gxOY+=py-gxLastY; gxLastX=px; gxLastY=py; return;
   }
   gxHover = gxNodeAt(px,py);
   gxCanvas.style.cursor = gxHover ? "pointer" : "grab";
@@ -2584,18 +2594,18 @@ function gxHome(){
 window.gxHome = gxHome;
 
 /* galaxy search: find an org, center it, and lock its constellation */
-const GX_NAME_ROOM = 24;   // over a node or under it: its name (18), and the little a settled layout still moves it (5)
+const GX_NAME_ROOM = 24;   // over a node or under it: its name, and a few pixels to spare
 function gxFocusOn(id){
   const n = gxNodes.find(x=>x.id===id);
   if(!n) return;
-  gxLocked = n; gxAuto = false;
+  gxLocked = gxPick = n; gxAuto = false;
   gxScale = Math.max(gxScale, 1.5);
-  gxOX = -n.x*gxScale; gxOY = -n.y*gxScale;
+  gxFollowPick();
   gxEnergy = Math.max(gxEnergy, 0.3);
   gxTreeCurrent(id);   // so the keyboard list carries on from the organization the search found
   // The middle of the galaxy can be below the window. Until 2026-12 a pick at 1440 × 900 ended
   // there, and looked as if it did nothing.
-  const mid = gxCanvas.getBoundingClientRect().top + gxH/2, room = n.r*gxScale + GX_NAME_ROOM;
+  const box = gxCanvas.getBoundingClientRect(), mid = (box.top + box.bottom)/2, room = n.r*gxScale + GX_NAME_ROOM;
   bringOnScreen(mid - room, mid + room);
 }
 (function initGxSearch(){
@@ -2652,7 +2662,7 @@ gxCanvas.addEventListener("touchmove", e=>{
   if(e.touches.length===1 && gxPanning){
     const t = e.touches[0];
     if(!touchPanned && Math.hypot(t.clientX-touchX0, t.clientY-touchY0) < 8) return;   // still a tap
-    touchPanned=true; gxAuto=false;
+    touchPanned=true; gxAuto=false; gxPick=null;
     gxOX+=t.clientX-gxLastX; gxOY+=t.clientY-gxLastY;
     gxLastX=t.clientX; gxLastY=t.clientY;
   }
@@ -2694,7 +2704,7 @@ function gxTreeSync(){
 function gxKeepInView(n){
   if(gxAuto) return;
   const sx = gxW/2+gxOX+n.x*gxScale, sy = gxH/2+gxOY+n.y*gxScale, m = 40;
-  if(sx<m || sx>gxW-m || sy<m || sy>gxH-m){ gxOX = -n.x*gxScale; gxOY = -n.y*gxScale; }
+  if(sx<m || sx>gxW-m || sy<m || sy>gxH-m){ gxPick = null; gxOX = -n.x*gxScale; gxOY = -n.y*gxScale; }
 }
 (function initGxTree(){
   const tree = $("gxTree"), wrap = gxCanvas.parentElement;
