@@ -1425,7 +1425,8 @@ test.describe("a galaxy search pick", () => {
     const top = document.querySelector(".nav").getBoundingClientRect().bottom;
     const bottom = visualViewport.offsetTop + visualViewport.height;
     const n = gxNodes.find(x => x.id === id), r = n.r*gxScale, y = gxH/2 + gxOY + n.y*gxScale;
-    // the canvas can be shown a little taller than it was drawn, when the category row above it wraps late
+    // The canvas can be shown a little taller than it was drawn: the category row above it can lose
+    // a line when the web font arrives, and the galaxy is measured again only when the window is resized.
     const box = gxCanvas.getBoundingClientRect(), shown = (y0, y1) => box.top + y0*box.height/gxH >= top && box.top + y1*box.height/gxH <= bottom;
     const label = gxLabelBoxes.find(b => b.text === name);
     return { node: shown(y - r, y + r), name: !!label && shown(label.y0, label.y1) };
@@ -1512,6 +1513,10 @@ test.describe("a galaxy search pick", () => {
       await page.waitForTimeout(GLIDE_MS);
     };
     const camera = page => page.evaluate(() => [gxOX, gxOY]);
+    // Playwright can tap but not drag a finger or pinch, so the page gets the events fingers send.
+    const fingers = (page, events) => page.evaluate(events => events.forEach(([type, points]) =>
+      gxCanvas.dispatchEvent(Object.assign(new Event(type), { touches: points.map(([clientX, clientY]) => ({ clientX, clientY })) }))), events);
+    const range = (from, to, step) => Array.from({ length: (to - from)/step + 1 }, (_, i) => from + i*step);
     const middle = page => page.evaluate(() => { const r = gxCanvas.getBoundingClientRect(); return { x: r.left + gxW/2, y: r.top + gxH/2 }; });
 
     test("the node stays in the middle, through a zoom too", async ({ page }) => {
@@ -1523,6 +1528,17 @@ test.describe("a galaxy search pick", () => {
       await page.mouse.wheel(0, -300);
       await page.keyboard.up("Control");
       await expect.poll(() => page.evaluate(() => gxScale)).toBeGreaterThan(scale);
+      await staysCentered(page, entry);
+    });
+
+    test("it stays there through a pinch", async ({ page }) => {
+      await openAndPick(page);
+      const scale = await page.evaluate(() => gxScale);
+      // one finger lands, then the other, they part, and they lift one by one
+      const two = d => [[600 - d, 600], [600 + d, 600]];
+      await fingers(page, [["touchstart", two(40).slice(0, 1)], ["touchstart", two(40)],
+        ...range(44, 80, 4).map(d => ["touchmove", two(d)]), ["touchend", two(80).slice(0, 1)], ["touchend", []]]);
+      expect(await page.evaluate(() => gxScale), "the galaxy's scale").toBeCloseTo(scale*2);
       await staysCentered(page, entry);
     });
 
@@ -1538,15 +1554,10 @@ test.describe("a galaxy search pick", () => {
       expect(await offCenter(page, entry), "px from the middle of the galaxy").toBeGreaterThan(150);
     });
 
-    // Playwright can tap but not drag a finger, so the page gets the events a finger sends.
     test("so does a finger's pan", async ({ page }) => {
       await openAndPick(page);
-      await page.evaluate(() => {
-        const send = (type, ...touches) => gxCanvas.dispatchEvent(Object.assign(new Event(type), { touches }));
-        send("touchstart", { clientX: 600, clientY: 600 });
-        for(let x = 580; x >= 350; x -= 10) send("touchmove", { clientX: x, clientY: 600 });
-        send("touchend");
-      });
+      const at = x => [[x, 600]];
+      await fingers(page, [["touchstart", at(600)], ...range(580, 350, -10).map(x => ["touchmove", at(x)]), ["touchend", []]]);
       await frames(page);
       expect(await offCenter(page, entry), "px from the middle of the galaxy").toBeGreaterThan(150);
     });
@@ -1632,9 +1643,15 @@ test.describe("a galaxy search pick", () => {
       }, entry.id);
       await frames(page, 2);
       expect(await offCenter(page, { id: far })).toBeGreaterThan(await page.evaluate(() => Math.hypot(gxW, gxH)/2));
-      await page.evaluate(id => { gxTreeCurrent(id); document.querySelector(`#gxTree [data-node="${id}"]`).focus(); }, far);
+      // read at once, because nothing follows this node and the layout soon carries it off
+      const { off, at } = await page.evaluate(id => {
+        gxTreeCurrent(id); document.querySelector(`#gxTree [data-node="${id}"]`).focus();
+        const n = gxNodes.find(x => x.id === id);
+        return { off: Math.hypot(gxOX + n.x*gxScale, gxOY + n.y*gxScale), at: [gxOX, gxOY] };
+      }, far);
+      expect(off, "px from the middle of the galaxy").toBeLessThan(1);
       await frames(page);
-      expect(await offCenter(page, { id: far }), "px from the middle of the galaxy").toBeLessThan(150);
+      expect(await camera(page), "where the camera is, not back at the pick").toEqual(at);
     });
 
     test("going on to another node in view with the keys leaves the galaxy where it is", async ({ page }) => {
