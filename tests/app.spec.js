@@ -1425,9 +1425,7 @@ test.describe("a galaxy search pick", () => {
     const top = document.querySelector(".nav").getBoundingClientRect().bottom;
     const bottom = visualViewport.offsetTop + visualViewport.height;
     const n = gxNodes.find(x => x.id === id), r = n.r*gxScale, y = gxH/2 + gxOY + n.y*gxScale;
-    // The canvas can be shown a little taller than it was drawn: the category row above it can lose
-    // a line when the web font arrives, and the galaxy isn't measured again for that.
-    const box = gxCanvas.getBoundingClientRect(), shown = (y0, y1) => box.top + y0*box.height/gxH >= top && box.top + y1*box.height/gxH <= bottom;
+    const box = gxCanvas.getBoundingClientRect(), shown = (y0, y1) => box.top + y0 >= top && box.top + y1 <= bottom;
     const label = gxLabelBoxes.find(b => b.text === name);
     return { node: shown(y - r, y + r), name: !!label && shown(label.y0, label.y1) };
   }, d), "the node and its name").toEqual({ node: true, name: true });
@@ -1452,6 +1450,26 @@ test.describe("a galaxy search pick", () => {
       });
     });
   }
+
+  // The search finds an organization whose category is off, and until 2026-12 the galaxy then went to
+  // an empty spot, because nothing in that category is drawn.
+  test("brings back the organization's category if it was off, and no other", async ({ page }) => {
+    await open(page);
+    const button = d => page.locator(`#gxCatBar [data-cat="${d.cat}"]`), inTree = page.locator(`#gxTree [data-node="${entry.id}"]`);
+    for(const d of [entry, other]){
+      await button(d).click();
+      await expect(button(d)).toHaveAttribute("aria-pressed", "false");
+    }
+    await pick(page, entry);
+    await expect(button(entry)).toHaveAttribute("aria-pressed", "true");
+    await expect(button(other)).toHaveAttribute("aria-pressed", "false");
+    await page.waitForTimeout(GLIDE_MS);
+    await onScreen(page, entry);
+    await expect(page.locator("#gxSearch")).toBeFocused();
+    // the keyboard's list has it again too, as the entry Tab lands on
+    await expect(inTree).toHaveAttribute("tabindex", "0");
+    expect(await inTree.evaluate(el => !el.closest("[hidden]")), "the entry is in the list").toBe(true);
+  });
 
   // The list has brought the page here, and that's far enough for the node too.
   test.describe("in a 1280 × 720 window", () => {
