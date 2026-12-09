@@ -2330,10 +2330,11 @@ function gxFollowFit(snap){
 
 // The layout drifts for several seconds after the galaxy opens, and can carry a node 200 px. So a
 // search's pick is kept in the middle every frame, through a zoom too, until someone pans, drags
-// a node, takes the keys to a node out of view, or clears the pick.
+// a node, goes on to another with the keys, or clears the pick. It waits while the pick's category
+// is switched off.
 function gxFollowPick(){
   if(gxPick !== gxLocked) gxPick = null;
-  if(gxPick){ gxOX = -gxPick.x*gxScale; gxOY = -gxPick.y*gxScale; }
+  if(gxPick && gxCats.has(gxPick.cat)){ gxOX = -gxPick.x*gxScale; gxOY = -gxPick.y*gxScale; }
 }
 
 function gxStep(){
@@ -2477,7 +2478,10 @@ function gxLoop(t){
     // it just stops moving once it has, and the starfield twinkle is frozen by
     // holding the clock still.
     const calm = reduceMotion();
-    if(!calm || gxSettleFrames < 300){ gxStep(); gxSettleFrames++; }
+    // A node pressed and not dragged yet stays put in the layout, but following a pick would slide
+    // it out from under the pointer before the click, so until then everything holds still.
+    const pressed = gxPick && gxDrag;
+    if(!pressed && (!calm || gxSettleFrames < 300)){ gxStep(); gxSettleFrames++; }
     gxFollowFit();
     gxFollowPick();
     gxDraw(calm ? 0 : (t||0));
@@ -2534,12 +2538,14 @@ gxCanvas.addEventListener("pointermove", e=>{
   if(e.pointerType!=="mouse") return;
   const rect = gxCanvas.getBoundingClientRect();
   const px=e.clientX-rect.left, py=e.clientY-rect.top;
+  const jitter = Math.hypot(e.clientX-gxDownX, e.clientY-gxDownY) < 4;   // a click's, which is no drag and no pan
   if(gxDrag){
+    if(jitter) return;
     const cx=gxW/2+gxOX, cy=gxH/2+gxOY;
     gxPick=null; gxDrag.x=(px-cx)/gxScale; gxDrag.y=(py-cy)/gxScale; gxKick(); return;
   }
   if(gxPanning){
-    if(Math.hypot(e.clientX-gxDownX, e.clientY-gxDownY) < 4) return;   // a click's jitter is no pan
+    if(jitter) return;
     gxAuto=false; gxPick=null; gxOX+=px-gxLastX; gxOY+=py-gxLastY; gxLastX=px; gxLastY=py; return;
   }
   gxHover = gxNodeAt(px,py);
@@ -2600,7 +2606,7 @@ function gxFocusOn(id){
   if(!n) return;
   gxLocked = gxPick = n; gxAuto = false;
   gxScale = Math.max(gxScale, 1.5);
-  gxFollowPick();
+  gxOX = -n.x*gxScale; gxOY = -n.y*gxScale;
   gxEnergy = Math.max(gxEnergy, 0.3);
   gxTreeCurrent(id);   // so the keyboard list carries on from the organization the search found
   // The middle of the galaxy can be below the window. Until 2026-12 a pick at 1440 × 900 ended
@@ -2703,8 +2709,9 @@ function gxTreeSync(){
 // keep the node the keys moved to on screen; the fitted view already shows every node
 function gxKeepInView(n){
   if(gxAuto) return;
+  if(n!==gxPick) gxPick = null;
   const sx = gxW/2+gxOX+n.x*gxScale, sy = gxH/2+gxOY+n.y*gxScale, m = 40;
-  if(sx<m || sx>gxW-m || sy<m || sy>gxH-m){ gxPick = null; gxOX = -n.x*gxScale; gxOY = -n.y*gxScale; }
+  if(sx<m || sx>gxW-m || sy<m || sy>gxH-m){ gxOX = -n.x*gxScale; gxOY = -n.y*gxScale; }
 }
 (function initGxTree(){
   const tree = $("gxTree"), wrap = gxCanvas.parentElement;
