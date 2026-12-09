@@ -1401,9 +1401,9 @@ test.describe("the galaxy search's list and the re-center button", () => {
 
 // #218. A pick centers its node in the galaxy, which starts most of a screen down the page, so until
 // 2026-12 the node could end below the window: at 1440 × 900 the page stayed at the top, and the
-// pick looked as if it did nothing. Where the list doesn't fit, the page has already moved for it,
-// which is why the smaller windows never showed this. The picks come as soon as the page is ready,
-// while the layout still drifts, as a visitor's do.
+// galaxy zoomed in and dimmed around a node that was out of sight. Where the list doesn't fit, the
+// page has already moved for it, which is why a smaller window often hid this. The picks come as
+// soon as the page is ready, while the layout still drifts, as a visitor's do.
 test.describe("a galaxy search pick", () => {
   const GLIDE_MS = 800;   // longer than the page's glide to the galaxy, about 400 ms
   const open = async page => {
@@ -1426,7 +1426,7 @@ test.describe("a galaxy search pick", () => {
     const bottom = visualViewport.offsetTop + visualViewport.height;
     const n = gxNodes.find(x => x.id === id), r = n.r*gxScale, y = gxH/2 + gxOY + n.y*gxScale;
     // The canvas can be shown a little taller than it was drawn: the category row above it can lose
-    // a line when the web font arrives, and the galaxy is measured again only when the window is resized.
+    // a line when the web font arrives, and the galaxy isn't measured again for that.
     const box = gxCanvas.getBoundingClientRect(), shown = (y0, y1) => box.top + y0*box.height/gxH >= top && box.top + y1*box.height/gxH <= bottom;
     const label = gxLabelBoxes.find(b => b.text === name);
     return { node: shown(y - r, y + r), name: !!label && shown(label.y0, label.y1) };
@@ -1534,11 +1534,13 @@ test.describe("a galaxy search pick", () => {
     test("it stays there through a pinch", async ({ page }) => {
       await openAndPick(page);
       const scale = await page.evaluate(() => gxScale);
-      // one finger lands, then the other, they part, and they lift one by one
-      const two = d => [[600 - d, 600], [600 + d, 600]];
-      await fingers(page, [["touchstart", two(40).slice(0, 1)], ["touchstart", two(40)],
-        ...range(44, 80, 4).map(d => ["touchmove", two(d)]), ["touchend", two(80).slice(0, 1)], ["touchend", []]]);
+      const two = d => [[600 - d, 600], [600 + d, 600]], one = d => two(d).slice(0, 1);
+      // one finger lands, then the other, and they part
+      await fingers(page, [["touchstart", one(40)], ["touchstart", two(40)], ...range(44, 80, 4).map(d => ["touchmove", two(d)])]);
       expect(await page.evaluate(() => gxScale), "the galaxy's scale").toBeCloseTo(scale*2);
+      await staysCentered(page, entry);
+      // they lift one by one, and the last still slides a little, which is no pan
+      await fingers(page, [["touchend", one(80)], ["touchmove", one(84)], ["touchend", []]]);
       await staysCentered(page, entry);
     });
 
