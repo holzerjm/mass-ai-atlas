@@ -14,6 +14,40 @@ function nodeAt(page, id){
   }, id);
 }
 
+// #219. A trackpad pinch sends more events than a mouse wheel for the same distance.
+// Test by frozen813 (#221).
+test("galaxy wheel zoom follows the distance scrolled", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "CDP wheel input requires Chromium.");
+  await page.goto("./#galaxy");
+  await waitForApp(page);
+  const canvas = page.locator("#galaxy");
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  expect(box).not.toBeNull();
+  // aim low in the part on screen: the canvas runs below the window, and its top has the search box
+  const x = box.x + box.width / 2, y = Math.min(box.y + box.height, page.viewportSize().height) - 20;
+  expect(y, "the galaxy shows too little to aim at").toBeGreaterThan(box.y);
+  const cdp = await page.context().newCDPSession(page);
+
+  async function scaleAfter(deltas){
+    await page.evaluate(() => { gxAuto = false; gxScale = 1; });
+    for(const deltaY of deltas){
+      await cdp.send("Input.dispatchMouseEvent", {
+        type: "mouseWheel", x, y, deltaX: 0, deltaY, modifiers: 2,
+      });
+    }
+    return page.evaluate(() => gxScale);
+  }
+
+  const wheel = await scaleAfter([-100]);
+  const smallPinch = await scaleAfter(Array(10).fill(-2));
+  const sameDistance = await scaleAfter(Array(25).fill(-4));
+  expect(wheel).toBeCloseTo(1.12);
+  expect(smallPinch).toBeGreaterThan(1);
+  expect(smallPinch).toBeLessThan(wheel);
+  expect(sameDistance).toBeCloseTo(wheel, 3);
+});
+
 // #45. The layout is about three times wider than a phone's canvas, so until 2026-11 a phone
 // showed its middle third, with category labels cut off at both edges, and a small laptop
 // lost its top and bottom. The camera now fits the whole galaxy, labels included, to the

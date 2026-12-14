@@ -165,6 +165,14 @@ mapmakers:
       - { label: "PR #78", url: "https://github.com/holzerjm/mass-ai-atlas/pull/78" }
       - { label: "Issue #46", url: "https://github.com/holzerjm/mass-ai-atlas/issues/46" }
 
+  - github: frozen813
+    since: 2026-12-07
+    kinds: [code]
+    story: "Made a trackpad pinch zoom the galaxy as far as a mouse wheel does for the same distance. Until then each of a pinch's many small events zoomed it by 12%."
+    links:
+      - { label: "PR #221", url: "https://github.com/holzerjm/mass-ai-atlas/pull/221" }
+      - { label: "Issue #219", url: "https://github.com/holzerjm/mass-ai-atlas/issues/219" }
+
 milestones:
   - date: 2026-06-15
     title: "The first outside suggestions"
