@@ -3246,7 +3246,7 @@
   stages: [1]
   offers: [space, community]
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: labcentral
   name: LabCentral
   cat: space
@@ -3263,7 +3263,7 @@
   links: [c10, ai-biohub, mlsc]
   offers: [space]
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: harvardst
   name: Harvard St. Commons
   cat: space
@@ -3280,7 +3280,7 @@
   stages: [1, 3]
   offers: [space, community]
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: cic-boston
   name: CIC Boston
   cat: space
@@ -3297,7 +3297,7 @@
   links: [cic]
   offers: [space, community]
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: artisans
   name: Artisan's Asylum
   cat: space
@@ -3313,7 +3313,7 @@
   stages: [2, 3]
   offers: [space]
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: umassd-cie
   name: UMass Dartmouth Center for Innovation & Entrepreneurship
   cat: space
@@ -3457,7 +3457,7 @@
   stages: [1, 2]
   offers: [community]
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: pydata
   name: PyData Boston
   cat: community
@@ -3602,7 +3602,7 @@
   stages: [1]
   offers: [community, talent]
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: sloanai
   name: MIT Sloan AI & ML Club
   cat: student
@@ -3620,7 +3620,7 @@
   links: [sloan-conf]
   offers: [community, talent]
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: maia
   name: MIT AI Alignment
   cat: student
@@ -3654,7 +3654,7 @@
   links: [maia]
   offers: [community, talent]
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: neuai
   name: Northeastern AI Club
   cat: student
@@ -3671,7 +3671,7 @@
   stages: [1]
   offers: [community, talent]
   added: 2026-06
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: humic
   name: Harvard Undergraduate Machine Intelligence Community
   cat: student
@@ -3688,7 +3688,7 @@
   stages: [1]
   offers: [community, talent]
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: husai
   name: Harvard Undergraduate Society for AI
   cat: student
@@ -3725,7 +3725,7 @@
   applyBy: rolling
   applyUrl: https://docs.google.com/forms/d/e/1FAIpQLScniwaQY_Pm2TV0PGsYy1tbEGwMSkF6NEaybXsttJcqckj5EQ/viewform
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: mit-sandbox
   name: MIT Sandbox
   cat: student
@@ -3744,7 +3744,7 @@
   applyNote: New teams join in fall or spring
   applyUrl: https://sandbox.mit.edu/applynow
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: harvard-ventures
   name: Harvard Ventures
   cat: student
@@ -3760,7 +3760,7 @@
   stages: [1, 2]
   offers: [community, talent]
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: nu-eclub
   name: Northeastern Entrepreneurs Club
   cat: student
