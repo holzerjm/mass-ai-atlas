@@ -4188,13 +4188,13 @@
 - id: diu
   name: Defense Innovation Unit (Boston)
   cat: gov
-  loc: Boston
+  loc: 1 Charles Park, Cambridge
   town: Cambridge
   approx: true
   lat: 42.3665
   lng: -71.0765
   url: https://www.diu.mil
-  desc: The Pentagon's commercial-technology front door, with an East Coast office in Boston — open solicitations and prototype contracts awarded in months, heavily weighted toward AI and autonomy.
+  desc: The Pentagon's commercial-technology front door, with an East Coast office in Cambridge — open solicitations and prototype contracts awarded in months, heavily weighted toward AI and autonomy.
   why: Dual-use AI founders can land a DoD prototype contract in months rather than years — non-dilutive revenue and a path to production.
   firstMove: Fill out its company interest form to be told when new solicitations are posted; any individual or commercial entity may respond to one.
   tags: [defense]
