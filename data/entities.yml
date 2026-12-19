@@ -2903,12 +2903,12 @@
   desc: Global pre-seed accelerator's Boston chapter. Four-month program for idea-stage to early-traction founders, with a paid entrance fee and a 2.5% equity warrant pledged about two-thirds of the way through rather than at enrollment.
   why: A structured first step for founders not yet ready for Techstars or MassChallenge — but note it charges an entrance fee, and the equity warrant activates once you raise $100K or more.
   firstMove: Create an account on its Boston page and answer a few questions about you and your startup; you pay only after you are accepted.
-  facts: [[Equity, '2.5% warrant, pledged mid-program'], [Terms, 'Entrance fee $999-$1,299'], [Program length, 4 months], [Stage, Idea stage to early traction]]
+  facts: [[Equity, '2.5% warrant, pledged mid-program'], [Terms, 'Entrance fee $1,299'], [Program length, 4 months], [Stage, Idea stage to early traction]]
   tags: [pre-seed]
   stages: [1, 2]
   offers: [mentorship, community]
-  applyBy: '2026-12-15'
-  applyNote: Winter 2027 cohort; early deadline
+  applyBy: '2027-01-12'
+  applyNote: Winter 2027 cohort; final deadline
   applyUrl: https://fi.co/boston
   added: 2026-06
   lastVerified: 2026-10
@@ -4200,8 +4200,7 @@
   tags: [defense]
   stages: [4, 5]
   offers: [customers]
-  applyBy: '2026-12-15'
-  applyNote: 'Edge ML software call; drone prize Dec 7'
+  applyNote: New calls posted often; check back
   applyUrl: https://www.diu.mil/work-with-us/open-solicitations
   added: 2026-08
   lastVerified: 2026-08
