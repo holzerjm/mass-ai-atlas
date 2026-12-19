@@ -2900,10 +2900,10 @@
   lat: 42.3554
   lng: -71.062
   url: https://fi.co/s/boston
-  desc: Global pre-seed accelerator's Boston chapter. Four-month program for idea-stage to early-traction founders, with a paid entrance fee and a 2.5% equity warrant pledged about two-thirds of the way through rather than at enrollment.
+  desc: Global pre-seed accelerator's Boston chapter. Eleven-week program for idea-stage to early-traction founders, with a paid entrance fee and a 2.5% equity warrant pledged about two-thirds of the way through rather than at enrollment.
   why: A structured first step for founders not yet ready for Techstars or MassChallenge — but note it charges an entrance fee, and the equity warrant activates once you raise $100K or more.
   firstMove: Create an account on its Boston page and answer a few questions about you and your startup; you pay only after you are accepted.
-  facts: [[Equity, '2.5% warrant, pledged mid-program'], [Terms, 'Entrance fee $1,299'], [Program length, 4 months], [Stage, Idea stage to early traction]]
+  facts: [[Equity, '2.5% warrant, pledged mid-program'], [Terms, 'Entrance fee $1,299'], [Program length, 11 weeks], [Stage, Idea stage to early traction]]
   tags: [pre-seed]
   stages: [1, 2]
   offers: [mentorship, community]
@@ -4196,7 +4196,7 @@
   url: https://www.diu.mil
   desc: The Pentagon's commercial-technology front door, with an East Coast office in Kendall Square — open solicitations and prototype contracts awarded in months, heavily weighted toward AI and autonomy.
   why: Dual-use AI founders can land a DoD prototype contract in months rather than years — non-dilutive revenue and a path to production.
-  firstMove: Submit your solution to a posted solicitation on its open solicitations page; any individual or commercial entity may respond.
+  firstMove: Fill out its company interest form to be told when new solicitations are posted; any individual or commercial entity may respond to one.
   tags: [defense]
   stages: [4, 5]
   offers: [customers]
