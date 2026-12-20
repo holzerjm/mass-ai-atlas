@@ -787,7 +787,8 @@ The rules those add up to:
 - **A sales office is a presence, not a home.** Companies are listed for what they
   add here: they are based in Massachusetts, or they have research or engineering
   teams here. A US sales or customer office of a company built elsewhere does not
-  qualify.
+  qualify. A headquarters address alone is not enough when the engineering is
+  elsewhere.
 - **AI has to be the org's own claim**, not an inference from one programme listing.
 - **The atlas lists what a founder can get, not who sells to them.** Agencies,
   consultancies and other vendors that sell to founders are out as a class.
