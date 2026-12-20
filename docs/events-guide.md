@@ -14,7 +14,9 @@ Every **Monday at 7am Boston time**, a robot (GitHub Actions) collects AI and
 data-community events from Luma and AI Tinkerers, keeps the ones happening in
 the **next 10 days** in Greater Boston, writes them to
 `/ecosystem/events.json` on the web server, and posts the list to the Scouts
-Slack channel. The page at `/ecosystem/events/` simply displays that file.
+Slack channel. The page at `/ecosystem/events/` simply displays that file, and
+leaves an event out three hours after it starts. The cards on the 3D page
+(`atlas3d.html`) read the same file and do the same.
 No server, no database, nothing to babysit.
 
 ---
