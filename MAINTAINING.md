@@ -405,7 +405,7 @@ To keep those honest, check a small batch every week:
 
 The pace lives in one place, `PER_WEEK` in `scripts/kpi.js`: **15 re-checks a week**, about 65 a
 month. `stale.js --week` lists that many, the KPI forecast assumes it, and the health
-check's Slack post uses it, so changing the number there changes all three. At 238 entries
+check's Slack post uses it, so changing the number there changes all three. At 246 entries
 every entry comes round in under four months, well inside the KPI's six-month window.
 Holding every entry inside six months takes a sixth of the atlas a month, so 15 a week
 holds up to about 390 entries; past that, the KPI message's forecast starts to fall and
@@ -548,6 +548,11 @@ prompt points at, `atlas-ai.txt`, on every deploy.
   and the prompt asks the assistant to speak up if it gets only part of the file or a summary.
   Don't shrink the file to fit one tool: that would cut the catches, and an assistant would still
   get a summary.
+- **The file has a size limit, and raising it is a decision.** Entries added since October 2026
+  average about 1,150 bytes. A test stops the file at 250 KB, about 65,000 tokens, so it still
+  fits in an assistant as an attachment. That holds to about 290 organizations. At the limit,
+  either raise it, if the assistants people use still take the file whole, or leave a field out
+  of every entry.
 
 Before you change the prompt, try it on more than one model, with the file attached and with only
 the live URL. Include a question it should refuse to rank ("which accelerator is best?"), one the

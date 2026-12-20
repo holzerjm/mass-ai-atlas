@@ -1625,6 +1625,154 @@
   added: 2026-11
   lastVerified: 2026-11
 
+- id: asi
+  name: ASI (Air Space Intelligence)
+  cat: startup
+  loc: 341 Newbury St, Boston
+  town: Boston
+  lat: 42.3486
+  lng: -71.0867
+  url: https://www.asi.com/
+  badge: $3B valuation
+  desc: AI company headquartered in Boston whose software simulates and helps run air traffic, airline operations, power grids and military logistics. The Boston Globe reports that it moved here from Silicon Valley in 2024. In 2026 it won a 12-year, $875M FAA contract to modernize US air traffic management, then raised a $325M Series C led by Spark Capital at a $3B valuation.
+  why: An AI engineering team in Boston that sells to airlines and the federal government. Of its 38 open roles in December 2026, 24 were listed in Boston, 20 of them on its aviation, defense and energy engineering teams, a summer 2027 internship among them. A Massachusetts Clean Energy Center grant supports its work with National Grid. Nothing on its site is aimed at founders.
+  tags: [applied AI, defense, enterprise]
+  stages: []
+  links: [spark-capital, masscec]
+  offers: [talent]
+  added: 2026-12
+  lastVerified: 2026-12
+
+- id: psi
+  name: Physical Superintelligence (PSI)
+  cat: startup
+  loc: Cambridge
+  town: Cambridge
+  approx: true
+  lat: 42.3751
+  lng: -71.1056
+  url: https://psi.inc/
+  badge: $58M+ raised
+  desc: Physics lab built around AI, with its office in Cambridge. Its scientists set the goals, and AI systems that it calls virtual physicists carry out the research. It is trying them first on AI data centers, to use energy better and control heat. It is a public benefit corporation. Semafor reported its launch in September 2026. Its site reports $58M+ raised, led by Breakthrough Energy Ventures.
+  why: A new AI-for-science team of 25+ researchers and engineers, by its own count. In December 2026 it had 7 research and engineering job posts that ask for three days a week in the Cambridge office, though 4 of them said no opening was approved yet. Its AI tool for physics research, Get Physics Done, is open source. Its site has nothing for founders and no street address, so the pin is approximate.
+  tags: [AI-native, research, deep tech]
+  stages: []
+  links: []
+  offers: [talent]
+  added: 2026-12
+  lastVerified: 2026-12
+
+- id: subconscious
+  name: Subconscious
+  cat: startup
+  loc: Kendall Sq, Cambridge
+  town: Cambridge
+  approx: true
+  lat: 42.3628
+  lng: -71.0835
+  url: https://www.subconscious.dev/
+  badge: $5.1M raised
+  desc: Runs open-weight AI models for agents that work through long tasks, as a paid online service or on a customer's own GPUs. It trims what an agent has to reread as it goes, which it says makes long runs faster and cheaper. Based in Cambridge, it grew out of MIT research. In September 2026 it announced $5.1 million in rounds led by MassVentures, with Underscore VC and E14 Fund among the investors.
+  why: A small team backed by the state's venture arm, MassVentures, and an alum of the TNT Accelerator's spring 2025 group. In December 2026 it had two open roles, a platform engineer and a founding sales role, both posted as Boston, where it says it is in the office five days a week. Its site lists no program for founders or students, and it prints only a mailing address, so the pin is approximate.
+  tags: [infrastructure, ML, MIT spinout]
+  stages: []
+  links: [massventures, underscore, e14, companyon, tnt, csail]
+  offers: [talent]
+  added: 2026-12
+  lastVerified: 2026-12
+
+- id: axiomatic
+  name: Axiomatic AI
+  cat: startup
+  loc: 501 Massachusetts Ave, Cambridge
+  town: Cambridge
+  lat: 42.3642
+  lng: -71.1016
+  url: https://axiomatic.ai/
+  badge: $18M seed round
+  desc: Builds AI for science and engineering that checks its answers with math proofs, physics and measured data. Founded in 2024, it has its principal office in Cambridge and others in Barcelona and Toronto. It makes Lemma, a web tool for scientists, and a suite for companies, built first for photonics (devices that use light). In March 2026 it announced an $18M seed round led by Engine Ventures.
+  why: Its researchers and engineers are spread across Boston, Barcelona and Toronto, and it does not say how many work in each. The Engine lists it as a resident company, and MIT professor Dirk Englund is a co-founder. In December 2026 it had no open roles, though its careers page invited resumes, and Lemma was in open beta with free credits. Its site lists no program for founders or students.
+  tags: [applied AI, deep tech, ML]
+  stages: []
+  links: [engine-v, engine]
+  offers: [talent]
+  added: 2026-12
+  lastVerified: 2026-12
+
+- id: minoic
+  name: Minoic Intelligence
+  cat: startup
+  loc: Cambridge
+  town: Cambridge
+  approx: true
+  lat: 42.374
+  lng: -71.1105
+  url: https://www.minoic.ai/
+  badge: $5.9M raised
+  desc: Builds what it calls a Super Operator, an AI system to run industrial plants with the machines already on site. Three founders who worked together on robot autonomy at MIT's SPARK Lab started it in 2025. In December 2026 it left stealth with $5.9 million raised. In a Texas quarry pilot, it says, a rock breaker it retrofitted clears routine jams by itself while a person watches remotely.
+  why: A new physical-AI team in Cambridge that puts software and hardware on heavy machinery. All 5 of its open roles in December 2026 were full-time engineering jobs in Cambridge, with travel to customer sites up to 50% of the time, or 75% for the field role. Its site lists nothing for founders or students, and it publishes no street address, so the pin is approximate.
+  tags: [robotics, industrial, applied AI]
+  stages: []
+  links: []
+  offers: [talent]
+  added: 2026-12
+  lastVerified: 2026-12
+
+- id: beacon-biosignals
+  name: Beacon Biosignals
+  cat: startup
+  loc: 22 Boston Wharf Rd, Boston
+  town: Boston
+  lat: 42.3504
+  lng: -71.047
+  url: https://beacon.bio/
+  badge: $97M Series B
+  desc: Neurotechnology company headquartered in Boston, founded in 2019 by an MIT PhD graduate and a former MIT researcher. Its FDA-cleared headband records brain activity (EEG) while people sleep at home, and its AI turns the recordings into measures for drug trials. It also sells home sleep testing. In April 2026 it extended its Series B to $97 million, for over $132 million raised in total.
+  why: A Boston-headquartered team applying machine learning to brain data. It reports 170+ employees, across several offices and remote work. Of its 15 open roles in December 2026, 11 listed Boston, 10 of them as Boston or remote. Four of the 11 were in engineering, and one of those asked for about three days a week in the Boston office. Its site shows no program for founders and no internships.
+  tags: [healthcare, ML, applied AI]
+  stages: []
+  links: [gc, gv]
+  offers: [talent]
+  added: 2026-12
+  lastVerified: 2026-12
+
+- id: g5-labs
+  name: G5 Labs
+  cat: startup
+  loc: Back Bay, Boston
+  town: Boston
+  approx: true
+  lat: 42.3505
+  lng: -71.0765
+  url: https://g5labs.ai/
+  badge: $14M seed round
+  desc: MIT CSAIL spinout whose platform turns plain-English requirements into software. Teams record what a system should do, AI models write the code, and G5 says it proves mathematically that each change matches that record. It left stealth in September 2026 with a $14M seed round co-led by Pillar VC and Battery Ventures. MIT professor Tim Kraska is co-founder and CEO.
+  why: A young MIT spinout that says it has offices in Boston and Silicon Valley, with its founding team split between them. All 3 roles on its careers page in December 2026 named both places, one of them for a senior AI researcher. It sells to enterprises, and nothing on its site is aimed at founders or students. The only address it prints is also that of its investor Pillar VC, so the pin is approximate.
+  tags: [AI-native, enterprise, MIT spinout]
+  stages: []
+  links: [csail, pillar, battery]
+  offers: [talent]
+  added: 2026-12
+  lastVerified: 2026-12
+
+- id: reframe-systems
+  name: Reframe Systems
+  cat: startup
+  loc: 90 Salem Rd, North Billerica
+  town: Billerica
+  lat: 42.576
+  lng: -71.2668
+  url: https://www.reframe.systems/
+  badge: $40M raised in 2026
+  desc: Builds modular homes in small, partly automated factories, and calls itself a physical AI and robotics company. It says its AI turns concept designs into factory-ready plans, and that robots frame the walls and ceilings. Three former Amazon Robotics colleagues founded it in 2022. It raised $40M in August 2026, led by Energy Impact Partners, and its headquarters and new factory are in Billerica.
+  why: A robotics and homebuilding employer outside Boston. It reported 80 people in Massachusetts in August 2026, when MassCEC awarded it an $800,000 tax credit toward its Billerica factory. The 27 listings on its job board in December 2026 included 16 in factory operations, 5 in engineering or software and an open call for interns; 26 were in Billerica. Nothing on its site is aimed at founders.
+  tags: [robotics, applied AI, industrial, climate]
+  stages: []
+  links: [masscec]
+  offers: [talent]
+  added: 2026-12
+  lastVerified: 2026-12
+
 # ---------- VENTURE CAPITAL ----------
 - id: venx
   name: Ven^X

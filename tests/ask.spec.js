@@ -241,7 +241,11 @@ test.describe("atlas-ai.txt", () => {
     expect(head).toContain(`${DATA.filter(d => d.firstMove).length} of the ${DATA.length} have one so far`);
   });
 
+  // About 65,000 tokens, which an assistant can still take as an attachment with room to answer.
+  // The limit was 200 KB until 2026-12, at 238 organizations. Entries added since 2026-10 average
+  // about 1,150 bytes, so this holds to about 290. Raising it is a decision: MAINTAINING.md, "Ask
+  // your own AI", has the reasons.
   test("stays compact", () => {
-    expect(Buffer.byteLength(text)).toBeLessThan(200 * 1024);
+    expect(Buffer.byteLength(text)).toBeLessThan(250 * 1024);
   });
 });
