@@ -26,8 +26,9 @@ real work is the research behind each entry, and the care to keep it current.
 
 - **A maintainer who reviews every change.** Each entry is a public claim about a real
   organization, so a person approves every listing before it goes live.
-- **People to research entries and re-check them.** The re-check queue sizes itself from the
-  data: at about 200 entries it asks for 17 a month, which reaches every entry once a year.
+- **People to research entries and re-check them.** The Massachusetts atlas re-checks 15 entries a
+  week, so each one gets checked about every four months. To set your own pace, change `PER_WEEK`
+  in `scripts/kpi.js` and the numbers `test/kpi.test.js` expects.
 - **Rules for what belongs.** Decide them before the first outside suggestion arrives. The
   Massachusetts rules are in [MAINTAINING.md](../MAINTAINING.md), Appendix E.
 - **A web host for static files,** plus a place to run the deploy workflow, or deploy by hand

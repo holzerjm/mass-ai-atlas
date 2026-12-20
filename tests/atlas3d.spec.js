@@ -90,6 +90,31 @@ test("an event that only names an entry shows as a guess and adds no points", as
   await expect(page.locator("#card")).not.toContainText("Hosting events this month");
 });
 
+// Two exact pins at one spot are in one building, so sharing it says nothing against either record.
+// An approximate pin can be there by chance, so its card says not to assume one building and takes 5
+// points off. Five entries get made-up places here: two with exact pins at one spot, and at another
+// spot one approximate pin between two exact ones.
+test("a shared pin counts against a record only when its own pin is approximate", async ({ page }) => {
+  const [a, b, c, near, e] = DATA;
+  const place = (d, lat, lng, approx) => ({ ...d, lat, lng, approx });
+  const data = [place(a, 42.4321, -71.4321), place(b, 42.4321, -71.4321),
+    place(c, 42.4567, -71.4567), place(near, 42.4567, -71.4567, true), place(e, 42.4567, -71.4567), ...DATA.slice(5)];
+  await page.route("**/data/entities.yml*", route => route.fulfill({ status: 200, contentType: "text/yaml",
+    body: JSON.stringify(data) }));   // JSON is YAML too
+  const card = page.locator("#card"), shared = card.locator("li", { hasText: "Shares a pin" });
+  await page.goto("./atlas3d.html");
+  await ready(page);
+  for(const [d, others] of [[a, null], [near, `${c.name}, ${e.name}`], [b, null], [c, null], [e, null]]){
+    await page.locator("#q").fill(d.name);
+    await page.locator(`#results [data-go="${d.id}"]`).click();
+    await expect(card.locator("h3")).toHaveText(d.name);
+    if(!others){ await expect(shared).toHaveCount(0); continue; }
+    await expect(shared).toContainText(`the same coordinates as ${others}.`);
+    await expect(shared).toContainText("Don't assume they are in the same building");
+    await expect(shared.locator(".pts")).toHaveText("-5");
+  }
+});
+
 // A deadline's last day ends at midnight in Massachusetts, wherever the visitor sits, as on the
 // atlas page (apply.spec.js). The clock and the browser's time zone are set, and two entries get a
 // deadline each in the data the page loads: today in Boston, and the day before.
