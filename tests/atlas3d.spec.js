@@ -90,6 +90,38 @@ test("an event that only names an entry shows as a guess and adds no points", as
   await expect(page.locator("#card")).not.toContainText("Hosting events this month");
 });
 
+// A deadline's last day ends at midnight in Massachusetts, wherever the visitor sits, as on the
+// atlas page (apply.spec.js). The clock and the browser's time zone are set, and two entries get a
+// deadline each in the data the page loads: today in Boston, and the day before.
+test.describe("a deadline's last day", () => {
+  const [due, over] = DATA.filter(d => !d.applyBy).map(d => d.id);
+  for(const [when, now, zone, lastDay, dayBefore] of [
+    ["on a winter evening in Boston", "2026-11-19T01:30:00Z", "America/New_York", "2026-11-18", "2026-11-17"],     // 8:30 PM EST
+    ["on a summer evening in Boston", "2026-07-02T03:30:00Z", "America/New_York", "2026-07-01", "2026-06-30"],     // 11:30 PM EDT
+    ["read in Tokyo that same evening", "2026-11-19T01:30:00Z", "Asia/Tokyo", "2026-11-18", "2026-11-17"],         // 10:30 AM on the 19th there
+    ["after midnight in Boston, read in Honolulu", "2026-11-19T05:30:00Z", "Pacific/Honolulu", "2026-11-19", "2026-11-18"],   // 12:30 AM EST, 7:30 PM on the 18th there
+  ]) test.describe(when, () => {
+    test.use({ timezoneId: zone });
+    test("is upcoming, and the day before it has passed", async ({ page }) => {
+      await page.clock.setFixedTime(new Date(now));
+      const lines = [...YAML_LINES];
+      for(const [id, day] of [[due, lastDay], [over, dayBefore]]) lines[blockOf(id).first - 1] += `\n  applyBy: '${day}'`;
+      await page.route("**/data/entities.yml*", route => route.fulfill({ status: 200, contentType: "text/yaml", body: lines.join("\n") }));
+      const card = page.locator("#card");
+      await page.goto(`./atlas3d.html?entry=${due}`);
+      await ready(page);
+      await expect(card.locator("h3")).toHaveText(byId[due].name);
+      await expect(card).toContainText(`Apply by ${lastDay}`);
+      await expect(card).not.toContainText("Recorded deadline has passed");
+      await page.locator("#q").fill(byId[over].name);
+      await page.locator(`#results [data-go="${over}"]`).click();
+      await expect(card.locator("h3")).toHaveText(byId[over].name);
+      await expect(card).toContainText("Recorded deadline has passed");
+      await expect(card).not.toContainText("Upcoming deadline");
+    });
+  });
+});
+
 // The stats count what the map fades and what a card calls "Not re-checked for months": entries
 // whose last check is four or more months old. Until 2026-11 the row was fixed to June 2026.
 test("the stats count entries not re-checked for four months or more, by age", async ({ page }) => {

@@ -174,8 +174,8 @@ Starting points, not a prescription:
 
 ## The brief is a floor
 
-Some of the open issues are labelled `good first issue`. Each says what is wrong, which file to
-change, and how to check that you fixed it. Treat the measurement in one as a starting point
+An issue labelled `good first issue` says what is wrong, which file to change, and how to check
+that you fixed it. There isn't always one open. Treat the measurement in one as a starting point
 rather than a boundary.
 
 A contrast bug on the events page was filed against the dark theme, measured at 3.72–4.09:1.

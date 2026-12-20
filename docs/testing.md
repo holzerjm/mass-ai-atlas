@@ -389,6 +389,7 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | a linked entry's card opens when the page is ready, without waiting for the terrain tiles | a link to an entry (`?entry=<id>`) waiting for the map's full load, which waits for every tile of the first view. Until Dec. 2026 it did, and a slow terrain tile held the card back past a test's 10 s wait in WebKit. The test holds the terrain tiles back for 20 s, and the card must still open |
 | | an event the feed says an entry hosts shows as a fact | the events feed's `atlasId` being ignored, so an event an entry hosts is shown as an inferred name match |
 | | an event that only names an entry shows as a guess and adds no points | a name match raising an entry's score as a hosted event does. The card must show the event, say it is a name match, and give it no points |
+| | a deadline's last day ends at midnight in Massachusetts | the page going by the UTC date again, as it did until Dec. 2026: from 7 PM in Boston (8 PM in summer) a card said a deadline had passed on its last evening, and took 10 points off. With the clock set to a winter and a summer evening in Boston, the same evening in Tokyo, and after midnight in Boston read in Honolulu, the day's deadline must be upcoming and the day before's passed |
 | | the stats count entries not re-checked for four months or more | the stats drifting from the map's fading and the card's "Not re-checked for months", as a row fixed to June 2026 would have |
 | | the atlas map's link to 3D Lenses is clickable, at 1366 × 650 and 390 × 844 | the way to the page being lost or covered. It floats in the map's bottom-left corner because the nav's one row is full at laptop widths: as a sixth nav item it wrapped the nav onto a second row (61 px to 103 px) and moved everything under it. On a phone the map attribution wraps across the bottom edge, so the link sits above it |
 | | an unknown `?entry=` id | a mistyped or retired id breaking the page |
@@ -546,7 +547,8 @@ node --test test/feed.test.js test/digest.test.js
 Most of them hand small made-up inputs to the functions the script exports: the split by
 town, the entries marked statewide and the ring around Boston City Hall, the freshness count and its forecast, re-checks
 read from snapshots of the data, the review counts, and both renderings. One checks
-`scripts/today.js`, the date in Massachusetts that a deadline is counted by. A few check the
+`scripts/today.js`, the date in Massachusetts that a deadline is counted by, and that both pages
+name the same time zone. A few check the
 list itself and the validator's rule about a town: 351 names, a neighborhood refused, a
 misspelling answered with the name that was meant. The rest run the script
 itself: with GitHub left out, with no `gh` and no git at all, and from a saved result.
