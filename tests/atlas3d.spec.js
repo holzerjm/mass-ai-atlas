@@ -129,6 +129,7 @@ test.describe("an event's day on a card is the day in Boston", () => {
   for(const zone of ["America/New_York", "Asia/Tokyo", "Pacific/Honolulu"]) test.describe(`read in ${zone}`, () => {
     test.use({ timezoneId: zone });
     test("for an event late in the evening and one after midnight", async ({ page }) => {
+      await page.clock.setFixedTime(new Date("2027-01-10T17:00:00Z"));   // before all three: a card shows upcoming events only
       const host = DATA[0];
       const event = (title, start) => ({ title, start, end: null, url: "https://example.com/fixture-day",
         venue: "Boston, MA", organizer: host.name, source: "fixture", atlasId: host.id });
@@ -146,6 +147,47 @@ test.describe("an event's day on a card is the day in Boston", () => {
       await expect(row("1 AM in winter")).toHaveText(/· Jan 20$/);
     });
   });
+});
+
+// The feed is weekly, so by midweek it still lists events that are over. The card and the events
+// page read the same feed here, at the same moment, and must agree on what is still upcoming.
+test("a card lists and counts an event until three hours after it starts, as the events page does", async ({ page }) => {
+  const now = Date.parse("2027-01-13T17:00:00Z"), h = 3600e3, min = 60e3;
+  await page.clock.setFixedTime(new Date(now));
+  // the page finds a name in a title as whole words, so named's must begin and end with a letter or a digit
+  const [host, past] = DATA, named = DATA.find(d => ![host, past].includes(d) && /^\w.{6,}\w$/.test(d.name));
+  const event = (title, start, by) => ({ title: `Test fixture: ${title}`, start: new Date(start).toISOString(), end: null,
+    url: "https://example.com/fixture-over", venue: "Boston, MA", organizer: "Fixture Meetup", source: "fixture",
+    ...(by && { atlasId: by.id }) });
+  await page.route("**/events.json*", route => route.fulfill({ status: 200, contentType: "application/json",
+    body: JSON.stringify({ schema: 1, generated: new Date(now - 48*h).toISOString(), window_days: 10, events: [
+      event("two days ago", now - 48*h, host),
+      event("just over three hours ago", now - 3*h - min, host),
+      event("just under three hours ago", now - 3*h + min, host),
+      event("over, with another host", now - 24*h, past),
+      event(`over, at ${named.name}`, now - 24*h),
+    ] }) }));
+  const card = page.locator("#card"), open = async d => {
+    await page.goto(`./atlas3d.html?entry=${d.id}`);
+    await ready(page);
+    await expect(card.locator("h3")).toHaveText(d.name);
+  };
+
+  await page.goto("./events/");
+  await expect(page.locator("#list .ev .title")).toHaveText(["Test fixture: just under three hours ago"]);
+
+  await open(host);
+  await expect(card.locator(".ev a")).toHaveText(["Test fixture: just under three hours ago"]);
+  const hosting = card.locator("li", { hasText: "Hosting events this month" });
+  await expect(hosting).toContainText("lists 1 upcoming event it hosts");
+  await expect(hosting.locator(".pts")).toHaveText("+5");
+
+  for(const d of [past, named]){
+    await open(d);
+    await expect(card).not.toContainText("Upcoming events");
+    await expect(card).not.toContainText("Hosting events this month");
+    await expect(card).not.toContainText("(inferred)");
+  }
 });
 
 // The stats count what the map fades and what a card calls "Not re-checked for months": entries

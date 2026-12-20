@@ -283,9 +283,15 @@ function lineIndex(text){
   return out;
 }
 // The weekly events feed is optional: deployed next to this page as events.json, and
-// absent in a local checkout (where the page simply shows no events).
+// absent in a local checkout (where the page simply shows no events). It covers ten days, so days
+// later it still lists events that are over. One is upcoming here until three hours after it
+// starts, as on the events page (scripts/build-events-page.js). Until 2026-12 a card kept the
+// rest under "Upcoming events", and a host kept its points for them, until the next feed.
 async function loadEvents(){
-  try{ const r = await fetch("events.json", {cache:"no-cache"}); if(r.ok) return (await r.json()).events || []; }catch(e){}
+  try{
+    const r = await fetch("events.json", {cache:"no-cache"});
+    if(r.ok) return ((await r.json()).events || []).filter(e => new Date(e.start) > Date.now() - 3*3600e3);
+  }catch(e){}
   return [];
 }
 
@@ -293,8 +299,8 @@ async function loadEvents(){
    How sure the atlas is about an entry: starts at 100 and loses points for each of
    the six doubt signals in the hackathon brief (approximate pin, verification month,
    no stage, no connections, funder with no check size, deadline rolling / dated /
-   gone), plus stacked coordinates. An event the feed says the entry hosts adds points;
-   an event that only names it is shown and adds none. It measures how complete the atlas's record is,
+   gone), plus stacked coordinates. An upcoming event the feed says the entry hosts adds
+   points; one that only names it is shown and adds none. It measures how complete the atlas's record is,
    not the organization, so every label describes the record. Each signal carries
    its evidence, a link to the exact line of data behind it, and what a founder
    should do about it. It is computed from the entry's own fields — never a
@@ -870,7 +876,7 @@ function start({ CATS, STAGES, DATA, LINES }, EVENTS){
     ].map(row).join("") + `<span class="note" style="grid-column:1/-1;margin-top:8px">Found while building this</span>` + [
       ["Pins sharing coordinates", stackedPins],
       ["Links listed by one side only", pairs.filter(p => !p.mutual).length],
-      ["Named in this week's events", Object.keys(evIdx).length],
+      ["Named in upcoming events", Object.keys(evIdx).length],
     ].map(row).join("");
     $("weak").innerHTML = [...DATA].sort((a,b) => a.cred.score - b.cred.score).slice(0, 8).map(d =>
       `<button type="button" data-go="${esc(d.id)}"><span>${esc(d.name)}</span><span class="pill" style="background:${TIER[d.cred.tier]}">${d.cred.score}</span></button>`).join("");
