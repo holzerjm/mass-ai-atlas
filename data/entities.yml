@@ -552,7 +552,7 @@
   lat: 42.3621
   lng: -71.0846
   url: https://about.google/company-info/locations/
-  desc: Google's multi-building Kendall Square campus, with significant AI/ML engineering teams.
+  desc: Google's multi-building Kendall Square campus, with significant AI/ML engineering teams. Google DeepMind is also building an AI robotics lab in Watertown, due to be finished in 2027.
   why: Google for Startups programs, cloud credits, and a deep local hiring pool of alumni.
   firstMove: Apply to the Google for Startups Cloud Program from an email on your company's domain; most tiers need funding from a known investor.
   tags: [infrastructure]
@@ -843,7 +843,7 @@
   lng: -71.0924
   url: https://www.merl.com/
   desc: The North American research organization of Mitsubishi Electric, in Kendall Square. It does basic and applied research in physical simulation and modeling, optimization, control, signal processing and artificial intelligence, and its AI work covers computer vision, speech and audio, and data analytics. It calls itself an open lab that publishes its results and releases software and data.
-  why: A research lab to hire from and to read, not one to sell to. In November 2026 it listed 6 staff openings, among them an agentic-AI postdoc and a robotics team leader, and 35 internships for graduate students. Its work feeds Mitsubishi Electric's own products, and its site shows no way for a startup to partner with it.
+  why: A research lab to hire from and to read, not one to sell to. In November 2026 it listed 6 staff openings, among them an agentic-AI postdoc and a robotics team leader, and 35 internships for graduate students. Its work feeds Mitsubishi Electric's own products, and its site shows no way for a startup to partner with it. In June 2026 its parent held the grand opening of Serendie Street Boston, a software and AI hub in Kendall Square with MERL's president among its leaders. The hub says it works with startups but posts no program or application.
   facts: [[Focus, 'AI, robotics, control, signal processing']]
   tags: [research, robotics, ML]
   stages: [5]
@@ -2521,6 +2521,27 @@
   added: 2026-11
   lastVerified: 2026-11
 
+- id: stage-2-capital
+  name: Stage 2 Capital
+  cat: vc
+  loc: Lincoln
+  town: Lincoln
+  approx: true
+  lat: 42.4255
+  lng: -71.3108
+  url: https://www.stage2.capital/
+  desc: Venture firm led and backed by people who have run sales and marketing teams, with more than 1,000 of them among its investors. It puts $200K to $5M into B2B software and AI companies from pre-seed to Series A, and can lead, co-lead or follow. In November 2026 it announced $100M across two new funds, one of them for $200K pre-seed checks.
+  why: For a B2B founder whose hardest problem is selling. Each deal pairs a career investor with a partner who has run sales, marketing or customer teams, and founders can ask its network for help with first sales hires, pricing and customer introductions. It invests worldwide, with no limit on where a company is based.
+  firstMove: Pitch through the form on its Seek Capital page; it invests from pre-seed to Series A.
+  facts: [[Check size, $200K–$5M], [Stage, Pre-seed to Series A], [Board seat, 'Yes, but not required'], [Focus, B2B software and AI]]
+  tags: [pre-seed, seed, enterprise]
+  stages: [4]
+  links: []
+  offers: [funding, mentorship]
+  applyUrl: https://www.stage2.capital/seek-capital
+  added: 2026-12
+  lastVerified: 2026-12
+
 # ---------- ANGEL GROUPS ----------
 - id: bha
   name: Boston Harbor Angels
@@ -3179,6 +3200,50 @@
   added: 2026-12
   lastVerified: 2026-12
 
+- id: harvard-grid
+  name: Harvard Grid
+  cat: accel
+  loc: 150 Western Ave, Allston
+  town: Boston
+  lat: 42.3634
+  lng: -71.1267
+  url: https://grid.harvard.edu/
+  desc: Startup program run by Harvard's engineering school (SEAS) and its Office of Technology Development. Its Applied AI Incubator took ten undergraduate teams in fall 2026 for eight weeks of mentoring and workshops, with $5,000 in AWS credits each and a pitch at Harvard AI Demo Day. Its 2026 Grid Accelerator awards offered Harvard lab projects up to $100,000 each.
+  why: Mentoring, cloud credits and award money for people at Harvard. The incubator is for Harvard College teams, the awards are for principal investigators employed by Harvard, and the Lab-2-Market office hours, monthly from February to May 2027, are open to the Harvard community. Some events are open more widely; Harvard AI Demo Day, last held on December 9, 2026, invites investors, entrepreneurs and companies.
+  firstMove: RSVP on its events page for a Lab-2-Market office hour if you are in the Harvard community; no venture experience is needed.
+  facts: [[Check size, 'Lab awards: up to $100K a project in 2026'], [Program length, 'AI incubator: 8 weeks, fall 2026'], [Cohort size, 'AI incubator: 10 teams'], [Focus, Harvard science and engineering]]
+  tags: [Harvard, students, applied AI, deep tech]
+  stages: [1, 2, 3]
+  links: [ilab, hdsi, kempner]
+  offers: [mentorship, grants, compute, community]
+  applyNote: 'AI incubator: 2026 deadline was Sept 28'
+  applyUrl: https://grid.harvard.edu/ai-incubator
+  added: 2026-12
+  lastVerified: 2026-12
+
+- id: tnt
+  name: TNT Accelerator
+  cat: accel
+  loc: Cambridge
+  town: Cambridge
+  approx: true
+  lat: 42.369
+  lng: -71.11
+  url: https://www.tnt.so/
+  desc: Pre-seed accelerator and community for AI and deep-tech founders from MIT and Harvard, started in January 2025. It is independent of both schools; their students and alumni founded it and run it. Cohorts meet in person in Cambridge and end with a Demo Day; the fall 2026 cohort's is set for San Francisco in February 2027.
+  why: An experienced founder works with each team every week, and teams get pitch practice, introductions to investors and customers, and access to more than $700,000 in partner credits, subject to each provider's approval. There is no fee to apply or take part, and TNT does not invest in teams. You can apply before you incorporate and while still in school, but it expects the startup to be your priority, not a side project. Its community events, for people from MIT and Harvard, are free and take a short application.
+  firstMove: Apply on its site in about 30 minutes; it is for MIT and Harvard students, faculty and alumni, with cofounders from anywhere.
+  facts: [[Terms, No fee; does not invest in teams], [Program length, 'Fall 2026 cohort: October to January'], [Cohort size, 'Accepts 10 to 15 teams; 20 in spring 2026'], [Focus, AI and deep tech]]
+  tags: [pre-seed, deep tech, MIT, Harvard]
+  stages: [2, 3, 4]
+  links: [sundai, build617]
+  offers: [mentorship, community, compute]
+  applyBy: rolling
+  applyNote: Next cohort; dates not posted
+  applyUrl: https://www.tnt.so/apply
+  added: 2026-12
+  lastVerified: 2026-12
+
 # ---------- SPACES & HUBS ----------
 - id: cic
   name: CIC Cambridge
@@ -3581,6 +3646,25 @@
   tags: [industrial, robotics, policy]
   stages: [1]
   links: [masstech]
+  offers: [community]
+  added: 2026-12
+  lastVerified: 2026-12
+
+- id: resi
+  name: Institute for Responsible Superintelligence (RESI)
+  cat: community
+  loc: Cambridge
+  town: Cambridge
+  approx: true
+  lat: 42.3669
+  lng: -71.1061
+  url: https://resi.org/
+  desc: Independent nonprofit institute for AI safety research, founded by MIT cryptographers Shafi Goldwasser and Vinod Vaikuntanathan and AI researcher Adam Tauman Kalai. It works on AI that is safe by design, with guarantees that can be analyzed before a system is deployed. Runs seminars, working groups and a weekly reading group.
+  why: For founders working on verification, oversight or multi-agent systems, a way to meet the researchers. Visitors are welcome at most seminars, on Zoom or in person; for one at RESI's own offices, you register with the name on your government ID. The reading group keeps a few places for guests. Its site lists no funding, space or program for startups.
+  firstMove: Fill out the visitor interest form on its events page to ask for a guest place in the reading group; no background is required.
+  tags: [AI safety, research, events]
+  stages: [1]
+  links: [cbai]
   offers: [community]
   added: 2026-12
   lastVerified: 2026-12
@@ -4082,7 +4166,7 @@
   url: https://aihub.masstech.org
   badge: $100M initiative
   desc: State AI office inside the MassTech Collaborative, announced Dec 2024 with $100M under the Mass Leads Act. Runs the Applied AI Models Innovation Challenge, the Data Commons Collaborative, the $31M AI Compute Resources cluster at MGHPCC and no-cost Google AI training for state residents; co-sponsors The Open Accelerator with IBM and Red Hat.
-  why: Startups can request compute through the Hub's Data Commons intake form, and the Hub's Google AI training is free to any Massachusetts resident. Innovation Challenge grants need a college, university or nonprofit lead, so a startup gets in as a named partner or subcontractor on someone else's bid.
+  why: Startups can request compute through the Hub's Data Commons intake form, and the Hub's Google AI training is free to any Massachusetts resident. Innovation Challenge grants need a college, university or nonprofit lead, so a startup gets in as a named partner or subcontractor on someone else's bid. Round 3 applications are due January 29, 2027, at 5 PM, according to the solicitation; a banner on the Challenge's page says January 28.
   firstMove: Submit your interest in its compute and storage through the Data Commons Use Case Intake Form on its FAQ page.
   tags: [policy, equity-free]
   stages: [1, 3, 4]
