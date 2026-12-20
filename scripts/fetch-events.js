@@ -174,7 +174,7 @@ async function pullTinkerers() {
       const title = sec.split("\n")[0].trim();
       const url = (sec.match(/^> Source: (\S+)/m) || [,""])[1];
       const date = (sec.match(/\*\*Date:\*\*\s*(?:\w+day,\s*)?([A-Z][a-z]+ \d{1,2}, \d{4})/) || [,""])[1];
-      const time = (sec.match(/Time:\s*(\d{1,2}:\d{2}\s*[AP]M)/i) || [,""])[1];
+      const time = (sec.match(/Time:\**\s*(\d{1,2}:\d{2}\s*[AP]M)/i) || [,""])[1];
       const loc = (sec.match(/\*\*Location:\*\*\s*(.+)/) || [,""])[1];
       if (!title || !url || !date) continue;
       const noon = new Date(`${date} 12:00 GMT`);

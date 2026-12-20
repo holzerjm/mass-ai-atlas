@@ -60,17 +60,20 @@ test("the atlas names a host's event until three hours after it starts, as the e
   await expect(hosting).toHaveCount(0);
 });
 
-// AI Tinkerers' text file gives Boston's clock time with no offset. The script used to read every time
-// as summer time, so from November to March an event came out an hour early; being the earlier of the
-// two copies, it also replaced the home page's right one. This runs the real script on a made-up
-// AI Tinkerers site, with the clock set, on a machine in another time zone.
+// AI Tinkerers' text file gives Boston's clock time with no offset, and mostly in bold. Until Dec. 2026
+// the script took every time in it for summer time, and a bold one for 6:00 PM. An event read from there
+// could come out too early, and the earlier of two copies wins, so it would also replace the home page's
+// right one. This runs the real script on a made-up AI Tinkerers site, with the clock set, on a machine
+// in another time zone.
 test("an AI Tinkerers event keeps its Boston time, in winter and in summer", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-"));
   const site = "https://boston.aitinkerers.org", out = path.join(dir, "events.json");
-  const event = (title, slug, date) => `### ${title}\n\n> Source: ${site}/p/${slug}\n\n- **Date:** ${date}\n- Time: 6:30 PM – 9:00 PM\n`;
+  const event = (title, slug, date, time = "**Time:**") =>
+    `### ${title}\n\n> Source: ${site}/p/${slug}\n\n- **Date:** ${date}\n- ${time} 6:30 PM – 9:00 PM\n`;
   const pages = {
     [`${site}/llms-full.txt`]: [
       event("Summer", "summer", "Monday, October 26, 2026"),
+      event("Summer, with a plain label", "plain", "Tuesday, October 27, 2026", "Time:"),
       event("The day the clocks go back", "back", "Sunday, November 1, 2026"),
       event("A date that isn't one", "bad", "Smarch 3, 2026"),
       event("Winter, on the home page too", "both", "Monday, December 7, 2026"),
@@ -89,6 +92,7 @@ test("an AI Tinkerers event keeps its Boston time, in winter and in summer", () 
     const found = JSON.parse(fs.readFileSync(out, "utf8")).events.filter(e => e.source === "aitinkerers");
     expect(found.map(e => [e.title, e.start, e.end])).toEqual([
       ["Summer", "2026-10-26T22:30:00.000Z", null],
+      ["Summer, with a plain label", "2026-10-27T22:30:00.000Z", null],
       ["The day the clocks go back", "2026-11-01T23:30:00.000Z", null],
       ["Winter, on the home page too", "2026-12-07T23:30:00.000Z", "2026-12-08T02:00:00.000Z"],
       ["The day the clocks go forward", "2027-03-14T22:30:00.000Z", null],
