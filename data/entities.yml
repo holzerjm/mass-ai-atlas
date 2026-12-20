@@ -1773,6 +1773,24 @@
   added: 2026-12
   lastVerified: 2026-12
 
+- id: lazarus-ai
+  name: Lazarus AI
+  cat: startup
+  loc: 33 Arch St, Boston
+  town: Boston
+  lat: 42.3561
+  lng: -71.0583
+  url: https://www.lazarusai.com/
+  badge: $43M announced in 2026
+  desc: Enterprise AI company headquartered in Boston. Its AI reads complex documents, finds security flaws in source code and modernizes old software, and can run on a customer's own hardware or cloud. It sells to insurers, government agencies and technology companies. In November 2026 it announced $43M in funding, with QBE, State Farm Ventures, Mucker Capital and Techstars among the investors.
+  why: A local example of selling AI to large, regulated buyers. Its case studies cover a large reinsurer and Army talent management. In December 2026 it had two open US engineering jobs. One listed Boston and the other was filed under its Boston office, but both were also open to people in more than a dozen other states. It does not say how many engineers work here, and its site lists no program for founders.
+  tags: [enterprise, applied AI, security]
+  stages: []
+  links: []
+  offers: [talent]
+  added: 2026-12
+  lastVerified: 2026-12
+
 # ---------- VENTURE CAPITAL ----------
 - id: venx
   name: Ven^X
