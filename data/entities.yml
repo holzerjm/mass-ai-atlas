@@ -1773,6 +1773,43 @@
   added: 2026-12
   lastVerified: 2026-12
 
+- id: lazarus-ai
+  name: Lazarus AI
+  cat: startup
+  loc: 33 Arch St, Boston
+  town: Boston
+  lat: 42.3561
+  lng: -71.0583
+  url: https://www.lazarusai.com/
+  badge: $43M announced in 2026
+  desc: Enterprise AI company headquartered in Boston. Its AI reads complex documents, finds security flaws in source code and modernizes old software, and can run on a customer's own hardware or cloud. It sells to insurers, government agencies and technology companies. In November 2026 it announced $43M in funding, with QBE, State Farm Ventures, Mucker Capital and Techstars among the investors.
+  why: A local example of selling AI to large, regulated buyers. Its case studies cover a large reinsurer and Army talent management. In December 2026 it had two open US engineering jobs. One listed Boston and the other was filed under its Boston office, but both were also open to people in more than a dozen other states. It does not say how many engineers work here, and its site lists no program for founders.
+  tags: [enterprise, applied AI, security]
+  stages: []
+  links: []
+  offers: [talent]
+  added: 2026-12
+  lastVerified: 2026-12
+
+- id: pedestal-ai
+  name: Pedestal AI
+  cat: startup
+  loc: Kendall Sq, Cambridge
+  town: Cambridge
+  approx: true
+  lat: 42.3628
+  lng: -71.0853
+  url: https://www.pedestal.ai/
+  badge: $4.7M seed in 2026
+  desc: Builds AI agents for supply chain and logistics work, such as processing orders and calling customers to coordinate deliveries. The agents learn from a company's data and its people. Its two founders also co-founded Localytics, a mobile analytics firm. In November 2026 it came out of stealth with a $4.7M seed round led by Eclipse, with Converge among the investors. It names Maersk as a customer.
+  why: A young local example of selling AI agents to large shipping companies, retailers and manufacturers. It says it is based in Boston, and its LinkedIn page gives an address in Kendall Square. In November 2026 it said the round would help grow its engineering team. In December its site listed no jobs and did not say where its engineers work. CIC and Converge share that address, so the pin is approximate.
+  tags: [enterprise, applied AI, industrial]
+  stages: []
+  links: [converge]
+  offers: [talent]
+  added: 2026-12
+  lastVerified: 2026-12
+
 # ---------- VENTURE CAPITAL ----------
 - id: venx
   name: Ven^X
