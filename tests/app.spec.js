@@ -1183,7 +1183,11 @@ for(const { name, url, box, list, label, short, some, below, windows, fit } of S
     test("a short list stays where it is, and a tall one brings the page", async ({ page }) => {
       await open(page);
       await watch(page);
-      await input(page).fill(entry.name);
+      // A name the search finds alone, so the shortest list there is. Until 2026-12 this was "MIT CSAIL",
+      // whose list grew with each entry that named the lab, until it no longer fit this window.
+      const shortest = await page.evaluate(() => DATA.find(d => searchEntries(d.name).list.length === 1).name);
+      await input(page).fill(shortest);
+      await expect(page.locator(`${list} [role="option"]`)).toHaveCount(1);
       await shows(page);
       await stays(page, 0);
       await input(page).fill(TALLEST);
