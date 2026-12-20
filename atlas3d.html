@@ -318,6 +318,9 @@ const today = () => {
   const p = Object.fromEntries(atlasDay.formatToParts(new Date()).map(x => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}`;
 };
+// The day an event starts where it is held, as on the events page. Until 2026-12 this was the day in
+// the visitor's own time zone, so an evening event in Boston showed a day late in Berlin or Tokyo.
+const eventDay = e => new Date(e.start).toLocaleDateString(undefined, { timeZone: ATLAS_ZONE, month:"short", day:"numeric" });
 
 function scoreEntry(d, ctx){
   const s = [], src = f => lineLink(d, f, ctx);
@@ -763,7 +766,7 @@ function start({ CATS, STAGES, DATA, LINES }, EVENTS){
       const mutual = isMutual(d.id, o.id);
       return `<button type="button" data-go="${esc(o.id)}" class="${mutual ? "" : "oneway"}" title="${mutual ? "Both entries list each other" : "Only one entry lists the other"}">${esc(o.name)}</button>`;
     }).join("");
-    const ev = (evIdx[d.id] || []).map(e => `<div class="ev">📅 <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a> · ${new Date(e.start).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</div>`).join("");
+    const ev = (evIdx[d.id] || []).map(e => `<div class="ev">📅 <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a> · ${eventDay(e)}</div>`).join("");
     // the doubts' next steps, biggest doubt first, shown before anything a founder might act on
     const todo = c.signals.filter(s => !s.ok && s.next).sort((a,b) => a.pts - b.pts).map(s => s.next);
     const flag = `https://github.com/${GH_REPO}/issues/new?` + new URLSearchParams({
