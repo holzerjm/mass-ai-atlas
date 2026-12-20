@@ -37,6 +37,8 @@ const run = (args, { bare = false } = {}) => {
 // Boston, 8 PM in summer, and until Nov. 2026 the scripts and the page went by it.
 test("today is the date in Massachusetts, not the UTC date", () => {
   assert.equal(today.ZONE, "America/New_York");
+  for (const page of ["index.html", "atlas3d.html"])      // each page does the same sum, in the same zone
+    assert.match(fs.readFileSync(path.join(__dirname, "..", page), "utf8"), new RegExp(`^const ATLAS_ZONE = "${today.ZONE}";$`, "m"), page);
   assert.equal(today(new Date("2026-11-19T01:30:00Z")), "2026-11-18");     // 8:30 PM EST on the 18th
   assert.equal(today(new Date("2026-11-19T04:59:59Z")), "2026-11-18");     // a second before midnight
   assert.equal(today(new Date("2026-11-19T05:00:00Z")), "2026-11-19");
