@@ -19,6 +19,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { ZONE } = require("./today");
 
 const ROOT = path.join(__dirname, "..");
 const SOURCES = JSON.parse(fs.readFileSync(path.join(ROOT, "events-sources.json"), "utf8"));
@@ -134,6 +135,10 @@ async function pullDiscover() {
   }
 }
 
+// "GMT-05:00" in winter, "GMT-04:00" in summer: Boston's offset at noon UTC that day, after any clock change
+const bostonOffset = (noon) => new Intl.DateTimeFormat("en-US", { timeZone: ZONE, timeZoneName: "longOffset" })
+  .formatToParts(noon).find(p => p.type === "timeZoneName").value;
+
 // ---------- 3. AI Tinkerers Boston ----------
 async function pullTinkerers() {
   const base = SOURCES.aitinkerers.base;
@@ -172,7 +177,9 @@ async function pullTinkerers() {
       const time = (sec.match(/Time:\s*(\d{1,2}:\d{2}\s*[AP]M)/i) || [,""])[1];
       const loc = (sec.match(/\*\*Location:\*\*\s*(.+)/) || [,""])[1];
       if (!title || !url || !date) continue;
-      const start = new Date(`${date} ${time || "6:00 PM"} GMT-0400`);
+      const noon = new Date(`${date} 12:00 GMT`);
+      if (isNaN(noon)) continue;
+      const start = new Date(`${date} ${time || "6:00 PM"} ${bostonOffset(noon)}`);   // the file gives Boston's clock time, with no offset
       if (isNaN(start)) continue;
       push({ title, start, end: null, url, venue: (loc || "").trim(), organizer: "AI Tinkerers Boston", desc: "" },
         "aitinkerers", true);
