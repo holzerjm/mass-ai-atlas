@@ -1820,7 +1820,7 @@
   lng: -71.0828
   url: https://systalyze.com/
   desc: Makes software that tunes how AI models are trained and run, which it says makes them faster and cheaper on the same chips. Companies can use it on their own hardware or cloud, or pay to use open AI models through its online service. It is an MIT CSAIL spinout led by MIT professor Manya Ghobadi. It names Bayer and Visa as customers, and GV, Boldstart Ventures and E14 Fund as backers.
-  why: A local example of MIT systems research turned into a product. In October 2026 its joint team with UC San Diego was named one of nine in an AI efficiency program funded by the National Science Foundation. In December 2026 it listed three engineering jobs without saying where; in September 2025 its careers page put its jobs in Cambridge. Its LinkedIn page gives an address in a shared Kendall Square building, so the pin is approximate. Its site lists no program for founders or students, but Utilyze, its tool that shows how hard AI chips are really working, is free and open source.
+  why: A local example of MIT systems research turned into a product. In October 2026 its joint team with UC San Diego was named one of nine in an AI efficiency program funded by the National Science Foundation. In December 2026 it listed three engineering jobs without saying where; in September 2025 its careers page put its three jobs in Cambridge, though the ad for one of them said Boston. Its LinkedIn page gives an address in a shared Kendall Square building, so the pin is approximate. Its site lists no program for founders or students, but Utilyze, its tool that shows how hard AI chips are really working, is free and open source.
   tags: [infrastructure, ML, MIT spinout]
   stages: []
   links: [csail, gv, e14]
@@ -1839,7 +1839,7 @@
   url: https://www.blw.ai/
   badge: $64M raised by 2025
   desc: Builds ships designed to sail without a crew, aimed first at the US Navy, then commercial customers. It says its navigation uses cameras and AI models adapted for the sea, partly built with partners, and that its software is made to run the engine room for months with nobody aboard. Its first full-size ship is due in 2027. Founded in 2024, it raised $50M in August 2025, led by GV, for $64M in all.
-  why: An employer for engineers who want to work on robots the size of ships. It calls itself Boston-based, but all five engineering jobs on its board in December 2026 were in Lexington, so the pin is there. They were in mechanical, electrical, power, fluid and test engineering, and open only to US persons, such as citizens and green card holders. It prints no street address, so the pin is approximate. It was in the first Physical AI Fellowship that MassRobotics ran with AWS and NVIDIA. Nothing on its site is aimed at founders.
+  why: An employer for engineers who want to work on robots the size of ships. It calls itself Boston-based, but all five engineering jobs on its board in December 2026 were in Lexington, so the pin is there. They were in mechanical, electrical, power, fluid and test engineering, and open only to US persons, such as citizens and green card holders. It prints no Massachusetts street address, so the pin is approximate. It was in the first Physical AI Fellowship that MassRobotics ran with AWS and NVIDIA. Nothing on its site is aimed at founders.
   tags: [robotics, defense, deep tech]
   stages: []
   links: [gv, massrobotics]
