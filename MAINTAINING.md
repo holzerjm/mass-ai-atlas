@@ -405,7 +405,7 @@ To keep those honest, check a small batch every week:
 
 The pace lives in one place, `PER_WEEK` in `scripts/kpi.js`: **15 re-checks a week**, about 65 a
 month. `stale.js --week` lists that many, the KPI forecast assumes it, and the health
-check's Slack post uses it, so changing the number there changes all three. At 247 entries
+check's Slack post uses it, so changing the number there changes all three. At 248 entries
 every entry comes round in under four months, well inside the KPI's six-month window.
 Holding every entry inside six months takes a sixth of the atlas a month, so 15 a week
 holds up to about 390 entries; past that, the KPI message's forecast starts to fall and
