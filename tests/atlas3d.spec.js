@@ -122,6 +122,32 @@ test.describe("a deadline's last day", () => {
   });
 });
 
+// An event's day is the day it starts in Boston, as on the events page, wherever the visitor sits.
+// 9 PM in Boston is already the next day in UTC and in Tokyo, and still the afternoon in Honolulu;
+// 1 AM in Boston is still the evening before in Honolulu.
+test.describe("an event's day on a card is the day in Boston", () => {
+  for(const zone of ["America/New_York", "Asia/Tokyo", "Pacific/Honolulu"]) test.describe(`read in ${zone}`, () => {
+    test.use({ timezoneId: zone });
+    test("for an event late in the evening and one after midnight", async ({ page }) => {
+      const host = DATA[0];
+      const event = (title, start) => ({ title, start, end: null, url: "https://example.com/fixture-day",
+        venue: "Boston, MA", organizer: host.name, source: "fixture", atlasId: host.id });
+      await page.route("**/events.json*", route => route.fulfill({ status: 200, contentType: "application/json",
+        body: JSON.stringify({ schema: 1, window_days: 10, events: [
+          event("Test fixture: 9 PM in winter", "2027-01-16T02:00:00.000Z"),         // Jan 15, EST
+          event("Test fixture: 11 PM in summer", "2027-07-02T03:00:00.000Z"),        // Jul 1, EDT
+          event("Test fixture: 1 AM in winter", "2027-01-20T06:00:00.000Z"),         // Jan 20, EST
+        ] }) }));
+      await page.goto(`./atlas3d.html?entry=${host.id}`);
+      await ready(page);
+      const row = title => page.locator("#card .ev", { hasText: title });
+      await expect(row("9 PM in winter")).toHaveText(/· Jan 15$/);
+      await expect(row("11 PM in summer")).toHaveText(/· Jul 1$/);
+      await expect(row("1 AM in winter")).toHaveText(/· Jan 20$/);
+    });
+  });
+});
+
 // The stats count what the map fades and what a card calls "Not re-checked for months": entries
 // whose last check is four or more months old. Until 2026-11 the row was fixed to June 2026.
 test("the stats count entries not re-checked for four months or more, by age", async ({ page }) => {
