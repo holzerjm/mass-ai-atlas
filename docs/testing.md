@@ -310,6 +310,7 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | `?list=` of unknown ids | a stale list link breaking the page |
 | `events.spec.js` | `/events/` loads and lists events | the events page breaking |
 | | "→ on the atlas" link | the events page → atlas drawer hand-off |
+| | the atlas names a host's event until three hours after it starts, as the events page does | the atlas showing an event that is over, as it did until Dec. 2026: for a day after the start its host's card said "event this week" and its panel "Hosting:", and the host's next event stayed hidden behind it. With the clock set, both pages read the same feed and must agree on what is still upcoming |
 | | without `events.json` | a missing feed leaving the page stuck on "Loading events…" |
 | | events footer, no count | an organisation count coming back into the events footer. That page never loads the atlas data, so a count there could only go stale (it said "101 organizations" for months); `scripts/build-events-page.js` drops the clause, and the test fails if `#footCount` or an "N organizations" phrase reappears |
 | | events footer, no curation date | the same for the curation month, which said "Curated June 2026" into October |

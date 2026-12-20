@@ -106,12 +106,14 @@ node scripts/fetch-events.js          # writes events.json locally, prints a per
 
 ## When something looks wrong
 
-- **An event is missing.** Check: is it within 10 days? In Greater Boston? On
-  any of our sources? If it's on the unfiltered Boston feed but has no AI/data
-  keyword in its title, the screen dropped it — either add a keyword to
-  `DATA_RE`/`AI_RE` in `scripts/fetch-events.js` (one line), or add the
-  organizer's calendar with `ai_default: true`. (Real example: ClickHouse's
-  "Boston Data Party" prompted the data-community keywords.)
+- **An event is missing.** Check: is it within 10 days? Did it start more than
+  three hours ago? The events page and the atlas's cards and panels leave it
+  out then. Is it in Greater Boston? On any of our sources? If it's on the
+  unfiltered Boston feed but has no AI/data keyword in its title, the screen
+  dropped it — either add a keyword to `DATA_RE`/`AI_RE` in
+  `scripts/fetch-events.js` (one line), or add the organizer's calendar with
+  `ai_default: true`. (Real example: ClickHouse's "Boston Data Party" prompted
+  the data-community keywords.)
 - **A junk event got in.** Tighten the same keyword lists, or if a whole
   calendar is noisy, set its `ai_default: false`.
 - **No Monday post, or the page shows last week's list.** Open the Actions

@@ -1316,14 +1316,17 @@ let checklistId = null;
 let pendingChecklist = new URLSearchParams(location.search).get("checklist") || "";
 
 // orgs hosting an event in the next 7 days (events.json is produced by the
-// weekly events pipeline and served next to the app; absent locally — fail silent)
+// weekly events pipeline and served next to the app; absent locally — fail silent).
+// An event counts until three hours after it starts, as on the events page
+// (scripts/build-events-page.js). Until 2026-12 it counted for a day, so an
+// entry could show an event that was over, in place of its host's next one.
 let eventHosts = {};
 fetch("events.json").then(r => r.ok ? r.json() : null).then(j => {
   if(!j || !j.events) return;
   const now = Date.now(), horizon = now + 7*864e5;
   for(const e of j.events){
     const t = Date.parse(e.start);
-    if(!e.atlasId || isNaN(t) || t < now - 864e5 || t > horizon) continue;
+    if(!e.atlasId || isNaN(t) || t <= now - 3*3600e3 || t > horizon) continue;
     if(!eventHosts[e.atlasId] || t < Date.parse(eventHosts[e.atlasId].start)) eventHosts[e.atlasId] = e;
   }
   if(Object.keys(eventHosts).length && typeof renderCards === "function") renderCards();
