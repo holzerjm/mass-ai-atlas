@@ -316,7 +316,7 @@ GitHub Pages copy exists.
 
 ## 6. Status & known gaps
 
-**Done:** four views · nearly 200 verified entries · TOA branding · GitHub contribution loop ·
+**Done:** four views · verified entries · TOA branding · GitHub contribution loop ·
 CI validation + live count shield · `validate` as a required status check on `main` ·
 auto-deploy on merge + Slack notifications · suggestion bot
 (issue → draft PR) · maintainer docs · CSV export · `lastVerified` freshness field + stale

@@ -299,8 +299,9 @@ async function loadEvents(){
    How sure the atlas is about an entry: starts at 100 and loses points for each of
    the six doubt signals in the hackathon brief (approximate pin, verification month,
    no stage, no connections, funder with no check size, deadline rolling / dated /
-   gone), plus stacked coordinates. An upcoming event the feed says the entry hosts adds
-   points; one that only names it is shown and adds none. It measures how complete the atlas's record is,
+   gone), plus an approximate pin that sits on another entry's. An upcoming event the feed
+   says the entry hosts adds points; one that only names it is shown and adds none. It
+   measures how complete the atlas's record is,
    not the organization, so every label describes the record. Each signal carries
    its evidence, a link to the exact line of data behind it, and what a founder
    should do about it. It is computed from the entry's own fields — never a
@@ -340,7 +341,8 @@ function scoreEntry(d, ctx){
   if(d.approx) add(false, -20, "Approximate location", `The atlas places it at neighborhood level: “${d.loc}”.`, src("approx"), "Get the street address from their site before you plan a visit.");
   else add(true, 0, "Exact location", d.loc, src("loc"));
 
-  const twins = ctx.stacked[d.lat + "," + d.lng].filter(x => x !== d);
+  // an exact pin is at its address, whoever else is there; an approximate one can share a spot by chance
+  const twins = d.approx ? ctx.stacked[d.lat + "," + d.lng].filter(x => x !== d) : [];
   if(twins.length) add(false, -5, "Shares a pin", `The atlas gives it the same coordinates as ${twins.map(t => t.name).join(", ")}.`, src("lat"), "Don't assume they are in the same building.");
 
   if(!(d.stages || []).length) add(false, -10, "No founder stage recorded", "The atlas lists no stage for it, so it doesn't appear in the Founder Journey.", src("id"), "Ask which stage they serve before you apply.");
