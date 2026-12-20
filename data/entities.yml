@@ -952,8 +952,8 @@
   cat: startup
   loc: 33 Arch St, Boston
   town: Boston
-  lat: 42.3554
-  lng: -71.057
+  lat: 42.3561
+  lng: -71.0583
   url: https://www.datarobot.com
   desc: Enterprise AI platform pioneer (founded 2012) — one of Boston's original machine-learning unicorns.
   why: Its alumni diaspora seeded a generation of Boston ML startups.

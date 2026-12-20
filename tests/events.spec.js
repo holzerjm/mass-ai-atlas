@@ -60,6 +60,46 @@ test("the atlas names a host's event until three hours after it starts, as the e
   await expect(hosting).toHaveCount(0);
 });
 
+// AI Tinkerers' text file gives Boston's clock time with no offset, and mostly in bold. Until Dec. 2026
+// the script took every time in it for summer time, and a bold one for 6:00 PM. An event read from there
+// could come out too early, and the earlier of two copies wins, so it would also replace the home page's
+// right one. This runs the real script on a made-up AI Tinkerers site, with the clock set, on a machine
+// in another time zone.
+test("an AI Tinkerers event keeps its Boston time, in winter and in summer", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-"));
+  const site = "https://boston.aitinkerers.org", out = path.join(dir, "events.json");
+  const event = (title, slug, date, time = "**Time:**") =>
+    `### ${title}\n\n> Source: ${site}/p/${slug}\n\n- **Date:** ${date}\n- ${time} 6:30 PM – 9:00 PM\n`;
+  const pages = {
+    [`${site}/llms-full.txt`]: [
+      event("Summer", "summer", "Monday, October 26, 2026"),
+      event("Summer, with a plain label", "plain", "Tuesday, October 27, 2026", "Time:"),
+      event("The day the clocks go back", "back", "Sunday, November 1, 2026"),
+      event("A date that isn't one", "bad", "Smarch 3, 2026"),
+      event("Winter, on the home page too", "both", "Monday, December 7, 2026"),
+      event("The day the clocks go forward", "forward", "Sunday, March 14, 2027"),
+    ].join("\n"),
+    [`${site}/`]: `<script type="application/ld+json">${JSON.stringify({ "@type": "Event", name: "Winter, on the home page too",
+      url: `${site}/p/both`, startDate: "2026-12-07T18:30:00-05:00", endDate: "2026-12-07T21:00:00-05:00" })}</script>`,
+  };
+  const offline = path.join(dir, "offline.js");
+  fs.writeFileSync(offline, `const pages = ${JSON.stringify(pages)}, now = Date.parse("2026-10-20T12:00:00Z"), Real = Date;
+    globalThis.Date = class extends Real { constructor(...a){ super(...(a.length ? a : [now])); } };
+    globalThis.fetch = async url => ({ ok: url in pages, status: url in pages ? 200 : 404, text: async () => pages[url] });`);
+  try {
+    execFileSync(process.execPath, ["-r", offline, path.join(ROOT, "scripts", "fetch-events.js"), "--days", "200", "--out", out],
+      { env: { ...process.env, TZ: "Asia/Tokyo" } });
+    const found = JSON.parse(fs.readFileSync(out, "utf8")).events.filter(e => e.source === "aitinkerers");
+    expect(found.map(e => [e.title, e.start, e.end])).toEqual([
+      ["Summer", "2026-10-26T22:30:00.000Z", null],
+      ["Summer, with a plain label", "2026-10-27T22:30:00.000Z", null],
+      ["The day the clocks go back", "2026-11-01T23:30:00.000Z", null],
+      ["Winter, on the home page too", "2026-12-07T23:30:00.000Z", "2026-12-08T02:00:00.000Z"],
+      ["The day the clocks go forward", "2027-03-14T22:30:00.000Z", null],
+    ]);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test.describe("without events.json", () => {
   // the weekly feed can be missing (first deploy, a failed refresh); the page
   // must say so instead of hanging on "Loading events…" or throwing
