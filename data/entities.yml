@@ -2801,8 +2801,8 @@
   lng: -71.0368
   url: https://www.massrobotics.org
   desc: 'The world''s largest independent robotics innovation hub: shared labs, test space and corporate partners for robotics & physical-AI startups.'
-  why: Embodied-AI founders get equipment, space and intros that nowhere else in the US concentrates this densely. Its women's group, run with the Boston chapter of Women in Robotics, held four meet-ups in 2025, and a form on its site signs you up. Its virtual Physical AI Fellowship with AWS and NVIDIA, on its third cohort from April 5 to June 8, 2027, gives up to $200K in AWS credits, weekly time with AWS experts and NVIDIA support. It is for launched products with institutional or strategic backing, at companies that already use AWS.
-  firstMove: Apply to become a resident through the form on its site; fees depend on your company's size and the space you need.
+  why: Embodied-AI founders get equipment, space and intros that nowhere else in the US concentrates this densely. Residents also get credits for cloud services. Its women's group, run with the Boston chapter of Women in Robotics, held four meet-ups in 2025, and a form on its site signs you up. Its virtual Physical AI Fellowship with AWS and NVIDIA, on its third cohort from April 5 to June 11, 2027, gives up to $200K in AWS credits, weekly time with AWS experts and NVIDIA support. It is for launched products with institutional or strategic backing, at companies that already use AWS.
+  firstMove: 'Apply on its site: to become a resident, with fees by company size and space, or for the Physical AI Fellowship while it is open.'
   facts: [[Equity, 0% — nonprofit innovation hub], [Focus, Robotics and physical AI], [Terms, 'Paid monthly residency; shared labs, test space']]
   tags: [robotics, lab space]
   stages: [3]
@@ -3231,7 +3231,7 @@
   lng: -71.11
   url: https://www.tnt.so/
   desc: Pre-seed accelerator and community for AI and deep-tech founders from MIT and Harvard, started in January 2025. It is independent of both schools; their students and alumni founded it and run it. Cohorts meet in person in Cambridge and end with a Demo Day; the fall 2026 cohort's is set for San Francisco in February 2027.
-  why: An experienced founder works with each team every week, and teams get pitch practice, introductions to investors and customers, and access to more than $700,000 in partner credits, subject to each provider's approval. There is no fee to apply or take part, and TNT does not invest in teams. You can apply before you incorporate and while still in school, but it expects the startup to be your priority, not a side project. Its community events, for people from MIT and Harvard, are free and take a short application.
+  why: An experienced founder works with each team every week, and teams get pitch practice, introductions to investors and customers, and access to more than $700,000 in partner credits for compute, infrastructure and tools, subject to each provider's approval. There is no fee to apply or take part, and TNT does not invest in teams. You can apply before you incorporate and while still in school, but it expects the startup to be your priority, not a side project. Its community events, for people from MIT and Harvard, are free and take a short application.
   firstMove: Apply on its site in about 30 minutes; it is for MIT and Harvard students, faculty and alumni, with cofounders from anywhere.
   facts: [[Terms, No fee; does not invest in teams], [Program length, 'Fall 2026 cohort: October to January'], [Cohort size, 'Accepts 10 to 15 teams; 20 in spring 2026'], [Focus, AI and deep tech]]
   tags: [pre-seed, deep tech, MIT, Harvard]
@@ -3406,7 +3406,7 @@
   lng: -71.8019
   url: https://worclab.org
   desc: 'Nonprofit 501(c)(3) incubator and coworking space on the fourth floor of the Printers Building in downtown Worcester: a 10,000 sq ft space with shared and dedicated desks, private offices and a 2,400 sq ft prototyping lab (3D printer farm, laser cutter, lab benches), home to over two dozen member companies. Co-runs the free StartUp Worcester program with the Worcester Regional Chamber of Commerce.'
-  why: A $175/month 24/7 shared desk ($300 for a dedicated desk) or $350/month lab bench in downtown Worcester, plus a $10K AWS credit and software discounts for members. Expert office hours (IP, SEO, engineering, HR, finance) are open to non-members, and StartUp Worcester, which picks up to 10 ventures a year, is a route to a free year of membership. The focus is general tech (IoT, cloud, online services) rather than AI-specific.
+  why: A $175/month 24/7 shared desk ($300 for a dedicated desk) or $350/month lab bench in downtown Worcester, plus up to $10K in AWS credits, with AWS's approval and a one-year membership, and software discounts for members. Expert office hours (IP, SEO, engineering, HR, finance) are open to non-members, and StartUp Worcester, which picks up to 10 ventures a year, is a route to a free year of membership. The focus is general tech (IoT, cloud, online services) rather than AI-specific.
   firstMove: Pick a membership plan and sign up through its member portal; it takes startups from all industries and specializes in technology.
   facts: [[Equity, 0% — nonprofit 501(c)(3); fee-based membership], [Terms, 'Shared desk $175, dedicated $300, bench $350/mo'], [Focus, 'Tech, IoT, cloud, online services; any industry']]
   tags: [coworking, incubator, lab space]

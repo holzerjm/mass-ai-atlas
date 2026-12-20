@@ -35,7 +35,7 @@
       more: { cat: student }
     - do: Try your campus startup program
       why: These are open only to people at your school, so use them while you're there.
-      entries: [etower, harvard-ventures, mit-sandbox, nu-eclub, trust]
+      entries: [etower, harvard-grid, harvard-ventures, mit-sandbox, nu-eclub, trust]
     - do: Build with people beyond your campus
       why: Working next to people who already have jobs shows you what the work is like after school.
       entries: [sundai]
@@ -48,7 +48,7 @@
   steps:
     - do: Get a mentor through your school
       why: This costs you nothing if you're eligible. Each program sets its own rules on who counts, so check before you apply.
-      entries: [ilab, trust, uml-nvd, vms]
+      entries: [harvard-grid, ilab, trust, uml-nvd, vms]
     - do: Apply for small, equity-free money
       why: Small grants pay for your first experiments and leave your equity alone. Most have set windows, so check the status shown here.
       entries: [deshpande, icorps-ne, idea-neu, mit-sandbox, nu-eclub, venturewell]
@@ -95,9 +95,12 @@
     - do: Apply for cloud credits
       why: Each cloud runs its own program with its own rules, so you can apply to more than one.
       entries: [amazon-sea, google, nerd]
+    - do: Join a program that includes compute
+      why: A program asks more of you than a credits form does, and gives you mentoring and other help along with the compute. Each sets its own rules on who gets in and what it takes in return, so read those first.
+      entries: [bluerisc-ai-incubator, harvard-grid, massrobotics, tnt, toa, wne-fintech]
     - do: Look for compute that comes with a desk or a check
-      why: Some programs include credits or GPU time with something else. Read what you give in return.
-      entries: [bluerisc-ai-incubator, link-ventures, mass-ai-coalition, toa, wne-fintech, worclab]
+      why: The compute comes with something bigger here, so go this way only if you want the desk or the check too. Some charge rent or take equity, so read what you give in return.
+      entries: [link-ventures, mass-ai-coalition, worclab]
 
 - id: build-bench
   stage: 3
