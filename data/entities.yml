@@ -2764,6 +2764,29 @@
   added: 2026-12
   lastVerified: 2026-12
 
+- id: parallel-venture-capital
+  name: Parallel Venture Capital
+  cat: vc
+  loc: Boston
+  town: Boston
+  approx: true
+  lat: 42.355
+  lng: -71.065
+  url: https://www.parallelventurecapital.com/
+  desc: Early-stage fund for startups from the US and its allies whose products serve both national security and commercial customers. Its LinkedIn page lists AI and machine learning among the fields it backs, with autonomy, communications, cyber and advanced manufacturing. Its site features ten investments, among them Diffraqtion, a Somerville startup building quantum cameras and the AI that reads them.
+  why: For a founder whose AI product has a defense or intelligence use as well as a commercial one. The firm says its contacts in the Pentagon and the intelligence agencies help the companies it backs reach customers and contracts. Its pitch form requires a phone number for each team member listed, and consent to calls and texts, including automated ones, that can be withdrawn at any time. It also says that sending it creates no duty of confidentiality. The firm gives its location only as Boston, so the pin marks the city, not an address.
+  firstMove: Send your company's details through the Reach out form on its site; a pitch deck is optional.
+  facts:
+    - [Stage, "Pre-seed, seed and early rounds"]
+    - [Focus, "Dual-use: national security + commercial"]
+  tags: [defense, pre-seed, seed]
+  stages: [4]
+  links: []
+  offers: [funding, customers]
+  applyUrl: https://www.parallelventurecapital.com/submit.html
+  added: 2026-12
+  lastVerified: 2026-12
+
 # ---------- ANGEL GROUPS ----------
 - id: bha
   name: Boston Harbor Angels
