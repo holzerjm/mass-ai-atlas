@@ -253,6 +253,13 @@ test.describe("in a laptop's window", () => {
     await placePin(page, entry.id, .9, .4);
     await openPopup(page, entry.id);
     await expect(page.locator(".leaflet-popup .pop-btn")).toBeFocused();
+    // The popup's height follows the entry's text, and one line less once left the switch's middle
+    // half a pixel above the popup (2026-12-21). So the map moves the popup up under the switch.
+    await page.evaluate(() => {
+      const popup = document.querySelector(".leaflet-popup").getBoundingClientRect();
+      const lift = popup.top - (document.querySelector(".mv-btn").getBoundingClientRect().top - 8);
+      if(lift > 0) map.panBy([0, lift], { animate: false });
+    });
     const onSwitch = () => page.evaluate(() => document.activeElement.matches(".mv-btn"));
     for(let i = 0; i < 8 && !(await onSwitch()); i++) await page.keyboard.press("Tab");
     const focused = await page.evaluate(() => {
