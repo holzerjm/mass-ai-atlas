@@ -1267,8 +1267,8 @@
   cat: startup
   loc: The Engine, Cambridge
   town: Cambridge
-  lat: 42.3638
-  lng: -71.097
+  lat: 42.3629
+  lng: -71.0962
   url: https://nervoidai.net
   desc: AI that infers signaling-pathway activity and gene expression directly from microscopy images, automating cell phenotyping for preclinical decisions. Resident at The Engine.
   why: A three-person frontier bet you can meet in person in Cambridge.
@@ -2144,8 +2144,8 @@
   cat: vc
   loc: 750 Main St, Cambridge
   town: Cambridge
-  lat: 42.3638
-  lng: -71.0975
+  lat: 42.3629
+  lng: -71.0962
   url: https://engineventures.com
   desc: The MIT-spun fund investing in 'tough tech' — fusion, robotics, AI for the physical world.
   why: Patient capital for science-heavy AI that SaaS funds won't touch.
@@ -2980,8 +2980,8 @@
   cat: accel
   loc: 750 Main St, Cambridge
   town: Cambridge
-  lat: 42.3636
-  lng: -71.0973
+  lat: 42.3629
+  lng: -71.0962
   url: https://engine.xyz
   desc: MIT created this tough-tech hub in 2016; it became an independent 501(c)(3) in 2025, and Engine Ventures spun out as a separate investment firm in 2023. 220,000 sq ft of managed wet lab, engineering and office space, plus Blueprint, a free 8-week mostly virtual program for researchers turning lab work into a company.
   why: Lab space and equipment that would otherwise cost millions, for AI that meets hardware, energy or bio. Fee-based and month-to-month, no equity, no MIT affiliation or Engine Ventures funding required. Residency grants can subsidize teams short on cash; the space itself brings no investment.
