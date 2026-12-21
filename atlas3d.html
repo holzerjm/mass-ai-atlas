@@ -284,13 +284,16 @@ function lineIndex(text){
 }
 // The weekly events feed is optional: deployed next to this page as events.json, and
 // absent in a local checkout (where the page simply shows no events). It covers ten days, so days
-// later it still lists events that are over. One is upcoming here until three hours after it
-// starts, as on the events page (scripts/build-events-page.js). Until 2026-12 a card kept the
-// rest under "Upcoming events", and a host kept its points for them, until the next feed.
+// later it still lists events that are over. One is upcoming here until it ends, or until three
+// hours after it starts if that is later or the feed gives no end, as on the events page
+// (scripts/build-events-page.js). Until 2026-12 a card kept the rest under "Upcoming events", and a
+// host kept its points for them, until the next feed; later that month, an event's end was still
+// ignored, so a conference left the card three hours into its first day.
+const eventGoneAt = e => Math.max(Date.parse(e.start) + 3*3600e3, Date.parse(e.end) || 0);
 async function loadEvents(){
   try{
     const r = await fetch("events.json", {cache:"no-cache"});
-    if(r.ok) return ((await r.json()).events || []).filter(e => new Date(e.start) > Date.now() - 3*3600e3);
+    if(r.ok) return ((await r.json()).events || []).filter(e => eventGoneAt(e) > Date.now());
   }catch(e){}
   return [];
 }
@@ -325,9 +328,16 @@ const today = () => {
   const p = Object.fromEntries(atlasDay.formatToParts(new Date()).map(x => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}`;
 };
-// The day an event starts where it is held, as on the events page. Until 2026-12 this was the day in
-// the visitor's own time zone, so an evening event in Boston showed a day late in Berlin or Tokyo.
-const eventDay = e => new Date(e.start).toLocaleDateString(undefined, { timeZone: ATLAS_ZONE, month:"short", day:"numeric" });
+// The day an event starts where it is held, as on the events page, and for one that runs more than
+// 12 hours the day it ends, if that is later (an end at midnight belongs to the day before), so an
+// evening that runs past midnight keeps its one day. Until 2026-12 this was the day in the
+// visitor's own time zone, so an evening event in Boston showed a day late in Berlin or Tokyo.
+const eventDay = e => {
+  const day = t => new Date(t).toLocaleDateString(undefined, { timeZone: ATLAS_ZONE, month:"short", day:"numeric" });
+  const start = Date.parse(e.start), end = Date.parse(e.end);
+  const from = day(start), to = end - start > 12*3600e3 ? day(end - 1) : from;
+  return to === from ? from : `${from} to ${to}`;
+};
 
 function scoreEntry(d, ctx){
   const s = [], src = f => lineLink(d, f, ctx);

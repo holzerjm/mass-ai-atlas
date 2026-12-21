@@ -60,6 +60,95 @@ test("the atlas names a host's event until three hours after it starts, as the e
   await expect(hosting).toHaveCount(0);
 });
 
+// An event with an end in the feed stays until it ends, when that is more than three hours after its
+// start. Until Dec. 2026 the end was ignored, so a conference left both pages three hours into its
+// first day. The events page lists one still on from an earlier day under today, with when it ends.
+// A short event keeps its three hours, and its own day once it is over.
+test("an event that runs past three hours stays on the events page and the atlas until it ends", async ({ page }) => {
+  const h = 3600e3, min = 60e3;
+  let now = Date.parse("2027-01-13T17:00:00Z");   // noon on Wednesday in Boston
+  await page.clock.setFixedTime(new Date(now));
+  const [since, tonight, over, short, midnight] = DATA;
+  const event = (title, start, end, by) => ({ title: `Test fixture: ${title}`, start: new Date(start).toISOString(),
+    end: end === null ? null : new Date(end).toISOString(), url: "https://example.com/fixture-long", venue: "Boston, MA",
+    organizer: by.name, source: "fixture", atlasId: by.id });
+  let events = [
+    event("since Monday, until Thursday", now - 50*h, now + 29*h, since),          // Jan 11, 10 AM to Jan 14, 5 PM
+    event("since yesterday, until midnight", now - 20*h, Date.parse("2027-01-14T05:00:00Z"), midnight),   // Jan 12, 4 PM to 12 AM tonight
+    event("since last night, until 2 PM", now - 15*h, now + 2*h, tonight),         // Jan 12, 9 PM to 2 PM today
+    event("five hours, over a minute ago", now - 5*h, now - min, over),            // 7 AM to 11:59 AM
+    event("an hour long, over an hour ago", now - 2*h, now - h, short),            // 10 AM to 11 AM
+  ];
+  await page.route("**/events.json*", route => route.fulfill({ status: 200, contentType: "application/json",
+    body: JSON.stringify({ schema: 1, generated: new Date(now - 48*h).toISOString(), window_days: 10, events }) }));
+  await page.goto("./events/");
+  await expect(page.locator("#list .day")).toHaveCount(1);
+  await expect(page.locator("#list .day h2")).toHaveText(/^Wednesday January 13\s+today$/);
+  await expect(page.locator("#list .ev .title")).toHaveText(["since Monday, until Thursday", "since yesterday, until midnight",
+    "since last night, until 2 PM", "an hour long, over an hour ago"].map(t => `Test fixture: ${t}`));
+  await expect(page.locator("#list .ev .time")).toHaveText(["until Jan 14", "until midnight", "until 2:00 PM", "10:00 AM"]);
+
+  await page.goto("./#directory");
+  await waitForApp(page);
+  const hosting = page.locator("#drBody .dr-event");
+  await expect(page.locator("#cards .event-tag")).toHaveCount(4);
+  for(const [d, title] of [[since, "since Monday, until Thursday"], [midnight, "since yesterday, until midnight"],
+    [tonight, "since last night, until 2 PM"], [short, "an hour long, over an hour ago"]]){
+    await page.evaluate(id => openDrawer(id), d.id);
+    await expect(page.locator("#drName")).toHaveText(d.name);
+    await expect(hosting).toContainText(`Hosting: Test fixture: ${title} —`);
+  }
+  await page.evaluate(id => openDrawer(id), over.id);
+  await expect(page.locator("#drName")).toHaveText(over.name);
+  await expect(hosting).toHaveCount(0);
+
+  // After midnight, one from an earlier day that is still on goes under the new day. One that is over,
+  // or has no end in the feed, keeps its three hours under its own day, as before. The conference
+  // comes first by start, so today's heading is made first and must still be listed after Wednesday's.
+  now = Date.parse("2027-01-14T05:30:00Z");   // 12:30 AM on Thursday
+  await page.clock.setFixedTime(new Date(now));
+  events = [
+    event("since Monday, until Thursday", Date.parse("2027-01-11T15:00:00Z"), Date.parse("2027-01-14T22:00:00Z"), tonight),
+    event("10 to 11:30 PM", Date.parse("2027-01-14T03:00:00Z"), Date.parse("2027-01-14T04:30:00Z"), over),
+    event("from 11 PM, no end", Date.parse("2027-01-14T04:00:00Z"), null, short),
+    event("11 PM to 1 AM", Date.parse("2027-01-14T04:00:00Z"), Date.parse("2027-01-14T06:00:00Z"), since),
+  ];
+  await page.goto("./events/");
+  await expect(page.locator("#list .day h2")).toHaveText([/^Wednesday January 13$/, /^Thursday January 14\s+today$/]);
+  await expect(page.locator("#list .ev .title")).toHaveText(["10 to 11:30 PM", "from 11 PM, no end",
+    "since Monday, until Thursday", "11 PM to 1 AM"].map(t => `Test fixture: ${t}`));
+  await expect(page.locator("#list .ev .time")).toHaveText(["10:00 PM", "11:00 PM", "until 5:00 PM", "until 1:00 AM"]);
+});
+
+// The weekly refresh keeps an event that is under way when it runs, so the pages above have it to
+// show. Until Dec. 2026 it kept only events that had not started, so a conference under way on a
+// Monday morning left every page when that week's feed shipped. This runs the real script on a
+// made-up Luma calendar, with the clock set.
+test("the weekly refresh keeps an event that is under way and leaves out one that is over", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-"));
+  const out = path.join(dir, "events.json");
+  const cal = JSON.parse(fs.readFileSync(path.join(ROOT, "events-sources.json"), "utf8")).luma_calendars.find(c => c.ai_default);
+  const vevent = (title, slug, start, end) =>
+    `BEGIN:VEVENT\nSUMMARY:${title}\nDTSTART:${start}\nDTEND:${end}\nLOCATION:Boston, MA\nDESCRIPTION:https://luma.com/${slug}\nEND:VEVENT`;
+  const ics = ["BEGIN:VCALENDAR",
+    vevent("Conference, day two of three", "conference", "20270110T140000Z", "20270112T220000Z"),   // Sunday 9 AM to Tuesday 5 PM
+    vevent("Breakfast, over", "breakfast", "20270111T080000Z", "20270111T100000Z"),                 // 3 AM to 5 AM
+    vevent("Talk, an hour ago", "talk", "20270111T110000Z", "20270111T113000Z"),                    // 6 AM to 6:30 AM
+    vevent("Meetup on Thursday", "meetup", "20270114T230000Z", "20270115T010000Z"),
+    "END:VCALENDAR"].join("\n");
+  const pages = { [`https://api.luma.com/ics/get?entity=calendar&id=${cal.id}`]: ics };
+  const offline = path.join(dir, "offline.js");
+  fs.writeFileSync(offline, `const pages = ${JSON.stringify(pages)}, now = Date.parse("2027-01-11T12:00:00Z"), Real = Date;
+    globalThis.Date = class extends Real { constructor(...a){ super(...(a.length ? a : [now])); } };
+    globalThis.fetch = async url => ({ ok: url in pages, status: url in pages ? 200 : 404, text: async () => pages[url] });`);
+  try {
+    execFileSync(process.execPath, ["-r", offline, path.join(ROOT, "scripts", "fetch-events.js"), "--out", out],
+      { env: { ...process.env, TZ: "Asia/Tokyo" } });
+    const found = JSON.parse(fs.readFileSync(out, "utf8")).events.filter(e => e.source === `luma:${cal.slug}`);
+    expect(found.map(e => e.title)).toEqual(["Conference, day two of three", "Talk, an hour ago", "Meetup on Thursday"]);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 // AI Tinkerers' text file gives Boston's clock time with no offset, and mostly in bold. Until Dec. 2026
 // the script took every time in it for summer time, and a bold one for 6:00 PM. An event read from there
 // could come out too early, and the earlier of two copies wins, so it would also replace the home page's
