@@ -88,15 +88,41 @@ function streetOf(loc) {
   const m = String(loc || "").match(/(?:^|[,·]\s*)(\d+[A-Za-z]?(?:-\d+)?\s+[A-Za-z][^,·&(]*)/);
   return m ? m[1].trim() : null;
 }
+// Boston's neighborhoods that are postal places of their own, with their ZIP codes. One street name can
+// run through more than one of them: asked for "92 Cambridge St, Boston", the Census Bureau answers
+// with the West End's, not Charlestown's. So a Boston entry whose loc names one of these is looked up
+// there first, and an answer counts only in one of its ZIP codes. If that finds nothing, it is looked
+// up in Boston. Places that aren't postal names (Seaport, Fort Point) aren't tried.
+const BOSTON_NEIGHBORHOODS = {
+  "Allston": ["02134", "02163"], "Brighton": ["02135"], "Charlestown": ["02129"],
+  "Dorchester": ["02121", "02122", "02124", "02125"], "East Boston": ["02128"], "Hyde Park": ["02136"],
+  "Jamaica Plain": ["02130"], "Mattapan": ["02126"], "Roslindale": ["02131"], "Roxbury": ["02119", "02120"],
+  "South Boston": ["02127", "02210"], "West Roxbury": ["02132"],
+};
+function placesOf(d) {
+  const parts = String(d.loc || "").split(/[,·]/).map(s => s.trim().toLowerCase());
+  const hood = d.town === "Boston" && Object.keys(BOSTON_NEIGHBORHOODS).find(n => parts.includes(n.toLowerCase()));
+  return hood ? [hood, d.town] : [d.town];
+}
+// The ZIP code in the Bureau's answer ("92 CAMBRIDGE ST, CHARLESTOWN, MA, 02129" -> "02129")
+const zipOf = matched => (String(matched || "").match(/(\d{5})(?:-\d{4})?\s*$/) || [])[1];
 async function checkPin(c, deps) {
   if (!touched(c, "loc", "lat", "lng", "approx", "town")) return [];
   if (c.d.approx) return [note("pin", `marked approximate (${clean(c.d.loc, 60)}): check by eye that the pin is about right`)];
   const street = streetOf(c.d.loc);
   if (!street) return [note("pin", `no street number in "${clean(c.d.loc, 60)}": check the pin by eye`)];
-  let p;
-  try { p = await deps.geo.addressPoint(street, c.d.town); }
+  const places = placesOf(c.d);
+  let p = null, outside = null;
+  try {
+    for (const place of places) {
+      const r = await deps.geo.addressPoint(street, place);
+      if (r && (place === c.d.town || BOSTON_NEIGHBORHOODS[place].includes(zipOf(r.matched)))) { p = r; break; }
+      if (r && !outside) outside = r;
+    }
+  }
   catch (e) { return [note("pin", `the Census Bureau's lookup didn't answer (${clean(e.message, 60)}): check the pin by eye`)]; }
-  if (!p) return [note("pin", `the Census Bureau found no match for "${clean(street, 60)}, ${clean(c.d.town, 30)}": check the pin by eye`)];
+  if (!p && outside) return [note("pin", `the Census Bureau put "${clean(street, 60)}, ${clean(places[0], 30)}" at "${clean(outside.matched, 60)}", outside ${clean(places[0], 30)}, and found nothing in ${clean(c.d.town, 30)}: check the pin by eye`)];
+  if (!p) return [note("pin", `the Census Bureau found no match for ${places.map(x => `"${clean(street, 60)}, ${clean(x, 30)}"`).join(" or ")}: check the pin by eye`)];
   const m = Math.round(deps.geo.meters(c.d.lat, c.d.lng, p.lat, p.lng));
   if (m > FAR_M) return [warn("pin", `the pin is ${m} m from "${clean(p.matched, 60)}", its address in loc`)];
   return [ok("pin", `${m} m from its address`)];
@@ -239,4 +265,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { changedEntries, checkWebsite, checkPin, checkTown, checkDuplicate, checkDate, precheck, report, annotations, streetOf, publicUrl, MAX_NETWORK };
+module.exports = { changedEntries, checkWebsite, checkPin, checkTown, checkDuplicate, checkDate, precheck, report, annotations, streetOf, placesOf, publicUrl, MAX_NETWORK };
