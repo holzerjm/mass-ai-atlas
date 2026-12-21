@@ -700,10 +700,10 @@
   cat: corporate
   loc: 300 A St, Boston
   town: Boston
-  lat: 42.3475
-  lng: -71.0509
+  lat: 42.3486
+  lng: -71.0502
   url: https://redhat.com
-  desc: Open source enterprise leader. Boston headquarters with major AI (OpenShift AI, vLLM), hybrid cloud (OpenShift), and automation (Ansible) engineering teams.
+  desc: Open source enterprise leader, headquartered in Raleigh, NC. Its Boston office has AI (OpenShift AI, vLLM), hybrid cloud (OpenShift), and automation (Ansible) engineering teams, and Red Hat's Executive Briefing Center.
   why: Co-sponsor of The Open Accelerator and MA AI Hub. Open source AI infrastructure (Podman, RamaLama) used by founders across the ecosystem.
   tags: [open source, infrastructure, enterprise]
   stages: [5]
@@ -735,9 +735,9 @@
   town: North Reading
   lat: 42.5559
   lng: -71.132
-  url: https://www.amazon.jobs/content/en/teams/ftr/amazon-robotics
+  url: https://atoz.amazon/en-us/jobs/teams/fulfillment-technology-and-robotics/amazon-robotics
   badge: 1M+ robots built
-  desc: Amazon's warehouse-robotics subsidiary, built on Kiva Systems of North Reading, which Amazon bought for $775M in 2012. Designs, builds and manufactures Amazon's fulfillment robots, including the Proteus mobile robot, at 300 and 400 Riverpark Dr in North Reading and a 350,000 sq ft plant at 50 Otis St, Westborough; Amazon says over one million robots have come out of the two sites.
+  desc: Amazon's warehouse-robotics subsidiary, built on Kiva Systems of North Reading, which Amazon bought for $775M in 2012. Designs and builds fulfillment robots such as Proteus at 300 and 400 Riverpark Dr, North Reading, and a 350,000 sq ft plant at 50 Otis St, Westborough; Amazon says over a million robots came from the two sites. In December 2026 it was hiring for a new R&D site in Wilmington.
   why: 'A deep pool of warehouse-robotics and perception engineers: Kiva alumni went on to found 6 River Systems, and chief technologist Tye Brady chairs the MassRobotics board, whose $50K Robotics Medal Amazon Robotics sponsors. It runs no founder-facing program (Amazon''s $1B Industrial Innovation Fund and the AWS/NVIDIA-backed MassRobotics Physical AI Fellowship sit outside Amazon Robotics), so treat it as a hiring and network anchor, not a customer or investor.'
   facts: [[Focus, Fulfillment robotics R&D and manufacturing]]
   tags: [robotics, industrial, ML]
@@ -1100,10 +1100,10 @@
 - id: righthand
   name: RightHand Robotics
   cat: startup
-  loc: 237 Washington St, Somerville
-  town: Somerville
-  lat: 42.3799
-  lng: -71.0936
+  loc: 92 Cambridge St, Charlestown
+  town: Boston
+  lat: 42.3821
+  lng: -71.0786
   url: https://www.righthandrobotics.com
   desc: AI-driven robotic picking for e-commerce fulfillment, with Harvard/MIT research roots.
   why: Warehouse AI born from Boston lab benches.
@@ -1233,13 +1233,12 @@
 - id: foray
   name: Foray Bioscience
   cat: startup
-  loc: Boston
-  town: Boston
-  approx: true
-  lat: 42.358
-  lng: -71.055
+  loc: 750 Main St, Cambridge
+  town: Cambridge
+  lat: 42.3629
+  lng: -71.0962
   url: https://foraybio.com
-  desc: Harvest-free plant biomanufacturing built on a predictive plant-cell-culture platform. Founded by MIT PhD Ashley Beckwith; backed by ReGen Ventures and Engine Ventures; partnered on restoring the American chestnut.
+  desc: Harvest-free plant biomanufacturing built on a predictive plant-cell-culture platform. Founded by MIT PhD Ashley Beckwith; backed by ReGen Ventures (now Onto Ventures) and Engine Ventures; partnered on restoring the American chestnut.
   why: Deep-tech climate biotech with local roots — literally working on trees.
   tags: [biotech, climate]
   stages: []
@@ -1616,8 +1615,8 @@
   lat: 42.3652
   lng: -71.0618
   url: https://merlinlabs.com/
-  desc: Develops autonomy software for aircraft, which it describes as AI-powered and built to fly from takeoff to touchdown in military and civil programs. Its headquarters is in Boston, with a test facility in Bedford. It is listed on Nasdaq, has a contract with US Special Operations Command with a $105 million ceiling, and ended the third quarter of 2026 with $161.6 million in cash and no debt.
-  why: An aviation-autonomy team headquartered in Boston. Of its 24 open roles in November 2026, 21 named Boston. It is a local example of an autonomy company built on defense contracts and a public listing. It runs no program for founders or students.
+  desc: Develops autonomy software for aircraft, which it describes as AI-powered and built to fly from takeoff to touchdown in military and civil programs. It is listed on Nasdaq and holds a US Special Operations Command contract with a $105 million ceiling. In December 2026 it said it would cut about 100 jobs, half its staff, by the end of March 2027 and focus on contracts it already holds.
+  why: An aviation-autonomy company headquartered in Boston, which runs its US flight tests in Smithfield, Rhode Island. Its site lists a test facility at Hanscom Field in Bedford as under construction. Its job board had no open roles in December 2026. It is a local example of an autonomy company built on defense contracts and a public listing. It runs no program for founders or students.
   tags: [defense, ML, deep tech]
   stages: []
   links: []
