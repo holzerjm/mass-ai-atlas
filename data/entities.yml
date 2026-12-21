@@ -704,7 +704,7 @@
   lng: -71.0502
   url: https://redhat.com
   desc: Open source enterprise leader, headquartered in Raleigh, NC. Its Boston office has AI (OpenShift AI, vLLM), hybrid cloud (OpenShift), and automation (Ansible) engineering teams, and Red Hat's Executive Briefing Center.
-  why: Co-sponsor of The Open Accelerator and MA AI Hub. Open source AI infrastructure (Podman, RamaLama) used by founders across the ecosystem.
+  why: Co-sponsors The Open Accelerator with the Massachusetts AI Hub and IBM Ventures. Open source AI infrastructure (Podman, RamaLama) used by founders across the ecosystem.
   tags: [open source, infrastructure, enterprise]
   stages: [5]
   links: [toa, aihub]
