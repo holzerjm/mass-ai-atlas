@@ -88,6 +88,53 @@ test("an approximate pin, an address without a number, and an address the Bureau
   const none = await p.checkPin(changed(), deps({ geo: { ...deps().geo, addressPoint: async () => null } }));
   assert.equal(none[0].status, "note"); assert.match(none[0].text, /found no match/);
 });
+test("a Boston entry in a neighborhood with a postal name is looked up there first, then in Boston", async () => {
+  const at = { Charlestown: { matched: "92 CAMBRIDGE ST, CHARLESTOWN, MA, 02129", lat: 42.3826, lng: -71.0779 },
+    Boston: { matched: "92 CAMBRIDGE ST, BOSTON, MA, 02114", lat: 42.3611, lng: -71.0656 } };   // the West End's
+  const asked = [];
+  const look = answers => ({ ...deps().geo, addressPoint: async (street, place) => { asked.push(`${street}, ${place}`); return answers[place] || null; } });
+  const rhr = { loc: "92 Cambridge St, Charlestown", town: "Boston", lat: 42.3821, lng: -71.0786 };
+  assert.deepEqual(statuses(await p.checkPin(changed(rhr), deps({ geo: look(at) }))), ["pin:ok"]);
+  assert.deepEqual(asked, ["92 Cambridge St, Charlestown"], "Boston isn't asked once the neighborhood answers");
+  asked.length = 0;
+  const far = await p.checkPin(changed(rhr), deps({ geo: look({ Boston: at.Boston }) }));
+  assert.equal(far[0].status, "warn", "nothing in Charlestown: Boston's answer, as before");
+  assert.deepEqual(asked, ["92 Cambridge St, Charlestown", "92 Cambridge St, Boston"]);
+  asked.length = 0;
+  const outside = await p.checkPin(changed(rhr), deps({ geo: look({ Charlestown: at.Boston, Boston: at.Boston }) }));
+  assert.equal(outside[0].status, "warn"); assert.equal(asked.length, 2, "an answer outside Charlestown's ZIP code isn't taken");
+  const none = await p.checkPin(changed(rhr), deps({ geo: look({}) }));
+  assert.equal(none[0].status, "note"); assert.match(none[0].text, /"92 Cambridge St, Charlestown" or "92 Cambridge St, Boston"/);
+  const rejected = await p.checkPin(changed(rhr), deps({ geo: look({ Charlestown: at.Boston }) }));
+  assert.equal(rejected[0].status, "note");
+  assert.match(rejected[0].text, /put "92 Cambridge St, Charlestown" at "92 CAMBRIDGE ST, BOSTON, MA, 02114", outside Charlestown, and found nothing in Boston/);
+  asked.length = 0;
+  const down = { ...deps().geo, addressPoint: async (street, place) => { asked.push(`${street}, ${place}`); throw new Error("HTTP 502"); } };
+  const failed = await p.checkPin(changed(rhr), deps({ geo: down }));
+  assert.deepEqual(statuses(failed), ["pin:note"]); assert.match(failed[0].text, /didn't answer/);
+  assert.deepEqual(asked, ["92 Cambridge St, Charlestown"], "a lookup that fails isn't followed by another");
+  asked.length = 0;
+  const southie = { loc: "50 Northern Ave, South Boston", town: "Boston", lat: 42.354, lng: -71.0482 };
+  const filedInBoston = await p.checkPin(changed(southie), deps({ geo: look({ "South Boston": { matched: "50 NORTHERN AVE, BOSTON, MA, 02210", lat: 42.354, lng: -71.0482 } }) }));
+  assert.deepEqual(statuses(filedInBoston), ["pin:ok"]); assert.equal(asked.length, 1, "the Bureau files South Boston's 02210 as Boston");
+});
+test("only Boston's postal neighborhoods are tried first, and only for an entry in Boston", () => {
+  assert.deepEqual(p.placesOf({ loc: "150 Western Ave, Allston", town: "Boston" }), ["Allston", "Boston"]);
+  assert.deepEqual(p.placesOf({ loc: "12 Channel St, Seaport", town: "Boston" }), ["Boston"]);
+  assert.deepEqual(p.placesOf({ loc: "300 A St, Fort Point, Boston", town: "Boston" }), ["Boston"]);
+  assert.deepEqual(p.placesOf({ loc: "1 Main St, Kendall Sq", town: "Cambridge" }), ["Cambridge"]);
+  assert.deepEqual(p.placesOf({ loc: "266 Woods Hole Rd, Woods Hole", town: "Falmouth" }), ["Falmouth"]);
+  assert.deepEqual(p.placesOf({ loc: "1 Main St, Charlestown", town: "Cambridge" }), ["Cambridge"], "not in another town's entry");
+  assert.deepEqual(p.placesOf({ loc: "1 Charlestown Ave, Boston", town: "Boston" }), ["Boston"], "a street named for one isn't the neighborhood");
+  assert.deepEqual(p.placesOf({ loc: "Stata Lab · 92 Cambridge St · Charlestown", town: "Boston" }), ["Charlestown", "Boston"]);
+  assert.deepEqual(p.placesOf({ loc: "1 Constitution Rd, Charlestown Navy Yard", town: "Boston" }), ["Boston"], "only a neighborhood's own name");
+});
+test("an entry outside Boston is looked up once, in its town, as it always was", async () => {
+  const asked = [];
+  const none = await p.checkPin(changed(), deps({ geo: { ...deps().geo, addressPoint: async (street, place) => { asked.push(`${street}, ${place}`); return null; } } }));
+  assert.deepEqual(asked, ["1 Main St, Cambridge"]);
+  assert.equal(none[0].text, 'the Census Bureau found no match for "1 Main St, Cambridge": check the pin by eye');
+});
 test("a lookup that fails is a note, for the pin and the town alike", async () => {
   const broken = { addressPoint: async () => { throw new Error("HTTP 502"); }, townAt: async () => { throw new Error("HTTP 502"); }, meters: geo.meters };
   assert.deepEqual(statuses(await p.checkPin(changed(), deps({ geo: broken }))), ["pin:note"]);

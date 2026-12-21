@@ -568,7 +568,9 @@ them part of the one required check.
 it a fake one: what changed in a pull request, each of the five checks and when it runs (a change to a
 tag alone has nothing for a machine), a network that doesn't answer (always a note, never a warning), an
 address that isn't a plain public https page (never fetched), the Census Bureau's "1 Broadway" that is
-really 1 Broadway Ct, the report's escaping (a pull request's words can't add a column, raw HTML or a log
+really 1 Broadway Ct, a Boston address in a neighborhood with its own postal name (Charlestown, Allston,
+South Boston) looked up there before Boston, where an answer outside the neighborhood's ZIP codes
+doesn't count, the report's escaping (a pull request's words can't add a column, raw HTML or a log
 command), and the script itself, run on a copy of the repository, which exits 0 whatever it meets.
 
 `scripts/feed.js` and `scripts/digest.js`, the What's new feed and the monthly digest, have tests on
