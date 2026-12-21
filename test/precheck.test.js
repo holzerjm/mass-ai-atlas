@@ -90,7 +90,7 @@ test("an approximate pin, an address without a number, and an address the Bureau
 });
 test("a Boston entry in a neighborhood with a postal name is looked up there first, then in Boston", async () => {
   const at = { Charlestown: { matched: "92 CAMBRIDGE ST, CHARLESTOWN, MA, 02129", lat: 42.3826, lng: -71.0779 },
-    Boston: { matched: "92 CAMBRIDGE ST, BOSTON, MA, 02114", lat: 42.3611, lng: -71.0656 } };   // the West End's
+    Boston: { matched: "92 CAMBRIDGE ST, BOSTON, MA, 02114", lat: 42.3607, lng: -71.0610 } };   // downtown, by Government Center
   const asked = [];
   const look = answers => ({ ...deps().geo, addressPoint: async (street, place) => { asked.push(`${street}, ${place}`); return answers[place] || null; } });
   const rhr = { loc: "92 Cambridge St, Charlestown", town: "Boston", lat: 42.3821, lng: -71.0786 };
@@ -107,7 +107,7 @@ test("a Boston entry in a neighborhood with a postal name is looked up there fir
   assert.equal(none[0].status, "note"); assert.match(none[0].text, /"92 Cambridge St, Charlestown" or "92 Cambridge St, Boston"/);
   const rejected = await p.checkPin(changed(rhr), deps({ geo: look({ Charlestown: at.Boston }) }));
   assert.equal(rejected[0].status, "note");
-  assert.match(rejected[0].text, /put "92 Cambridge St, Charlestown" at "92 CAMBRIDGE ST, BOSTON, MA, 02114", outside Charlestown, and found nothing in Boston/);
+  assert.match(rejected[0].text, /put "92 Cambridge St, Charlestown" at "92 CAMBRIDGE ST, BOSTON, MA, 02114", outside Charlestown, and found no match for "92 Cambridge St, Boston"/);
   asked.length = 0;
   const down = { ...deps().geo, addressPoint: async (street, place) => { asked.push(`${street}, ${place}`); throw new Error("HTTP 502"); } };
   const failed = await p.checkPin(changed(rhr), deps({ geo: down }));
