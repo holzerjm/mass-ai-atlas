@@ -15,8 +15,9 @@ data-community events from Luma and AI Tinkerers, keeps the ones happening in
 the **next 10 days** in Greater Boston, writes them to
 `/ecosystem/events.json` on the web server, and posts the list to the Scouts
 Slack channel. The page at `/ecosystem/events/` simply displays that file, and
-leaves an event out three hours after it starts. The cards on the 3D page
-(`atlas3d.html`) read the same file and do the same.
+leaves an event out once it has ended, or three hours after it starts if that is
+later or the event has no end time. The cards on the 3D page (`atlas3d.html`)
+and the atlas's cards and panels read the same file and do the same.
 No server, no database, nothing to babysit.
 
 ---
@@ -29,7 +30,7 @@ No server, no database, nothing to babysit.
 | **Luma discover — AI category** (what you see at luma.com/discover/boston/ai) | Luma's internal discover API, Boston coordinates, `ai` category. Everything here is in-scope by definition. | Best-effort* |
 | **Luma discover — all of Boston** | Same API without the category, then **keyword-screened**: AI terms (LLM, agents, ML, robotics…) plus the data-infrastructure community (ClickHouse, Databricks, Kafka, vector DBs…) — in Boston it's the same crowd. | Best-effort* |
 | **AI Tinkerers Boston** | Their agent-friendly endpoints (`llms-full.txt` + the homepage's structured data), per the usage terms in their own `agents.md`. | High |
-| **[`events-manual.json`](../events-manual.json)** (create it if needed) | Hand-added one-offs: `[{"title","start","url","venue","organizer"}]`. Entries expire naturally once their date passes. | You |
+| **[`events-manual.json`](../events-manual.json)** (create it if needed) | Hand-added one-offs: `[{"title","start","end","url","venue","organizer"}]`, with `end` optional. Entries expire naturally once they are over; give a conference its `end`, or it leaves every page three hours after it starts. | You |
 
 \* "Best-effort" means the API is undocumented and Luma could change it without
 notice. If it breaks, the page keeps working from the other sources, and the
@@ -65,7 +66,9 @@ The workflow is [`weekly-events.yml`](../.github/workflows/weekly-events.yml):
    handling because the gate reads the clock. The decision is printed as a
    `Gate:` line in the run's job summary.
 3. **Fetch**: `node scripts/fetch-events.js` pulls all sources and writes
-   `events.json`.
+   `events.json`. It keeps an event that is still on when it runs, such as a
+   conference on its second day, so the Slack list shows that one under the day
+   it started.
 4. **Ship**: `events.json` is rsync'd to the web server (same deploy key as
    the atlas). It is **never committed to git** — the repo stays clean.
 5. **Announce**: the day-grouped list posts to Slack
@@ -108,9 +111,9 @@ node scripts/fetch-events.js          # writes events.json locally, prints a per
 
 ## When something looks wrong
 
-- **An event is missing.** Check: is it within 10 days? Did it start more than
-  three hours ago? The events page and the atlas's cards and panels leave it
-  out then. Is it in Greater Boston? On any of our sources? If it's on the
+- **An event is missing.** Check: is it within 10 days? Is it over, that is,
+  has it ended, and did it start more than three hours ago? The events page and
+  the atlas's cards and panels leave it out then, and so does the Monday refresh. Is it in Greater Boston? On any of our sources? If it's on the
   unfiltered Boston feed but has no AI/data keyword in its title, the screen
   dropped it — either add a keyword to `DATA_RE`/`AI_RE` in
   `scripts/fetch-events.js` (one line), or add the organizer's calendar with

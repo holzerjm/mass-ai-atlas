@@ -82,10 +82,16 @@ async function get(url, accept = "*/*") {
 
 const events = [];   // {title,start,end,url,venue,organizer,source,ai}
 const errors = [];
+// An event is kept while it is on: until it ends, or until three hours after it starts if that is
+// later or the source gives no end. The events page and the atlas's pages use the same rule. Until
+// Dec. 2026 this kept only events that had not started, so a conference under way when the Monday
+// refresh ran left every page that morning.
+const goneAt = (e) => Math.max(e.start.getTime() + 3 * 3600e3, e.end ? e.end.getTime() : 0);
 const push = (e, source, ai) => {
   if (!e.title || !e.start || !e.url) return;
   if (!(e.start instanceof Date) || isNaN(e.start)) return; // a bad date in events-manual.json must not crash the whole refresh
-  if (e.start < NOW || e.start > HORIZON) return;
+  if (!(e.end instanceof Date) || isNaN(e.end)) e.end = null;   // nor a bad end, which toISOString() below threw on
+  if (goneAt(e) <= NOW.getTime() || e.start > HORIZON) return;
   events.push({ ...e, source, ai });
 };
 

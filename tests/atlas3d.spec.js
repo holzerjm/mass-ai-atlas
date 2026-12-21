@@ -215,6 +215,38 @@ test("a card lists and counts an event until three hours after it starts, as the
   }
 });
 
+// An event with an end in the feed stays on a card until it ends, when that is more than three hours
+// after its start, and the card gives the days it runs. Until Dec. 2026 the end was ignored, so a
+// conference left the card, and its host lost the points for it, three hours into its first day.
+test("a card lists and counts an event until it ends, with the days it runs", async ({ page }) => {
+  const now = Date.parse("2027-01-13T17:00:00Z"), h = 3600e3, min = 60e3;   // noon on Wednesday in Boston
+  await page.clock.setFixedTime(new Date(now));
+  const host = DATA[0];
+  const event = (title, start, end) => ({ title: `Test fixture: ${title}`, start: new Date(start).toISOString(),
+    end: new Date(end).toISOString(), url: "https://example.com/fixture-long", venue: "Boston, MA",
+    organizer: host.name, source: "fixture", atlasId: host.id });
+  await page.route("**/events.json*", route => route.fulfill({ status: 200, contentType: "application/json",
+    body: JSON.stringify({ schema: 1, generated: new Date(now - 48*h).toISOString(), window_days: 10, events: [
+      event("since Monday, until Thursday", now - 50*h, now + 29*h),                            // Jan 11, 10 AM to Jan 14, 5 PM
+      event("five hours, over a minute ago", now - 5*h, now - min),
+      event("an hour long, over an hour ago", now - 2*h, now - h),                                // keeps its three hours
+      event("until midnight tonight", now - 20*h, Date.parse("2027-01-14T05:00:00Z")),          // Jan 12, 4 PM to 12 AM tonight
+      event("10 PM to 1 AM", Date.parse("2027-01-14T03:00:00Z"), Date.parse("2027-01-14T06:00:00Z")),
+    ] }) }));
+  await page.goto(`./atlas3d.html?entry=${host.id}`);
+  await ready(page);
+  const card = page.locator("#card");
+  await expect(card.locator("h3")).toHaveText(host.name);
+  await expect(card.locator(".ev a")).toHaveText(["since Monday, until Thursday", "an hour long, over an hour ago",
+    "until midnight tonight", "10 PM to 1 AM"].map(t => `Test fixture: ${t}`));
+  await expect(card.locator(".ev", { hasText: "since Monday" })).toHaveText(/· Jan 11 to Jan 14$/);
+  await expect(card.locator(".ev", { hasText: "until midnight" })).toHaveText(/· Jan 12 to Jan 13$/);   // not to Jan 14
+  await expect(card.locator(".ev", { hasText: "10 PM to 1 AM" })).toHaveText(/· Jan 13$/);   // an evening keeps its one day
+  const hosting = card.locator("li", { hasText: "Hosting events this month" });
+  await expect(hosting).toContainText("lists 4 upcoming events it hosts");
+  await expect(hosting.locator(".pts")).toHaveText("+10");
+});
+
 // The stats count what the map fades and what a card calls "Not re-checked for months": entries
 // whose last check is four or more months old. Until 2026-11 the row was fixed to June 2026.
 test("the stats count entries not re-checked for four months or more, by age", async ({ page }) => {
