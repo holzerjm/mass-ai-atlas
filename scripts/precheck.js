@@ -90,9 +90,10 @@ function streetOf(loc) {
 }
 // Boston's neighborhoods that are postal places of their own, with their ZIP codes. One street name can
 // run through more than one of them: asked for "92 Cambridge St, Boston", the Census Bureau answers
-// with the West End's, not Charlestown's. So a Boston entry whose loc names one of these is looked up
-// there first, and an answer counts only in one of its ZIP codes. If that finds nothing, it is looked
-// up in Boston. Places that aren't postal names (Seaport, Fort Point) aren't tried.
+// first with the one downtown (02114), not Charlestown's (02129). So a Boston entry whose loc names
+// one of these is looked up there first, and an answer counts only in one of its ZIP codes. If that
+// finds nothing, it is looked up in Boston. Places that aren't postal names (Seaport, Fort Point)
+// aren't tried.
 const BOSTON_NEIGHBORHOODS = {
   "Allston": ["02134", "02163"], "Brighton": ["02135"], "Charlestown": ["02129"],
   "Dorchester": ["02121", "02122", "02124", "02125"], "East Boston": ["02128"], "Hyde Park": ["02136"],
@@ -121,7 +122,7 @@ async function checkPin(c, deps) {
     }
   }
   catch (e) { return [note("pin", `the Census Bureau's lookup didn't answer (${clean(e.message, 60)}): check the pin by eye`)]; }
-  if (!p && outside) return [note("pin", `the Census Bureau put "${clean(street, 60)}, ${clean(places[0], 30)}" at "${clean(outside.matched, 60)}", outside ${clean(places[0], 30)}, and found nothing in ${clean(c.d.town, 30)}: check the pin by eye`)];
+  if (!p && outside) return [note("pin", `the Census Bureau put "${clean(street, 60)}, ${clean(places[0], 30)}" at "${clean(outside.matched, 60)}", outside ${clean(places[0], 30)}, and found no match for "${clean(street, 60)}, ${clean(c.d.town, 30)}": check the pin by eye`)];
   if (!p) return [note("pin", `the Census Bureau found no match for ${places.map(x => `"${clean(street, 60)}, ${clean(x, 30)}"`).join(" or ")}: check the pin by eye`)];
   const m = Math.round(deps.geo.meters(c.d.lat, c.d.lng, p.lat, p.lng));
   if (m > FAR_M) return [warn("pin", `the pin is ${m} m from "${clean(p.matched, 60)}", its address in loc`)];
