@@ -707,7 +707,7 @@
   why: Co-sponsors The Open Accelerator with the Massachusetts AI Hub and IBM Ventures. Founders can run AI models locally in containers with Podman and RamaLama, open source tools Red Hat engineers help maintain.
   tags: [open source, infrastructure, enterprise]
   stages: [5]
-  links: [toa, aihub]
+  links: [toa, aihub, ibm-ventures]
   offers: [talent]
   added: 2026-06
   lastVerified: 2026-10
@@ -2258,15 +2258,15 @@
   lng: -71.2541
   url: https://www.mass-ventures.com
   desc: The Commonwealth's own venture arm — START grants and early capital for MA deep-tech startups.
-  why: 'Non-dilutive state grants: $100K at Round 1, $200K at Round 2, then up to $500K of Round 3 seed capital in a spinout. Needs an SBIR/STTR Phase II; the window reopens Feb 1, 2027. MV Accelerate adds free SBIR coaching and Founders School.'
+  why: 'Non-dilutive state grants: $100K at Round 1, $200K at Round 2, then up to $500K of Round 3 seed capital in a spinout. Needs an SBIR/STTR Phase II; the window opens each February. MV Accelerate adds free SBIR coaching and Founders School.'
   firstMove: Apply on its venture program page for investment, or see START for grants to SBIR Phase II companies; it funds only Massachusetts firms.
-  facts: [[Check size, $100K Round 1; up to $500K by Round 3], [Equity, 0% on Rounds 1-2 grants], [Terms, 'SBIR/STTR Phase II; reopens Feb 1, 2027'], [Focus, MA deep-tech startups], [Stage, Seed equity; MA academic spinouts], [Cohort size, '26 START awards/yr: 16 R1, 7 R2, 3 R3']]
+  facts: [[Check size, $100K Round 1; up to $500K by Round 3], [Equity, 0% on Rounds 1-2 grants], [Terms, 'SBIR/STTR Phase II; window opens each February'], [Focus, MA deep-tech startups], [Stage, Seed equity; MA academic spinouts], [Cohort size, '26 START awards/yr: 16 R1, 7 R2, 3 R3']]
   tags: [strategic, deep tech, equity-free, diverse founders]
   stages: [3, 4]
   links: [aihub]
   offers: [grants, funding, mentorship]
   applyBy: rolling
-  applyNote: START grants reopen Feb 1, 2027
+  applyNote: START grant window opens each February
   applyUrl: https://www.mass-ventures.com/mv-capital
   added: 2026-06
   lastVerified: 2026-10
@@ -3093,7 +3093,7 @@
   stages: [1, 2, 3, 4, 5]
   links: [aihub, sundai, techweek]
   offers: [space, mentorship, compute, community]
-  applyNote: Cycle 2 begins Feb 1, 2027
+  applyNote: Cycle 3 expected to open in Spring 2027
   applyUrl: https://the-open-accelerator.com/residency/
   added: 2026-06
   lastVerified: 2026-10
@@ -4329,8 +4329,8 @@
   lat: 42.3606
   lng: -71.0873
   url: https://event.technologyreview.com/emtech-ai-2027/
-  desc: MIT Technology Review's conference on AI for business leaders, which it calls MIT's longest-running AI business conference. The 2027 edition is May 11 to 13 at the MIT Media Lab and online, with the theme The Reality Test. An in-person pass is $2,895 until Jan. 15, 2027 and rises in steps to $3,495, and the livestream is $945 to $995.
-  why: A room of enterprise AI buyers and executives on the MIT campus. Startups get 25% off, which brings the early in-person pass to $2,171.25, and the site does not say who counts as a startup. It says its attendees are director level and above, there is no startup showcase or pitch slot, and the 2027 speakers are not yet announced. Go to meet buyers, not to be discovered.
+  desc: MIT Technology Review's conference on AI for business leaders, which it calls MIT's longest-running AI business conference. The 2027 edition is May 11 to 13 at the MIT Media Lab and online, with the theme The Reality Test. An in-person pass rises in steps to $3,495 as the event nears, and a livestream pass to $995.
+  why: A room of enterprise AI buyers and executives on the MIT campus. Startups get 25% off, and the site does not say who counts as a startup. It says its attendees are director level and above, there is no startup showcase or pitch slot, and the 2027 speakers are not yet announced. Go to meet buyers, not to be discovered.
   firstMove: Register for a paid in-person or livestream pass; startups get 25% off.
   facts: [[Terms, '25% off for startups; scholarships by form']]
   tags: [events, enterprise, MIT]
@@ -4348,7 +4348,7 @@
   lat: 42.3506
   lng: -71.1101
   url: https://boston.qcon.ai/
-  desc: Two-day conference on AI engineering in production, for senior engineers, architects and engineering leaders, where the speakers run the systems they talk about. The 2027 edition is July 8 to 9 at Boston University's George Sherman Union. Program areas include agent runtime design, context engineering, evals and agent security. A ticket is $1,095 until Jan. 12, 2027 and rises in steps to $1,695.
+  desc: Two-day conference on AI engineering in production, for senior engineers, architects and engineering leaders, where the speakers run the systems they talk about. The 2027 edition is July 8 to 9 at Boston University's George Sherman Union. Program areas include agent runtime design, context engineering, evals and agent security. A ticket rises in steps to $1,695 as the event nears.
   why: Useful if you build AI systems and want to hear how larger teams run them, or want to meet senior engineers you might hire. There is no startup or founder rate and no pitch slot. Speakers are usually invited, though it takes proposals. It is one stop of a touring series from C4Media, which says it is located in Canada, and it is not affiliated with Boston University.
   firstMove: Register for a paid ticket on its website.
   tags: [events, infrastructure, enterprise]
@@ -4390,7 +4390,7 @@
   lng: -71.6289
   url: https://masstech.org
   desc: Quasi-public state agency for the Commonwealth's technology and innovation economy, formally the Massachusetts Technology Collaborative. Runs the Massachusetts AI Hub, the Innovation Institute, MeHI and four other divisions. Its AI Hub granted $31M for the AI compute cluster at the university-run MGHPCC in Holyoke.
-  why: 'Parent of the Massachusetts AI Hub and MeHI. Most of its grant money goes to universities and entrepreneur-support organizations rather than startups, so founders reach it indirectly — through what Sector Spark and RoboBench fund at LabCentral, SundAI and MassRobotics. Direct routes: the AI Hub''s Open Accelerator, compute at MGHPCC, and free Google AI courses for MA residents through 2027.'
+  why: 'Parent of the Massachusetts AI Hub and MeHI. Most of its grant money goes to universities and entrepreneur-support organizations rather than startups, so founders reach it indirectly — through what Sector Spark and RoboBench fund at LabCentral, SundAI and MassRobotics. Direct routes: The Open Accelerator (co-sponsored by the AI Hub, Red Hat and IBM Ventures), compute at MGHPCC, and free Google AI courses for MA residents through 2027.'
   noFirstMove: 2026-12
   tags: [infrastructure, policy]
   stages: [3, 4]

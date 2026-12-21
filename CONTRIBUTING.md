@@ -107,8 +107,8 @@ unverifiable. When in doubt we mark things clearly rather than delete silently.
 
 ## 3. Fixing something in the code
 
-Use this path for a change outside `data/`, such as an issue labelled
-[`good first issue`](../../issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+Use this path for a change outside `data/`, such as a fix for one of the
+[open issues](../../issues).
 `index.html` is the whole app: one file of HTML, CSS and plain JavaScript that reads
 `data/*.yml` as it loads. There is no build step, and the
 [house rules](HACKATHON.md#house-rules-worth-keeping) say why a change can't add one.
