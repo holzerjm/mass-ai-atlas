@@ -1271,7 +1271,7 @@
   lng: -71.0962
   url: https://nervoidai.net
   desc: AI that infers signaling-pathway activity and gene expression directly from microscopy images, automating cell phenotyping for preclinical decisions. Resident at The Engine.
-  why: A three-person frontier bet you can meet in person in Cambridge.
+  why: Founded by a cell biologist and an ML engineer. If you run imaging assays, you can request a demo on your own images through its site.
   tags: [biotech, applied AI]
   stages: []
   links: [engine]
@@ -2258,7 +2258,7 @@
   lng: -71.2541
   url: https://www.mass-ventures.com
   desc: The Commonwealth's own venture arm — START grants and early capital for MA deep-tech startups.
-  why: 'Non-dilutive state grants: $100K at Round 1, $200K at Round 2, then up to $500K of Round 3 seed capital in a spinout. Needs an SBIR/STTR Phase II; the window opens each February. MV Accelerate adds free SBIR coaching and Founders School.'
+  why: 'Non-dilutive state grants: $100K at Round 1, $200K at Round 2, then up to $500K of Round 3 seed capital in a spinout. START grants are for companies under 5 years old that won an SBIR/STTR Phase II award in the past 5 years and have raised less than $5M in equity, SAFEs or convertible notes; the window opens each February. MV Accelerate adds free SBIR coaching and Founders School.'
   firstMove: Apply on its venture program page for investment, or see START for grants to SBIR Phase II companies; it funds only Massachusetts firms.
   facts: [[Check size, $100K Round 1; up to $500K by Round 3], [Equity, 0% on Rounds 1-2 grants], [Terms, 'SBIR/STTR Phase II; window opens each February'], [Focus, MA deep-tech startups], [Stage, Seed equity; MA academic spinouts], [Cohort size, '26 START awards/yr: 16 R1, 7 R2, 3 R3']]
   tags: [strategic, deep tech, equity-free, diverse founders]
@@ -3211,7 +3211,7 @@
   tags: [healthcare, biotech]
   stages: [3, 4]
   offers: [funding, customers, mentorship]
-  applyNote: Fall 2026 window ended July 12
+  applyNote: Next window opens in January 2027
   added: 2026-06
   lastVerified: 2026-11
 - id: ai-biohub
@@ -4069,7 +4069,7 @@
   stages: [1, 2, 4]
   links: [sbxi]
   offers: [grants, mentorship, community]
-  applyNote: New teams join in fall or spring
+  applyNote: 'Spring 2027 window: Jan 4 to Jan 14'
   applyUrl: https://sandbox.mit.edu/applynow
   added: 2026-08
   lastVerified: 2026-12
@@ -4456,7 +4456,7 @@
   tags: [climate]
   stages: [2, 4]
   offers: [grants, customers, funding]
-  applyNote: 'InnovateMass: next round Spring 2027'
+  applyNote: 'InnovateMass: Jan 5 to April 13, 2027'
   applyUrl: https://www.masscec.com/program/innovatemass
   added: 2026-08
   lastVerified: 2026-10
