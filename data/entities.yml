@@ -1179,7 +1179,7 @@
   links: [e14]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: 7ai
   name: 7AI
   cat: startup
@@ -1196,7 +1196,7 @@
   links: []
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: enfi
   name: EnFi
   cat: startup
@@ -1213,7 +1213,7 @@
   links: [boston-seed]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: pando
   name: Pando Bioscience
   cat: startup
@@ -1245,16 +1245,17 @@
   links: [engine-v]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: whelix
   name: Whelix
   cat: startup
-  loc: MassRobotics, Seaport
+  loc: Boston
   town: Boston
-  lat: 42.3452
-  lng: -71.045
+  approx: true
+  lat: 42.356
+  lng: -71.0595
   url: https://whelix.com
-  desc: Intelligent robotic systems that automate repetitive life-science lab work — an autonomous cell-culture platform (Associan) plus a lab AI agent (Willow). $1M pre-seed led by Draper Associates; MassRobotics resident.
+  desc: Intelligent robotic systems that automate repetitive life-science lab work — an autonomous cell-culture platform (Associan) plus a lab AI agent (Willow). $1M pre-seed led by Draper Associates; part of MassRobotics' 2025 accelerator cohort.
   why: Lab automation is Boston bio's picks and shovels; this is an early local bet.
   tags: [robotics, biotech]
   stages: []
@@ -1277,7 +1278,7 @@
   links: [engine]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: intertwined
   name: Intertwined Biosciences
   cat: startup
@@ -1326,7 +1327,7 @@
   links: []
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: luminous
   name: Luminous
   cat: startup
@@ -1336,7 +1337,7 @@
   lat: 42.3381
   lng: -71.0476
   url: https://www.luminousrobotics.com
-  desc: Builds LUMI, a robot that installs utility-scale solar panels — it exceeded targets on a 250MW Australian project and won MassCEC and ARENA awards. Piloted with Nexamp through InnovateMass; 25+ employees.
+  desc: Builds LUMI, a robot that installs utility-scale solar panels — it exceeded targets on a 250MW Australian project and won MassCEC and ARENA awards. Piloted with Nexamp through InnovateMass; 50+ employees.
   why: Climate robotics already working at utility-scale sites — and hiring in Southie.
   tags: [robotics, climate]
   stages: []
