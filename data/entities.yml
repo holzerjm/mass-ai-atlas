@@ -562,7 +562,7 @@
   applyNote: Google for Startups Cloud credits
   applyUrl: https://cloud.google.com/startup
   added: 2026-06
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: meta-cam
   name: Meta Cambridge
   cat: corporate
@@ -1162,7 +1162,7 @@
   links: [j2]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: maven
   name: Maven AGI
   cat: startup
@@ -1179,7 +1179,7 @@
   links: [e14]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: 7ai
   name: 7AI
   cat: startup
@@ -1196,7 +1196,7 @@
   links: []
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: enfi
   name: EnFi
   cat: startup
@@ -1213,7 +1213,7 @@
   links: [boston-seed]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: pando
   name: Pando Bioscience
   cat: startup
@@ -1229,7 +1229,7 @@
   links: []
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: foray
   name: Foray Bioscience
   cat: startup
@@ -1245,23 +1245,23 @@
   links: [engine-v]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: whelix
   name: Whelix
   cat: startup
   loc: MassRobotics, Seaport
   town: Boston
-  lat: 42.3452
-  lng: -71.045
+  lat: 42.3455
+  lng: -71.0368
   url: https://whelix.com
-  desc: Intelligent robotic systems that automate repetitive life-science lab work — an autonomous cell-culture platform (Associan) plus a lab AI agent (Willow). $1M pre-seed led by Draper Associates; MassRobotics resident.
+  desc: Intelligent robotic systems that automate repetitive life-science lab work — an autonomous cell-culture platform (Associan) plus a lab AI agent (Willow). $1M pre-seed led by Draper Associates; MassRobotics resident, and part of its 2026 Healthcare Robotics Startup Catalyst.
   why: Lab automation is Boston bio's picks and shovels; this is an early local bet.
   tags: [robotics, biotech]
   stages: []
   links: [massrobotics]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: nervoid
   name: Nervoid
   cat: startup
@@ -1277,7 +1277,7 @@
   links: [engine]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: intertwined
   name: Intertwined Biosciences
   cat: startup
@@ -1293,7 +1293,7 @@
   links: [labcentral, ai-biohub]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: fleet
   name: Fleet Robotics
   cat: startup
@@ -1309,7 +1309,7 @@
   links: [greentown]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: crabi
   name: CRABI Robotics
   cat: startup
@@ -1326,7 +1326,7 @@
   links: []
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: luminous
   name: Luminous
   cat: startup
@@ -1336,21 +1336,21 @@
   lat: 42.3381
   lng: -71.0476
   url: https://www.luminousrobotics.com
-  desc: Builds LUMI, a robot that installs utility-scale solar panels — it exceeded targets on a 250MW Australian project and won MassCEC and ARENA awards. Piloted with Nexamp through InnovateMass; 25+ employees.
+  desc: Builds LUMI, a robot that installs utility-scale solar panels — it exceeded targets on a 250MW Australian project and won MassCEC and ARENA awards. Piloted with Nexamp through InnovateMass; 50+ employees.
   why: Climate robotics already working at utility-scale sites — and hiring in Southie.
   tags: [robotics, climate]
   stages: []
   links: [masscec, massrobotics]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: endox
   name: Endox
   cat: startup
   loc: MassRobotics, Seaport
   town: Boston
-  lat: 42.3448
-  lng: -71.0458
+  lat: 42.3455
+  lng: -71.0368
   url: https://www.endoxai.com
   desc: AI-powered robotics for re-shoring manufacturing and automating defense-critical industries. U.S. Army SBIR Phase I awardee and part of the Defense Innovation Unit's inaugural accelerator; based at MassRobotics.
   why: Early-stage defense robotics — a Seaport dual-use bet.
@@ -1359,7 +1359,7 @@
   links: [massrobotics]
   offers: [talent]
   added: 2026-09
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: longreach
   name: Longreach
   cat: startup
@@ -2974,7 +2974,7 @@
   applyNote: Student membership open year-round
   applyUrl: https://innovationlabs.harvard.edu/labs/student-i-lab/apply
   added: 2026-06
-  lastVerified: 2026-09
+  lastVerified: 2026-12
 - id: engine
   name: The Engine
   cat: accel
