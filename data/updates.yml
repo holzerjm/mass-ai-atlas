@@ -10,6 +10,11 @@
 #
 # A copy of this template should replace this list, or set it to [].
 
+- date: 2026-12-29
+  title: Back closes what you opened
+  text: Your browser's Back button now closes an organization's panel, a checklist, or your shortlist, and keeps you in the atlas. The buttons to apply, visit the website, and save are now near the top of each panel.
+  try: '#directory'
+
 - date: 2026-12-02
   title: How the atlas is doing
   text: A new page shows the atlas's own measures, rebuilt with each update. It shows how far the atlas reaches beyond Boston and Cambridge, how recently entries were checked, and how soon contributors hear back.

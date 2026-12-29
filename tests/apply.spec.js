@@ -33,6 +33,52 @@ test("with no application page, the website stays the main button", async ({ pag
   await expect(action(page, "Visit website")).toHaveClass(/btn-pri/);
 });
 
+// Until 2026-12 these buttons were at the panel's foot, under the tags and the connections. On a
+// phone, Apply was off the screen on 25 of the 26 panels that had it. The smallest phone gets the
+// panels as they are; the others get them all with the longest application line there can be.
+for(const [width, height] of [[390, 844], [360, 640], [1280, 720]])
+  test(`every panel shows its Apply and website buttons without scrolling, at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("./");
+    await waitForApp(page);
+    const hidden = await page.evaluate(([fields, long]) => DATA.filter(d => {
+      if(long) Object.assign(d, fields);
+      openDrawer(d.id);
+      const links = [...document.querySelectorAll("#drBody .dr-actions a")];
+      return links.length !== (applyOpen(d) && d.applyUrl ? 2 : 1) || links.some(a => a.getBoundingClientRect().bottom > innerHeight);
+    }).map(d => d.id), [{ applyBy: "2099-09-30", applyNote: "A note of the longest length allowed: 40", applyUrl: APPLY }, height > 640]);
+    expect(hidden).toEqual([]);
+  });
+
+// A panel kept the last one's scroll position, so the next one opened part-way down, past its buttons.
+test("a panel opens at its top, and saving from it leaves it where it was", async ({ page }) => {
+  await page.goto("./");
+  await waitForApp(page);
+  const at = () => page.evaluate(() => document.getElementById("drBody").scrollTop);
+  const open = id => page.evaluate(id => openDrawer(id), id);
+  await page.setViewportSize({ width: 390, height: 500 });
+  await open(first);
+  await page.evaluate(() => { document.getElementById("drBody").scrollTop = 150; });
+  await page.evaluate(id => { toggleStar(id); openDrawer(id); }, first);   // what ☆ Save does
+  expect(await at()).toBe(150);
+  await open(second);   // as from "Connected to"
+  expect(await at()).toBe(0);
+  await page.evaluate(() => { document.getElementById("drBody").scrollTop = 150; });
+  await page.locator("#drClose").click();
+  await open(second);
+  expect(await at()).toBe(0);
+});
+
+// Tab goes through a panel as it reads: out of ✕ and on to its main buttons.
+test("Tab reaches Apply first, then the website, Save and Copy link", async ({ page }) => {
+  await openWith(page, { applyBy: "rolling", applyUrl: APPLY });
+  await expect(page.locator("#drClose")).toBeFocused();
+  for(const name of [/^Apply/, /^Visit website/, /Save$/, /Copy link$/]){
+    await page.keyboard.press("Tab");
+    await expect(page.locator(":focus")).toHaveText(name);
+  }
+});
+
 // A closed program still tells a founder when to come back, but it isn't open.
 test("a closed program says when to come back, and offers no Apply button", async ({ page }) => {
   await openWith(page, { applyNote: "Opens each March", applyUrl: APPLY });
