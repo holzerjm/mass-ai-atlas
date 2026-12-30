@@ -16,19 +16,6 @@ const arrive = async (page, path = "#directory") => {
 const isOpen = page => page.evaluate(() => { const el = openDialogEl(); return el && el.id; });
 const steps = page => page.evaluate(() => history.length);
 const param = (page, name) => new URL(page.url()).searchParams.get(name);
-// Playwright's WebKit on Linux doesn't bring a page back to its place after a reload; Safari does.
-const reloadKeepsPlace = async page => {
-  const other = await page.context().newPage();
-  await other.setViewportSize({ width: 390, height: 844 });
-  await arrive(other, "");
-  await other.evaluate(() => { scrollTo({ top: 150, behavior: "instant" }); return new Promise(r => requestAnimationFrame(() => setTimeout(r, 200))); });
-  await other.reload();
-  await waitForApp(other);
-  await other.waitForTimeout(1000);
-  const y = await other.evaluate(() => scrollY);
-  await other.close();
-  return Math.abs(y - 150) < 5;
-};
 const expectLeft = page => expect(page).toHaveURL(/\/credits\/$/);
 
 // Everything that opens over the page, opened from the page.
@@ -313,15 +300,16 @@ test("a checklist from a link still comes after a panel was opened and closed", 
 });
 
 // The address doesn't name the shortlist, so a reload closes it. Its step has to go with it, and
-// it goes while the browser is still bringing the reader's place back.
-test("a reload with the shortlist open leaves no wasted Back, and keeps the reader's place", async ({ page }) => {
+// it goes while the browser is still bringing the reader's place back. WebKit often brings back an
+// older place, with or without a step, so only Chromium's is checked here and below.
+test("a reload with the shortlist open leaves no wasted Back, and keeps the reader's place", async ({ page, browserName }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await arrive(page, "");
   await page.evaluate(() => scrollTo({ top: 300, behavior: "instant" }));
   await OPENERS["the shortlist"][1](page);
   await page.reload();
   await waitForApp(page);
-  if(await reloadKeepsPlace(page))
+  if(browserName === "chromium")
     await expect.poll(async () => Math.abs(await page.evaluate(() => scrollY) - 300)).toBeLessThan(5);
   await expect.poll(() => page.evaluate(() => history.state)).toBeNull();
   expect(await isOpen(page)).toBeNull();
@@ -332,7 +320,7 @@ test("a reload with the shortlist open leaves no wasted Back, and keeps the read
 // A step back makes a browser scroll the page to where it was when it left that step. After a
 // reload, Chromium goes to an older place too, whatever it is asked, in a glide.
 for(const [how, close] of [["Back", page => page.goBack()], ["the ✕", page => page.locator("#drClose").click()]])
-  test(`${how} leaves the page where it is, before and after a reload, which keeps the reader's place`, async ({ page }) => {
+  test(`${how} leaves the page where it is, before and after a reload, which keeps the reader's place`, async ({ page, browserName }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await arrive(page, "");
     const y = () => page.evaluate(() => Math.round(scrollY));
@@ -350,7 +338,7 @@ for(const [how, close] of [["Back", page => page.goBack()], ["the ✕", page => 
     await to(200);
     await page.reload();
     await waitForApp(page);
-    if(await reloadKeepsPlace(page)) await expect.poll(async () => Math.abs(await y() - 200)).toBeLessThan(5);
+    if(browserName === "chromium") await expect.poll(async () => Math.abs(await y() - 200)).toBeLessThan(5);
     await page.waitForFunction(() => new Promise(r => { const y = scrollY; setTimeout(() => r(scrollY === y), 150); }));   // the last of the glide
     await to(1000);
     await page.evaluate(id => openDrawer(id), a);
