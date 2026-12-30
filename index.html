@@ -1461,9 +1461,18 @@ const SEARCH_SKIP = new Set(("a about after again all also am an and any are aro
   "five six seven eight nine ten up us very want wants was we were what when where which who why will with would yet you your").split(" "));
 // In a sentence these say nothing: most of the atlas is AI, for startups, in Massachusetts.
 const SEARCH_VAGUE = new Set(["ai", "startup", "founder", "company", "massachusett"]);
+// Words that say what someone is doing, or what sort of thing they want, but not which. Beside
+// another word they can lift an entry whose name, tags, place or category has them, and never keep
+// one from a full match. Until 2026-12 they did: "find funding" showed one entry, an AI company whose
+// text happens to say "finds" and "funding", and "vc firms" 23 of the 56 that "vc" does.
+const SEARCH_SOFT = new Set(("find finding search searching seek seeking show tell give join joining apply applying " +
+  "connect connecting talk talking use using rent renting book booking attend attending access build building start starting " +
+  "launch launching other best top good great near nearby upcoming local round firm program group organization org " +
+  "opportunity resource option service tech list directory map").split(" "));
 // Words that mean the same thing here. A founder's word finds the atlas's, and the other way round.
 const SEARCH_SAME = [
-  ["grant", "non dilutive", "nondilutive", "equity free", "no equity", "prize", "win money", "free money"],
+  ["startup", "start up"],
+  ["grant", "non dilutive", "nondilutive", "equity free", "no equity", "without equity", "prize", "win money", "free money"],
   ["pre seed", "preseed"],
   ["community", "network", "networking", "meet people", "peer"],
   ["accelerator", "incubator"],
@@ -1471,43 +1480,155 @@ const SEARCH_SAME = [
   ["government", "state", "public sector"],
   ["woman", "women", "female"],
   ["cofounder", "co founder"],
-  ["gpu", "compute", "cloud credit"],
+  ["gpu", "compute", "cloud credit", "supercomputer", "supercomputing"],
   ["pilot", "customer", "design partner"],
   ["invest", "investor", "investment", "fund", "funder", "funding"],
-  ["vc", "venture capital"],
+  ["vc", "vcs", "venture capital"],
   ["hire", "hiring", "recruit", "recruiting", "talent"],
-  ["desk", "coworking", "co working", "office space"],
+  ["desk", "coworking", "co working", "office space", "workspace", "work space"],
   ["mentor", "mentorship", "advisor", "coach"],
-  ["health", "healthcare", "medical", "medtech", "clinical"],
-  ["biotech", "life science", "pharma"],
-  ["climate", "cleantech", "clean tech"],
+  ["health", "healthcare", "health care", "health tech", "medical", "medtech", "med tech", "clinical"],
+  ["biotech", "bio tech", "biotechnology", "life science", "pharma"],
+  ["climate", "climate tech", "cleantech", "clean tech"],
+  ["deep tech", "deeptech"],
+  ["fintech", "fin tech", "financial technology"],
+  ["edtech", "ed tech", "education technology"],
   ["defense", "defence", "dual use", "military"],
   ["security", "cybersecurity", "cyber"],
   ["meetup", "meet up"],
+  ["i corps", "icorps"],
   ["statewide", "state wide", "whole state", "across the state", "across massachusetts", "all of massachusetts", "anywhere in massachusetts"],
 ];
 const searchSame = new Map(SEARCH_SAME.flatMap(group => group.map(w => [w, group])));
+// One way only: a founder's word finds these, but nothing else finds that word. "raise" has to mean
+// funding, yet "funding" must not find every startup whose text says what it raised.
+[["raise", "invest"], ["raising", "invest"], ["fundraise", "invest"], ["fundraising", "invest"],
+  ["money", "invest", "grant"], ["cash", "invest", "grant"], ["capital", "invest", "capital"],
+  ["gpu credit", "gpu"], ["compute credit", "gpu"], ["gpu time", "gpu"],
+  ["first customer", "pilot"], ["venture capitalist", "vc"], ["entrepreneurship", "entrepreneur"], ["inventor", "invent"],
+  ["advice", "mentor"]]
+  .forEach(([typed, ...means]) => searchSame.set(typed, means.flatMap(w => searchSame.get(w) || [w])));
 const singular = w => w.length > 4 && w.endsWith("ies") ? w.slice(0, -3) + "y"
+  : /..(ch|sh|ss|x)es$/.test(w) ? w.slice(0, -2)
   : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
+const plural = one => /[^aeiou]y$/.test(one) ? one.slice(0, -1) + "ies" : one + "s";
+const searchForms = phrase => searchSame.get(phrase) || searchSame.get(singular(phrase));
+const inSet = (set, w) => set.has(w) || set.has(singular(w));
+// Every word the search can find, with the weight of the best field it is in, and every two words
+// that stand side by side, keyed by what they make when joined.
+const inPlainWords = w => inSet(SEARCH_SKIP, w) || SEARCH_VAGUE.has(singular(w));
+let searchVocab = null;
+function searchWords(){
+  if(searchVocab) return searchVocab;
+  const words = new Map(), pairs = new Map();
+  const add = (text, weight) => text.trim().split(" ").forEach((w, i, all) => {
+    words.set(w, Math.max(words.get(w) || 0, weight));
+    if(i && !inPlainWords(all[i - 1]) && !inPlainWords(w)) pairs.set(all[i - 1] + w, all[i - 1] + " " + w);
+  });
+  DATA.forEach(d => SEARCH_FIELDS.forEach(([field, weight]) => add(searchDoc(d)[field], weight)));
+  searchSame.forEach((forms, phrase) => add(phrase, 4));
+  return searchVocab = { words, pairs };
+}
+const isKnown = w => inSet(SEARCH_SKIP, w) || inSet(SEARCH_SOFT, w) || searchWords().pairs.has(w)
+  || [...searchWords().words.keys()].some(k => w.length < 3 ? k === w : k.startsWith(w) || k.startsWith(singular(w)));
+// How many slips turn one word into the other: a letter missing, added, or wrong, or two swapped.
+function slips(a, b){
+  const rows = [[...Array(b.length + 1).keys()]];
+  for(let i = 1; i <= a.length; i++){
+    rows[i] = [i];
+    for(let j = 1; j <= b.length; j++){
+      const same = a[i - 1] === b[j - 1] ? 0 : 1;
+      rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + same);
+      if(i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1);
+    }
+  }
+  return rows[a.length][b.length];
+}
+// A word no entry has is read as one the search knows, if that is a single slip away. Only words
+// the atlas is organized by count (names, places, tags, needs, categories, and the lists above),
+// and long ones from the descriptions. When every word did, "mental" was read as "metal", and 7 in
+// 100 everyday words as another; now about 1 in 100 are. The first letter has to
+// be right, and words under five letters are left alone. So are these, which are one slip from a
+// word here and mean something else. The page says what it read a word as.
+const SEARCH_REAL = new Set(("acton auction bolton cast commuter commuting companion corpus crop evacuation film " +
+  "finder flood guided hiking inventing inventory jones lighting liver margin maternal mayor mental organizer overnight paris perk " +
+  "pivot police processor redis server servo shoe smart sonos spacex speed sprint stimulation symbiotic tumor wafer").split(" "));
+const respelled = new Map();
+function respell(w){
+  if(w.length < 5 || /[0-9]/.test(w) || inSet(SEARCH_REAL, w) || isKnown(w)) return w;
+  if(!respelled.has(w)){
+    const { words } = searchWords(), near = k => k.length > 4 && Math.abs(k.length - w.length) < 2 && slips(w, k) === 1;
+    let best = { as: w, rank: 0 };
+    const weigh = (k, weight) => {
+      if(k[0] !== w[0]) return;
+      // the word itself before one of it or several of it, then the one that says most about an entry
+      const one = singular(k), many = plural(one), exact = near(k);
+      const as = exact ? k : near(one) ? one : w.endsWith("s") && near(many) ? (words.has(many) ? many : one) : null;
+      const rank = weight + (exact ? 10 : 0);
+      if(as && rank > best.rank) best = { as, rank };
+    };
+    words.forEach((weight, k) => { if(weight > 1 || k.length > 8) weigh(k, weight); });
+    SEARCH_SOFT.forEach(k => weigh(k, 2));
+    respelled.set(w, best.as);
+  }
+  return respelled.get(w);
+}
 // A query becomes terms: each a word or phrase, with the other ways to say it. A term's first
-// form identifies it, so "grant" and "non-dilutive" in one query count once.
+// form identifies it, so "grant" and "non-dilutive" in one query count once. A soft term can lift
+// an entry but isn't needed for a full match. `read` holds the words read as another, as pairs.
 function searchTerms(query){
-  const words = foldText(query).split(" ").filter(Boolean), terms = [], seen = new Set();
-  const add = (label, forms) => { if(!seen.has(forms[0])){ seen.add(forms[0]); terms.push({label, forms}); } };
+  const typed = foldText(query).split(" ").filter(Boolean), terms = [], seen = new Set(), read = [];
+  // Two words that make one the search knows: "health care", "lab central", "mass challenge".
+  const joins = (a, b) => b && (a + b).length > 5 && !inSet(SEARCH_SKIP, a) && !inSet(SEARCH_SKIP, b)
+    && (searchForms(a + b) || searchWords().words.has(a + b) || searchWords().words.has(singular(a + b)));
+  const words = typed.map((w, i) => {
+    if(joins(w, typed[i + 1]) || (i && joins(typed[i - 1], w))) return w;
+    const better = respell(w);
+    if(better !== w && !read.some(([was]) => was === w)) read.push([w, better]);
+    return better;
+  });
+  const add = (label, forms, soft = false, parts = null) => {
+    if(!seen.has(forms[0])){ seen.add(forms[0]); terms.push({ label, forms, soft, parts }); }
+  };
+  // a word, one and several of it, and the two words it is made of where an entry writes it as two
+  const spellings = w => {
+    const one = singular(w), two = w.length > 5 && (searchWords().pairs.get(one) || searchWords().pairs.get(w));
+    return [...new Set([one, w, /[^aeiou]y$/.test(one) && plural(one), two])].filter(Boolean);
+  };
+  const meaning = w => searchForms(w) || searchForms(searchWords().pairs.get(w) || w);
+  // "grants for startups" asks for grants
+  const forWhom = words.findIndex((w, i) => w === "for" && i && !inSet(SEARCH_SKIP, words[i - 1]) && !inSet(SEARCH_SOFT, words[i - 1]));
+  const isFor = (what, i) => ["startup", "founder"].includes(what) && forWhom >= 0 && forWhom < i;
   for(let i = 0; i < words.length; ){
-    const n = [3, 2, 1].find(n => { const p = words.slice(i, i + n).join(" "); return i + n <= words.length && (searchSame.has(p) || searchSame.has(singular(p))); });
+    const n = [3, 2, 1].find(n => i + n <= words.length && searchForms(words.slice(i, i + n).join(" ")));
     if(n){
-      const phrase = words.slice(i, i + n).join(" ");
-      add(phrase, searchSame.get(phrase) || searchSame.get(singular(phrase)));
+      const phrase = words.slice(i, i + n).join(" "), forms = searchForms(phrase);
+      add(phrase, forms, isFor(forms[0], i));
       i += n;
       continue;
     }
-    const w = words[i++], one = singular(w);
-    if(!SEARCH_SKIP.has(w)) add(w, one === w ? [w] : [one, w]);
+    const w = words[i], next = words[i + 1];
+    if(joins(w, next)){
+      // the word they make, or both of them anywhere: "mass ai" is MassAI's name, and the AI Hub's too
+      const forms = searchForms(w + next);
+      add(forms ? w + next : w + " " + next, forms || [...spellings(w + next), w + " " + next], false, !forms && [spellings(w), spellings(next)]);
+      i += 2;
+      continue;
+    }
+    // "talks" are events, and every entry is "in Massachusetts", though few say so
+    if(!SEARCH_SKIP.has(w)) add(w, meaning(w) || spellings(w), isFor(singular(w), i) || (w !== "talks" && inSet(SEARCH_SOFT, w))
+      || (words[i - 1] === "in" && (w === "massachusetts" || w === "mass")));
+    i++;
   }
   if(!terms.length) words.forEach(w => add(w, [w]));   // nothing but small words: look for them after all
-  const specific = terms.filter(t => !SEARCH_VAGUE.has(t.forms[0]));
-  return terms.length > 3 && specific.length ? Object.assign(specific, {sentence:true}) : terms;
+  // "startup accelerators" asks for accelerators, but "robotics startups" and "startups in Boston"
+  // for startups. In a longer question, what is true of most entries isn't needed for a match.
+  const vague = t => SEARCH_VAGUE.has(t.forms[0]), says = t => !t.soft && !vague(t), long = terms.length > 3 && terms.some(says);
+  terms.forEach((t, i) => {
+    if(vague(t) && (long || (["startup", "founder"].includes(t.forms[0]) && !t.label.endsWith("s") && terms.slice(i + 1).some(says)))) t.soft = true;
+  });
+  if(terms.every(t => t.soft)) terms.forEach(t => { t.soft = false; });
+  return { terms, read, typed: words.join(" ") };
 }
 // Each field is folded once, with a space at each end so a word's start can be found. A name, a
 // tag or an offer says more about an entry than a passing word in its description does. The place
@@ -1520,6 +1641,7 @@ function searchDoc(d){
   const pad = s => " " + foldText(s) + " ";
   searchDocs = searchDocs || Object.fromEntries(DATA.map(e => [e.id, {
     name: pad(e.name), place: pad(e.loc + " " + (e.town||"")), cat: pad(cLabel(e.cat)), text: pad(e.desc + " " + (e.why||"")),
+    called: [e.name.replace(/\(.*?\)/g, ""), e.name, e.id.replaceAll("-", " ")].map(foldText),
     // An entry marked statewide says so here, because its own text seldom uses the word:
     // until 2026-11 "statewide" found 2 of the 10 so marked.
     vocab: pad([...(e.tags||[]), ...(e.offers||[]).map(o => OFFERS_META[o].label), e.statewide ? "statewide" : ""].join(" ")),
@@ -1531,30 +1653,54 @@ function searchDoc(d){
 const hasForm = (text, form) => text.includes(" " + form + (form.length < 3 ? " " : ""));
 const termWeight = (d, term) => {
   const doc = searchDoc(d);
-  const field = SEARCH_FIELDS.find(([f]) => term.forms.some(form => hasForm(doc[f], form)));
-  return field ? field[1] : 0;
+  // its short name, which is often only in its id, counts as its name: "MLSC grants"
+  const short = doc.called[2].split(" ");
+  const best = forms => (SEARCH_FIELDS.find(([f]) => forms.some(form => hasForm(doc[f], form) || (f === "name" && short.includes(form)))) || ["", 0])[1];
+  return best(term.forms) || (term.parts ? Math.min(...term.parts.map(best)) : 0);
 };
-// Returns the entries of `list`, best first. `exact` says they match every term. A sentence
-// never will, and a pair of words may not, so then the closest entries come back instead:
-// a rare word counts for more than a common one, and those well behind the best are dropped.
-// `words` says which of the founder's words each entry matched on.
+// Whether the query is an entry's name, or its short one ("DIU"), or a name of two words or more
+// beside other words ("Boston Tech Week hackathon").
+function isNamed(d, typed){
+  const whole = typed.replaceAll(" ", "");
+  return searchDoc(d).called.some(name => name.replaceAll(" ", "") === whole || (name.includes(" ") && ` ${typed} `.includes(` ${name} `)));
+}
+// Returns the entries of `list`, best first. `exact` says they match every term. When none does, or
+// only a few match a long question (`few`), the closest entries come back too: a rare word counts
+// for more than a common one, those well behind the best are dropped, and those that match only a
+// word read as another come last. `words` says which of the founder's words each entry matched on.
+// An entry whose own name was typed comes first, and of two that match equally well, the one whose
+// name starts that way.
 function searchEntries(query, list = DATA){
-  const terms = searchTerms(query);
-  if(!terms.length) return { list, exact: true, words: {} };
+  const { terms, read, typed } = searchTerms(query);
+  if(!terms.length) return { list, exact: true, words: {}, read };
   const rarity = terms.map(t => { const n = DATA.filter(d => termWeight(d, t)).length; return n ? Math.log(1 + DATA.length / n) : 0; });
-  const scored = list.map(d => {
+  const needed = terms.filter(t => !t.soft).length, guesses = new Set(read.map(([, as]) => as));
+  const every = list.map(d => {
     let score = 0, met = 0;
-    const words = [];
+    const words = [], named = isNamed(d, typed);
+    let sure = named;
     terms.forEach((t, i) => {
       const w = termWeight(d, t);
-      if(w){ score += w * rarity[i]; met++; if(w > 1) words.push(t.label); }
+      if(t.soft ? w <= 1 : !w) return;
+      score += w * rarity[i];
+      if(t.soft) return;
+      met++;
+      if(w > 1) words.push(t.label);
+      if(!guesses.has(t.label)) sure = true;
     });
-    return { d, score, met, words };
-  }).filter(x => x.met).sort((a, b) => b.score - a.score || a.d.name.localeCompare(b.d.name));
-  const all = terms.sentence ? [] : scored.filter(x => x.met === terms.length);
-  const found = all.length ? all : scored.filter(x => x.score >= scored[0].score / 2).slice(0, 24);
-  return { list: found.map(x => x.d), exact: all.length > 0, words: Object.fromEntries(found.map(x => [x.d.id, x.words])) };
+    return { d, score, met, words, named, sure, starts: searchDoc(d).called[0].startsWith(typed) };
+  }).sort((a, b) => b.named - a.named || b.score - a.score || b.starts - a.starts || a.d.name.localeCompare(b.d.name));
+  // with nothing for the words that matter, the rest will do: "startup blockchain" shows startups
+  const scored = every.filter(every.some(x => x.met) ? x => x.met || x.named : x => x.score || x.named);
+  const all = scored.filter(x => x.met === needed), some = terms.length > 3 && all.length < 4 && !all.some(x => x.named);
+  const best = some => some.filter(x => x.named || x.score >= Math.max(...some.map(y => y.score)) / 2);
+  const found = all.length && !some ? scored.filter(x => x.named || x.met === needed)
+    : [...new Set([...scored.filter(x => x.named), ...all, ...best(scored.filter(x => x.sure)), ...best(scored.filter(x => !x.sure))])].slice(0, 24);
+  const exact = all.length > 0 && (!some || found.length === all.length);
+  return { list: found.map(x => x.d), exact, few: all.length > 0 && !exact, words: Object.fromEntries(found.map(x => [x.d.id, x.words])), read };
 }
+// What the page says when it read a word as another: Showing “robotics” for “robtics”.
+const readNote = read => read.length ? "Showing " + read.map(([typed, as]) => `“${as}” for “${typed}”`).join(", ") : "";
 
 /* ---------- html escaping (entry text is data, never markup) ---------- */
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
@@ -2008,26 +2154,32 @@ function buildCatBar(bar, shown, onToggle){
 }
 // The search boxes over the map and the galaxy, each a WAI-ARIA combobox: the results are a
 // listbox that the arrow keys move through and Enter picks from, as a click does, and Escape or
-// a click away closes it. Until 2026-11 only a mouse could pick a result. find(q) returns the
-// entries that match the lowercased query (the first eight are listed), pick(id) acts on the one
-// picked, and cleared(), if given, runs when the box is emptied. Returns close(), to shut the list.
-function searchBox(inp, res, prefix, find, pick, cleared){
+// a click away closes it. Until 2026-11 only a mouse could pick a result. It lists the
+// first eight entries the search finds, under a line that says which words it read as another, and
+// says that line or "No matches" to a screen reader too. pick(id) acts on the one picked, and
+// cleared(), if given, runs when the box is emptied. Returns close(), to shut the list.
+function searchBox(inp, res, prefix, pick, cleared){
   let active = -1;
   const opts = () => [...res.querySelectorAll('[role="option"][data-id]')];
+  const said = document.createElement("div");
+  said.className = "sr-only"; said.setAttribute("role", "status"); res.after(said);
+  const say = text => { if(said.textContent !== text) said.textContent = text; };
   function setActive(i){
     const o = opts(); active = i;
     o.forEach((el,k)=>el.setAttribute("aria-selected", String(k===i)));
     if(o[i]){ inp.setAttribute("aria-activedescendant", o[i].id); o[i].scrollIntoView({block:"nearest"}); }
     else inp.removeAttribute("aria-activedescendant");
   }
-  function close(){ res.classList.remove("open"); inp.setAttribute("aria-expanded", "false"); setActive(-1); }
+  function close(){ res.classList.remove("open"); inp.setAttribute("aria-expanded", "false"); setActive(-1); say(""); }
   function choose(id){ close(); inp.value = byId[id].name; pick(id); }
   inp.addEventListener("input", ()=>{
     const q = inp.value.trim().toLowerCase();
     if(!q){ close(); res.innerHTML=""; if(cleared) cleared(); return; }
-    res.innerHTML = find(q).slice(0,8).map(d=>
-      `<div role="option" id="${prefix}-${d.id}" data-id="${d.id}" aria-selected="false"><span class="lg-dot" style="color:${cColor(d.cat)};background:${cColor(d.cat)}"></span>${esc(d.name)}</div>`).join("")
-      || `<div role="option" aria-disabled="true" style="color:var(--muted)">No matches</div>`;
+    const { list, read } = searchEntries(q), note = list.length ? readNote(read) : "No matches";
+    say(note);
+    const line = note && `<div role="option" aria-disabled="true" style="color:var(--muted);cursor:default">${esc(note)}</div>`;
+    res.innerHTML = line + list.slice(0,8).map(d=>
+      `<div role="option" id="${prefix}-${d.id}" data-id="${d.id}" aria-selected="false"><span class="lg-dot" style="color:${cColor(d.cat)};background:${cColor(d.cat)}"></span>${esc(d.name)}</div>`).join("");
     res.classList.add("open"); inp.setAttribute("aria-expanded", "true"); setActive(-1);
     res.querySelectorAll("div[data-id]").forEach(el=>{
       el.addEventListener("click", ()=>choose(el.dataset.id));
@@ -2303,7 +2455,6 @@ function setMapTiles(){ if(!map) return; if(mapTiles) map.removeLayer(mapTiles);
 
   // search: a pick flies the map to the pin and opens its popup
   searchBox($("mapSearch"), $("mapResults"), "mapr",
-    q => searchEntries(q).list,
     id => {
       // the filters may be hiding this pin, and a hidden pin has no popup to open
       if(!mapEntries().list.includes(byId[id])) return openDrawer(id);
@@ -2721,7 +2872,6 @@ function gxFocusOn(id){
 (function initGxSearch(){
   const inp = $("gxSearch");
   const search = searchBox(inp, $("gxResults"), "gxr",
-    q => searchEntries(q).list,
     gxFocusOn, ()=>{ gxLocked = null; });
   document.addEventListener("keydown", e=>{
     if(e.key==="Escape" && gxLocked){ gxLocked = null; inp.value = ""; search.close(); if(gxTipHow==="touch") gxHideTip(); }
@@ -3090,7 +3240,7 @@ function renderCards(){
   if(found) list = found.list;
   const { list: meeting, band } = meetNeeds(list);
   list = meeting;
-  const relaxed = needsRelaxed(band), closest = found && !found.exact;
+  const relaxed = needsRelaxed(band), closest = found && !found.exact, read = found ? readNote(found.read) : "";
   // A search comes back best first, so the first sort says so while there is one.
   const sort=$("dirSort").value;
   $("dirSort").options[0].textContent = q ? "Sort: Best match" : "Sort: A → Z";
@@ -3099,7 +3249,7 @@ function renderCards(){
   else if(sort==="deadline") list.sort(byClosing);
   else if(!q) list.sort((a,b)=> a.name.localeCompare(b.name));
   $("dirCount").textContent = `${list.length} of ${DATA.length} organizations` + needsNote(band)
-    + (closest && list.length ? " · none match every word, closest first" : "");
+    + (closest && list.length ? ` · ${found.few ? "few" : "none"} match every word, closest first` : "") + (read ? " · " + read.replace("Showing", "showing") : "");
   document.querySelector(".dir-count-row .filter-clear").hidden = !(q || filtersOn());
   $("cards").innerHTML = list.map(d=>{
     const col=cColor(d.cat);
