@@ -4026,14 +4026,14 @@
   lat: 42.3741
   lng: -71.1167
   url: https://ai.hcs.harvard.edu
-  desc: Harvard undergrad AI community running speaker dinners, an AI bootcamp, fellowships and industry mixers.
+  desc: Harvard undergrad AI community running dinners with professors, a research fellowship and social mixers, plus an AI bootcamp for high school students.
   why: A second, distinct hub of Harvard AI talent alongside HUMIC — double the surface area for finding collaborators.
-  firstMove: Join its mailing list from its home page to hear about its events.
+  firstMove: Join its mailing list from its home page if you are at Harvard; otherwise, write to its board from the Contact page.
   tags: [Harvard]
   stages: [1]
   offers: [community, talent]
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: tufts-ai
   name: Tufts AI Society
   cat: student
@@ -4450,14 +4450,15 @@
   lat: 42.3573
   lng: -71.0582
   url: https://www.masscec.com
-  desc: The Commonwealth's quasi-public climatetech agency — non-dilutive Catalyst grants up to $75K, InnovateMass demonstration grants up to $350K and CriticalMass awards up to $1M, plus equity investments and pilot support.
-  why: If your AI touches grid, buildings or climate, this is non-dilutive money that funds a demonstration pilot with Massachusetts utilities and customers.
-  firstMove: Choose a program such as InnovateMass and apply through the online portal linked in its request for proposals.
+  desc: The Commonwealth's quasi-public climatetech agency — non-dilutive Catalyst grants up to $75K, InnovateMass demonstration grants up to $350K and CriticalMass awards up to $1M, plus pilot support. Its 2030 Fund invests in early-stage companies, typically $500K at first, through equity, SAFEs or convertible notes.
+  why: If your AI touches grid, buildings or climate, the grants are non-dilutive money for a prototype, a demonstration pilot with a customer such as a utility, or a commercial deployment. The 2030 Fund usually takes a stake, and requires a significant presence in Massachusetts, now or once it invests.
+  firstMove: Apply for a grant such as InnovateMass through the portal in its request for proposals, or to the 2030 Fund for an investment.
   tags: [climate]
   stages: [2, 4]
   offers: [grants, customers, funding]
-  applyNote: 'InnovateMass: Jan 5 to April 13, 2027'
-  applyUrl: https://www.masscec.com/program/innovatemass
+  applyBy: rolling
+  applyNote: 'Equity fund. InnovateMass: Jan 5–Apr 13'
+  applyUrl: https://www.masscec.com/program/2030-fund
   added: 2026-08
   lastVerified: 2026-10
 - id: mlsc
