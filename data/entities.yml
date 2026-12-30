@@ -3045,14 +3045,14 @@
   lat: 42.3455
   lng: -71.0368
   url: https://www.massrobotics.org
-  desc: 'The world''s largest independent robotics innovation hub: shared labs, test space and corporate partners for robotics & physical-AI startups.'
+  desc: 'The world''s largest independent robotics innovation hub: shared labs, test space and corporate partners for robotics & physical-AI startups. Its Healthcare Robotics Startup Catalyst (seed to Series C, no fee or equity) offers mentors from firms such as Festo and Intel. Cohort 6 (applications due December 31, 2026) runs mostly online from February 2027, with a required showcase in Boston in June.'
   why: Embodied-AI founders get equipment, space and intros that nowhere else in the US concentrates this densely. Residents also get credits for cloud services. Its women's group, run with the Boston chapter of Women in Robotics, held four meet-ups in 2025, and a form on its site signs you up. Its virtual Physical AI Fellowship with AWS and NVIDIA, on its third cohort from April 5 to June 11, 2027, gives up to $200K in AWS credits, weekly time with AWS experts and NVIDIA support. It is for launched products with institutional or strategic backing, at companies that already use AWS.
   firstMove: 'Apply on its site: to become a resident, with fees by company size and space, or for the Physical AI Fellowship while it is open.'
   facts: [[Equity, 0% — nonprofit innovation hub], [Focus, Robotics and physical AI], [Terms, 'Paid monthly residency; shared labs, test space']]
   tags: [robotics, lab space]
   stages: [3]
   links: [masstech, nvidia-bos, amazon-sea]
-  offers: [space, customers, community, compute]
+  offers: [space, mentorship, customers, community, compute]
   applyBy: '2027-01-29'
   applyNote: Spring 2027 Physical AI Fellowship
   applyUrl: https://www.massrobotics.org/physical-ai-fellowship-supported-by-aws-nvidia-and-massrobotics/
@@ -4310,8 +4310,8 @@
   lng: -71.0838
   url: https://www.roboticssummit.com/
   desc: Two-day technical conference and expo for people who design and build robots, from The Robot Report, with MassRobotics as its strategic partner. The 2027 edition is June 2 to 3 at the Hynes Convention Center. Artificial intelligence is one of its six conference tracks. The 2026 edition included a Physical AI Showcase and a MassRobotics showcase of healthcare robotics startups.
-  why: Robotics engineers, suppliers and buyers in one hall for two days, so a robotics founder can meet customers, recruit and see the competition. Speakers attend free with two guests, and the call for 2027 presentations is open until Dec. 30, 2026. Prices and registration for 2027 are not posted yet. In 2026 a conference pass ran from $795 to $1,195, and an expo-only pass from $125.
-  firstMove: Submit a talk through its call for presentations; speakers attend free.
+  why: Robotics engineers, suppliers and buyers in one hall for two days, so a robotics founder can meet customers, recruit and see the competition. Registration for 2027 is open. A full conference pass for founders and executives costs $1,095 to $1,495 and an expo-only pass $325 or $375, cheapest through February 1, 2027. Engineers and students pay less, and speakers attend free with two guests.
+  firstMove: Register on its site; passes cost less the earlier you buy, and engineers and students pay less.
   tags: [events, robotics, industrial]
   stages: [3, 5]
   links: [massrobotics]
@@ -4451,8 +4451,8 @@
   lat: 42.3573
   lng: -71.0582
   url: https://www.masscec.com
-  desc: The Commonwealth's quasi-public climatetech agency — non-dilutive Catalyst grants up to $75K, InnovateMass demonstration grants up to $350K and CriticalMass awards up to $1M, plus pilot support. Its 2030 Fund invests in early-stage companies, typically $500K at first, through equity, SAFEs or convertible notes.
-  why: If your AI touches grid, buildings or climate, the grants are non-dilutive money for a prototype, a demonstration pilot with a customer such as a utility, or a commercial deployment. The 2030 Fund usually takes a stake, and requires a significant presence in Massachusetts, now or once it invests.
+  desc: The Commonwealth's quasi-public climatetech agency — non-dilutive Catalyst grants up to $75K and InnovateMass demonstration grants up to $350K, plus pilot support. Its CriticalMass awards, up to $1M, are closed for fiscal year 2027. Its 2030 Fund invests in early-stage companies, typically $500K at first, through equity, SAFEs or convertible notes.
+  why: If your AI touches grid, buildings or climate, the Catalyst and InnovateMass grants are non-dilutive money for a prototype or a demonstration pilot with a customer such as a utility. CriticalMass pays for a commercial deployment, but in its last round MassCEC also got the right to buy shares worth 10% of the grant. The 2030 Fund usually takes a stake, and requires a significant presence in Massachusetts, now or once it invests.
   firstMove: Apply for a grant such as InnovateMass through the portal in its request for proposals, or to the 2030 Fund for an investment.
   tags: [climate]
   stages: [2, 4]
@@ -4461,7 +4461,7 @@
   applyNote: 'Equity fund. InnovateMass: Jan 5–Apr 13'
   applyUrl: https://www.masscec.com/program/2030-fund
   added: 2026-08
-  lastVerified: 2026-10
+  lastVerified: 2026-12
 - id: mlsc
   name: Massachusetts Life Sciences Center
   cat: gov
