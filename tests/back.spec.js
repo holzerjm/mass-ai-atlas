@@ -16,6 +16,12 @@ const arrive = async (page, path = "#directory") => {
 const isOpen = page => page.evaluate(() => { const el = openDialogEl(); return el && el.id; });
 const steps = page => page.evaluate(() => history.length);
 const param = (page, name) => new URL(page.url()).searchParams.get(name);
+// Until the page has stayed in one place for half a second.
+const still = page => page.waitForFunction(() => {
+  const now = performance.now();
+  if(scrollY !== window.stillAt){ stillAt = scrollY; window.stillFrom = now; }
+  return now - stillFrom > 500;
+}, null, { polling: 50 });
 const expectLeft = page => expect(page).toHaveURL(/\/credits\/$/);
 
 // Everything that opens over the page, opened from the page.
@@ -339,13 +345,16 @@ for(const [how, close] of [["Back", page => page.goBack()], ["the ✕", page => 
     await page.reload();
     await waitForApp(page);
     if(browserName === "chromium") await expect.poll(async () => Math.abs(await y() - 200)).toBeLessThan(5);
-    await page.waitForFunction(() => new Promise(r => { const y = scrollY; setTimeout(() => r(scrollY === y), 150); }));   // the last of the glide
+    await still(page);   // the last of the glide
     await to(1000);
+    await still(page);   // WebKit moves the page along with a part above that changes height as it loads
+    const here = await y();
+    expect(here).toBeGreaterThan(900);
     await page.evaluate(id => openDrawer(id), a);
     await close(page);
     await expect.poll(() => page.evaluate(() => history.state)).toBeNull();
     await page.waitForTimeout(700);   // as long as a glide
-    expect(await y()).toBe(1000);
+    expect(await y()).toBe(here);
   });
 
 // Now and then Chromium has made that move before it says there was a step. This does it every time.
