@@ -102,6 +102,7 @@ test("a word matches at the start of a word, and a short word only as a whole wo
 test("a founder's sentence finds the closest entries, and says that is what they are", async ({ page }) => {
   await search(page, "Six of us, seed-stage robotics. What we actually need is GPU time and a lab bench we can leave hardware on overnight.");
   await expect(page.locator("#dirCount")).toContainText("none match every word, closest first");
+  await expect(page.locator("#dirCount")).not.toContainText("showing");   // nothing here is misspelled
   expect(await shownIds(page)).toContain(byId.massrobotics.name);
   await expect(page.locator("#dirSort option").first()).toHaveText("Sort: Best match");
   await expect(page.locator("#cards .card .match-tag").first()).toBeVisible();
@@ -118,6 +119,100 @@ test("a word nothing matches finds nothing, and clearing brings everything back"
   await expect(page.locator("#dirSearch")).toHaveValue("");
   await expect(page.locator("#cards .card")).toHaveCount(DATA.length);
   await expect(page.locator(".dir-count-row .filter-clear")).toBeHidden();
+});
+
+// Every word had to match, "find" and "firms" among them: until 2026-12 "find funding" showed one
+// entry, an AI company and no funder at all, and "vc firms" 23 of the 56 that "vc" does.
+test("words for what someone is doing don't rule an entry out", async ({ page }) => {
+  for(const [asked, meant] of [["find funding", "funding"], ["raise money", "funding"], ["apply for grants", "grants"],
+    ["rent lab space", "lab space"], ["join a community", "community"], ["vc firms", "vc"], ["startup accelerators", "accelerators"]]){
+    await search(page, meant);
+    const names = (await shownIds(page)).sort();
+    expect(names.length, `"${meant}" finds too little to prove anything`).toBeGreaterThan(5);
+    await search(page, asked);
+    expect((await shownIds(page)).sort(), `"${asked}" finds what "${meant}" does`).toEqual(names);
+    await expect(page.locator("#dirCount")).not.toContainText("closest");
+  }
+});
+
+// Until 2026-12 "health care" found 4 entries and "healthcare" 29, and "lab central" missed LabCentral.
+test("a word finds the same entries written as one word or as two", async ({ page }) => {
+  for(const [two, one] of [["health care", "healthcare"], ["deep tech", "deeptech"], ["life sciences", "lifesciences"]]){
+    await search(page, two);
+    const names = (await shownIds(page)).sort();
+    expect(names.length, `"${two}" finds nothing, so this proves nothing`).toBeGreaterThan(0);
+    await search(page, one);
+    expect((await shownIds(page)).sort(), `"${one}" finds what "${two}" does`).toEqual(names);
+  }
+  for(const [typed, id] of [["lab central", "labcentral"], ["tech stars", "techstars"], ["mass challenge", "masschallenge"]]){
+    await search(page, typed);
+    expect((await shownIds(page))[0], `"${typed}" finds it first`).toBe(byId[id].name);
+  }
+  // "mass" and "ai" make MassAI's name, and must still find the AI Hub, which has them apart
+  await search(page, "mass ai hub");
+  expect((await shownIds(page))[0]).toBe(byId.aihub.name);
+});
+
+// Most slips of one letter found nothing until 2026-12. Now the closest word is searched for instead,
+// and the page says which. A word that isn't a slip has to stay as it is, or "police" finds "policy".
+test("a slip in a word still finds it, and the page says what it searched for", async ({ page }) => {
+  const count = page.locator("#dirCount");
+  for(const [typed, meant] of [["robtics", "robotics"], ["accelarator", "accelerator"], ["investers", "investors"], ["bosotn", "boston"]]){
+    await search(page, meant);
+    const names = await shownIds(page);
+    await expect(count).not.toContainText("showing");
+    await search(page, typed);
+    expect(await shownIds(page), `"${typed}" finds what "${meant}" does`).toEqual(names);
+    await expect(count).toContainText(`showing “${meant}” for “${typed}”`);
+  }
+  for(const word of ["police", "mental", "tumor", "inventors", "Acton", "Bolton"]){
+    expect(await page.evaluate(w => searchEntries(w).read, word), `"${word}" is a word of its own`).toEqual([]);
+  }
+});
+
+// "startup" describes the word after it, but "startups in Boston" asks for startups. A longer
+// question has words few entries say, "Massachusetts" among them, and must not come down to the one
+// or two that happen to say them all: those come first, and the closest follow.
+test("a question keeps the word it is about, and a long one doesn't end in one or two chance matches", async ({ page }) => {
+  await search(page, "Boston");
+  const all = (await shownIds(page)).length;
+  await search(page, "startups in Boston");
+  const startups = (await shownIds(page)).length;
+  expect(startups).toBeGreaterThan(0);
+  expect(startups).toBeLessThan(all);
+  await search(page, "support for climate startups in Massachusetts");
+  const names = await shownIds(page);
+  for(const id of ["greentown", "masscec"]) expect(names).toContain(byId[id].name);
+  // only one entry matches every word of this today, so the closest follow it, and the count says so
+  await search(page, "startup competition prize money");
+  expect((await shownIds(page)).length).toBeGreaterThan(3);
+  const { exact } = await page.evaluate(() => searchEntries("startup competition prize money"));
+  if(!exact) await expect(page.locator("#dirCount")).toContainText(/(few|none) match every word, closest first/);
+});
+
+test("an organization's own name finds it first", async ({ page }) => {
+  const missed = await page.evaluate(() => DATA.map(d => [d.name, searchEntries(d.name).list[0]?.name]).filter(([name, first]) => first !== name));
+  expect(missed).toEqual([]);
+  // and beside another word, by its full name or its short one
+  for(const [typed, id] of [["Boston Tech Week hackathon", "techweek"], ["MLSC grants", "mlsc"], ["DIU", "diu"]]){
+    await search(page, typed);
+    expect((await shownIds(page))[0], `"${typed}" finds it first`).toBe(byId[id].name);
+  }
+});
+
+// The note is a row of the list, but not a result: the arrow keys and Enter must pass over it.
+test("the map's and the galaxy's boxes say what they searched for, and Enter still picks the first result", async ({ page }) => {
+  for(const [view, box, list] of [["map", "#mapSearch", "#mapResults"], ["galaxy", "#gxSearch", "#gxResults"]]){
+    await page.locator(`.tab[data-view="${view}"]`).click();
+    await page.locator(box).fill("masschalenge");
+    await expect(page.locator(`${list} [role="option"]`).first()).toHaveText("Showing “masschallenge” for “masschalenge”");
+    await expect(page.locator(`${list} ~ [role="status"]`)).toHaveText("Showing “masschallenge” for “masschalenge”");
+    await expect(page.locator(`${list} [data-id]`).first()).toHaveText(byId.masschallenge.name);
+    await page.locator(box).press("ArrowDown");
+    await expect(page.locator(`${list} [aria-selected="true"]`)).toHaveText(byId.masschallenge.name);
+    await page.locator(box).press("Enter");
+    await expect(page.locator(box)).toHaveValue(byId.masschallenge.name);
+  }
 });
 
 test("the map's and the galaxy's searches use the same words", async ({ page }) => {

@@ -10,6 +10,11 @@
 #
 # A copy of this template should replace this list, or set it to [].
 
+- date: 2026-12-30
+  title: Search that understands more
+  text: Search now finds the same organizations for “find funding” as for “funding”, and for “health care” as for “healthcare”. A small typo works too, and the page tells you what it searched for.
+  try: '#directory'
+
 - date: 2026-12-29
   title: Back closes what you opened
   text: Your browser's Back button now closes an organization's panel, a checklist, or your shortlist, and keeps you in the atlas. The buttons to apply, visit the website, and save are now near the top of each panel.

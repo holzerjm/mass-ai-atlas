@@ -17,7 +17,7 @@ MA AI Hub, Red Hat & IBM).
 - 🗺️ **Map** — every VC, lab, accelerator and community pinned across Massachusetts
 - ✨ **Galaxy** — an animated network of how the ecosystem connects (spinouts, funds, hosts)
 - 🧭 **Founder Journey** — from first spark to scale: hand-written pathways, with an ordered list of what to do next and why, which you can open as a checklist to print or share
-- 📇 **Directory** — search in your own words or by city, with category, need, stage, and date-added filters
+- 📇 **Directory** — search in your own words or by city, typos forgiven, with category, need, stage, and date-added filters
 
 The [What's new page](https://the-open-accelerator.com/ecosystem/updates/) lists recent features,
 with a link to try each one, and new organizations by month. [How the atlas is doing](https://the-open-accelerator.com/ecosystem/kpis/)
