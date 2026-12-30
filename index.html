@@ -1810,9 +1810,11 @@ function addStep(what, id = ""){
   try{ history[currentStep() ? "replaceState" : "pushState"]({ atlas:lastOpened }, ""); }catch(e){}
 }
 window.addEventListener("pagehide", ()=>{ history.scrollRestoration = "auto"; });
-// That isn't enough after a reload: on the first step, Chromium goes to an older place all the
-// same, in a glide, or in a jump made before it says there was a step. So the page is held at the
-// place it had before the step.
+// That isn't enough in Chromium: on a step, most often the first after a reload, it can go to an
+// older place all the same, in a glide, or in a jump made before it says there was a step. So there
+// the page is held at the place it had before the step. Safari stays put, and hears of a scroll so
+// late that holding the page could undo the reader's own. Only Chromium has userAgentData.
+const stepsMoveThePage = "userAgentData" in navigator;
 let place = 0;
 window.addEventListener("scroll", ()=>{ place = scrollY; }, {passive:true});
 // Closing with ✕ or Escape goes back off the step, so that the next Back isn't wasted. It waits
@@ -1842,7 +1844,7 @@ window.addEventListener("popstate", e=>{
   const own = steppingBack;
   if(!own && !currentStep() && !openDialogEl() && !pendingChecklist) return;   // someone edited the end of the address
   steppingBack = null;
-  jumpAgain(own || (heldJump = { y: place, frames: 3 }));
+  if(stepsMoveThePage) jumpAgain(own || (heldJump = { y: place, frames: 3 }));
   // A reload was still to open the checklist again, on the step just left. One that a link asked
   // for is in the page's own address, and still comes.
   if(!currentStep() && !new URLSearchParams(location.search).has("checklist")) pendingChecklist = "";
