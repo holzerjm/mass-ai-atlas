@@ -8,7 +8,7 @@
 
 The living map of Massachusetts' AI ecosystem — built by the community for the community and founders, presented by
 [The Open Accelerator](https://the-open-accelerator.com) (an initiative between the
-MA AI Hub, Red Hat & IBM).
+MA AI Hub, Red Hat & IBM Ventures).
 
 [![A 29-second tour: searching the Map over the Boston area, an entry's drawer with the places to meet nearby, the Map filtered to what a founder needs, the Galaxy of connections, the Founder Journey, a pathway opened as a checklist with each organization's first move, and the Directory answering a founder's sentence](docs/demo.gif)](https://the-open-accelerator.com/ecosystem/)
 

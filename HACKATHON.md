@@ -230,5 +230,5 @@ real organization, and `lastVerified` means a person checked it.
 
 ---
 
-*Mass AI Atlas — The Open Accelerator, with Red Hat, the Massachusetts AI Hub, and IBM.
+*Mass AI Atlas — The Open Accelerator, with Red Hat, the Massachusetts AI Hub, and IBM Ventures.
 Dataset CC BY 4.0, code MIT.*

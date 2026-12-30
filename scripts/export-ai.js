@@ -83,7 +83,7 @@ const text = [
   "# Mass AI Atlas: compact data",
   "Organizations in Massachusetts' AI ecosystem, what each one offers a founder, and hand-written pathways through the founder stages.",
   `Source: ${SITE} (full data: ${SITE}atlas.json)`,
-  "Presented by The Open Accelerator, an initiative between the MA AI Hub, Red Hat, and IBM. Nobody pays to appear here.",
+  "Presented by The Open Accelerator, an initiative between the MA AI Hub, Red Hat, and IBM Ventures. Nobody pays to appear here.",
   "License: CC BY 4.0. Credit: Mass AI Atlas, The Open Accelerator.",
   `Generated ${TODAY}. ${DATA.length} organizations and ${PATHWAYS.length} pathways. The last line of this file is "${LAST_LINE}".`,
   "",
