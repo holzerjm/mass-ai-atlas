@@ -35,10 +35,13 @@ detail. The design brief was: *same domain, far more engaging and useful.*
 
 A detail **drawer** is shared by all views: description, "your first move" where the entry
 has one (`firstMove`: the first thing a founder does to get in, from the organization's own
-page; pathways and the shortlist show it too), "why it matters for founders",
-tags, stages, connected entries, website link, "show on map", **places to meet** (cafés,
+page; pathways and the shortlist show it too), whether applications are open, the Apply,
+website, Save and Copy link buttons, "why it matters for founders",
+tags, stages, connected entries, "show on map", **places to meet** (cafés,
 quick bites and quieter options within ~450 m, read from the basemap's OpenStreetMap
-points of interest on demand), and a **🚩 Flag** button.
+points of interest on demand), and a **🚩 Flag** button. The browser's Back button closes it, and
+the shortlist, a checklist, Compare and Ask your own AI: they share one step in the browser's
+history (`addStep()` in `index.html`), and everything else in the address changes in place.
 
 **3D Lenses** (`atlas3d.html`) is a page of its own, linked from the corner of the map: a
 tiltable map that shows how complete the atlas's record of each entry is ("atlas confidence",

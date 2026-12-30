@@ -377,7 +377,7 @@ button.chip{font-family:inherit;color:inherit;line-height:inherit;text-align:inh
 .dr-body p{font-size:14px;line-height:1.65;color:#c4cdf0;margin-bottom:16px}
 .dr-why{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cc,#60a5fa);border-radius:10px;padding:13px 15px;margin-bottom:18px}
 .dr-why b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#9fb4ff;margin-bottom:5px}
-/* what to do first, said once and near the top: the panel's buttons are at its foot. A rule and
+/* what to do first, said once and near the top, with the panel's main buttons under it. A rule and
    no box, so it doesn't read as a second "why" */
 .dr-move{border-left:3px solid var(--gold-ink);padding:1px 0 1px 14px;margin-bottom:18px}
 .dr-move b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--gold-ink);margin-bottom:4px}
@@ -517,13 +517,17 @@ html:not(.dark) .apply-tag{color:#166534;border-color:rgba(21,128,61,.35)}   /* 
 .stale-tag{color:#fbbf24;border-color:rgba(251,191,36,.4)}
 /* Light chrome: amber #fbbf24 washes out on white panels — darken it there (icon + text still carry the meaning). */
 html:not(.dark) .dr-verified.stale,html:not(.dark) .stale-tag{color:#b45309;border-color:rgba(180,83,9,.35)}
-.dr-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
+.dr-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 20px}
+.dr-foot{margin:10px 0 0}
+/* Compare's bar sits over the foot of the panel here, where Show on map and Flag are */
+@media(max-width:1023px){ body.comparing .dr-body{padding-bottom:84px} }
 .btn{appearance:none;border:none;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
 .btn-pri{background:linear-gradient(90deg,#ffd54f,#ffc600);color:#000}
 .btn-sec{background:var(--panel);border:1px solid var(--line);color:var(--text)}
 .btn:hover{filter:brightness(1.12)}
 .overlay{position:fixed;inset:0;background:rgba(4,6,14,.5);z-index:1900;opacity:0;pointer-events:none;transition:.25s}
 .overlay.on{opacity:1;pointer-events:auto}
+.swiped .drawer,.swiped .overlay{transition:none}
 
 /* ---------- FOOTER ---------- */
 .footer{border-top:1px solid var(--line);padding:30px 28px 44px;color:var(--muted);font-size:12.5px;line-height:1.6}
@@ -1662,13 +1666,22 @@ function openDrawer(id){
   let html = `<p>${esc(d.desc)}</p>`;
   // The first thing to do, from the organization's own page, where it has been written down.
   if(d.firstMove) html += `<div class="dr-move"><b>Your first move</b><div>${esc(d.firstMove)}</div></div>`;
-  if(d.why) html += `<div class="dr-why" style="--cc:${col}"><b>Why it matters for founders</b><div>${esc(d.why)}</div></div>`;
   // Its pin is one place, and what it offers reaches the whole state: say so before anyone rules it out as too far.
   if(d.statewide) html += `<div class="dr-state">🗺 Serves all of Massachusetts</div>`;
   if(applyOpen(d)) html += `<div class="dr-apply">⏳ Applications open — ${d.applyBy==="rolling" ? "rolling" : "apply by " + fmtDeadline(d.applyBy)}${d.applyNote ? " · " + esc(d.applyNote) : ""}</div>`;
   else if(applyClosed(d)) html += `<div class="dr-apply dr-closed">⏸ Applications closed · ${esc(d.applyNote)}${d.applyUrl ? ` — <a href="${esc(d.applyUrl)}" target="_blank" rel="noopener">how to apply ↗</a>` : ""}</div>`;
   else if(takesPitches(d)) html += `<div class="dr-apply dr-pitch">📨 Takes pitches — <a href="${esc(d.applyUrl)}" target="_blank" rel="noopener">how to pitch ↗</a></div>`;
   if(eventHosts[d.id]) html += `<div class="dr-apply dr-event">🎟 Hosting: ${esc(eventHosts[d.id].title)} — <a href="events/" target="_blank" rel="noopener">all events</a></div>`;
+  // What someone came to press sits with the lines that say whether to. At the foot of the panel,
+  // where it was until 2026-12, Apply was off a phone's screen on 25 of the 26 panels that had it.
+  const applyNow = applyOpen(d) && d.applyUrl;
+  html += `<div class="dr-actions">
+    ${applyNow ? `<a class="btn btn-pri" href="${esc(d.applyUrl)}" target="_blank" rel="noopener">Apply ↗</a>` : ""}
+    <a class="btn ${applyNow ? "btn-sec" : "btn-pri"}" href="${esc(d.url)}" target="_blank" rel="noopener">Visit website ↗</a>
+    <button class="btn btn-sec" onclick="toggleStar('${d.id}');openDrawer('${d.id}')" title="Save to your shortlist">${starSet.has(d.id)?"★ Saved":"☆ Save"}</button>
+    <button class="btn btn-sec" onclick="copyLink(this)" title="Copy a shareable link to this entry">🔗 Copy link</button>
+  </div>`;
+  if(d.why) html += `<div class="dr-why" style="--cc:${col}"><b>Why it matters for founders</b><div>${esc(d.why)}</div></div>`;
   if(d.offers && d.offers.length) html += `<div class="dr-sec">What founders get</div><div class="chips">` +
     d.offers.map(o=>OFFERS_META[o]).filter(Boolean).map(m=>`<span class="tag offer-tag">${m.icon} ${m.label}</span>`).join(" ") + `</div>`;
   if(d.facts && d.facts.length) html += `<div class="dr-sec">At a glance</div><table class="dr-facts">` +
@@ -1694,13 +1707,8 @@ function openDrawer(id){
     : `<div class="dr-verified">✓ ${fmtVerified(d.lastVerified)}</div>`;
   // an entry from the month the record began was on the map already, so "or earlier"
   if(d.added) html += `<div class="dr-added">Added ${fmtMonth(d.added)}${wasAdded(d) ? "" : " or earlier"}</div>`;
-  const applyNow = applyOpen(d) && d.applyUrl;
-  html += `<div class="dr-actions">
-    ${applyNow ? `<a class="btn btn-pri" href="${esc(d.applyUrl)}" target="_blank" rel="noopener">Apply ↗</a>` : ""}
-    <a class="btn ${applyNow ? "btn-sec" : "btn-pri"}" href="${esc(d.url)}" target="_blank" rel="noopener">Visit website ↗</a>
+  html += `<div class="dr-actions dr-foot">
     <button class="btn btn-sec" onclick="goToMap('${d.id}')">Show on map</button>
-    <button class="btn btn-sec" onclick="toggleStar('${d.id}');openDrawer('${d.id}')" title="Save to your shortlist">${starSet.has(d.id)?"★ Saved":"☆ Save"}</button>
-    <button class="btn btn-sec" onclick="copyLink(this)" title="Copy a shareable link to this entry">🔗 Copy link</button>
     <button class="btn btn-sec" onclick="flagEntry('${d.id}')" title="Report this entry as outdated, miscategorized, or no longer active">🚩 Flag</button>
   </div>`;
   $("drBody").innerHTML = html;
@@ -1708,7 +1716,11 @@ function openDrawer(id){
   $("drawer").inert = false;
   $("drawer").classList.add("open");
   $("overlay").classList.add("on");
-  drawerId = d.id;
+  if(drawerId !== d.id){   // ☆ Save redraws the panel it is in, which stays where it was
+    drawerId = d.id;
+    $("drBody").scrollTop = 0;   // it kept the last panel's place, and opened part-way down
+    addStep("entry", d.id);
+  }
   updateURL();
   dialogOpened($("drawer"), again);
 }
@@ -1733,10 +1745,14 @@ $("overlay").addEventListener("click", closeDrawer);
 // walked the page behind the panel instead of its contents.
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
 let focusReturn = null;
+// The one on top: Compare can open over a panel, from its bar at the foot of the window.
 function openDialogEl(){
-  if($("drawer").classList.contains("open")) return $("drawer");
   for(const id of ["askModal","compareModal","shortlistModal"]) if($(id).style.display === "flex") return $(id);
-  return null;
+  return $("drawer").classList.contains("open") ? $("drawer") : null;
+}
+function closeTopDialog(){
+  const close = { askModal:closeAsk, compareModal:closeCompare, shortlistModal:closeShortlist };
+  (close[openDialogEl()?.id] || closeDrawer)();
 }
 // `again`: the dialog was already open, and is being redrawn from inside (the drawer's
 // "Connected to" entries and ☆ Save). It keeps its first return point. By now the redraw has
@@ -1750,6 +1766,7 @@ function dialogOpened(el, again){
 function dialogClosed(){
   const back = focusReturn; focusReturn = null;
   if(back && document.contains(back) && back.focus) back.focus();
+  leaveStep();
 }
 document.addEventListener("keydown", e=>{
   if(e.key !== "Tab") return;
@@ -1762,11 +1779,85 @@ document.addEventListener("keydown", e=>{
 });
 // Escape closes whatever is actually on top, not always the drawer.
 document.addEventListener("keydown", e=>{
-  if(e.key !== "Escape") return;
-  if($("askModal").style.display === "flex") closeAsk();
-  else if($("compareModal").style.display === "flex") closeCompare();
-  else if($("shortlistModal").style.display === "flex") closeShortlist();
-  else closeDrawer();
+  if(e.key === "Escape") closeTopDialog();
+});
+
+/* ---------- the browser's Back button ---------- */
+// Back closes what is open over the page: an organization's panel, the shortlist or a checklist,
+// Compare, or Ask your own AI. Until 2026-12 none of them was a step in the browser's history, so
+// Back, which is how a phone gets out of a panel, left the atlas.
+//
+// They share one step, however many organizations someone follows from inside a panel, so one Back
+// always brings the page back. history.state says what was open on the step, for Forward to open
+// again. What a link opens as the page loads gets no step: it is where someone came in, and Back
+// returns them to the page that sent them.
+const REOPEN = { entry:openDrawer, checklist:openChecklist, compare:openCompare, ask:openAsk,
+  shortlist: shared=>{ sharedList = shared || null; openShortlist(); } };
+const currentStep = () => history.state && history.state.atlas;   // e.g. ["entry", "csail"]
+let lastOpened = null, arriving = false, steppingBack = null;
+function onArrival(open){ arriving = true; try{ open(); } finally { arriving = false; } }
+function addStep(what, id = ""){
+  lastOpened = [what, id];
+  place = scrollY;   // a tab's jump to the top can be waiting for its scroll event
+  if(arriving && !currentStep()) return;
+  // Moving between two steps, a browser scrolls the page to where it was when it left the one it
+  // goes to. The page can have moved since, and Show on map moves it, so these steps ask for no
+  // scrolling. A reload, or coming back from another page, should still keep the reader's place,
+  // so the browser gets it back as the page goes away.
+  history.scrollRestoration = "manual";
+  // For a panel or a checklist, updateURL() changes the address next. A browser refuses a run of
+  // too many of these calls; Back then does what it did before.
+  try{ history[currentStep() ? "replaceState" : "pushState"]({ atlas:lastOpened }, ""); }catch(e){}
+}
+window.addEventListener("pagehide", ()=>{ history.scrollRestoration = "auto"; });
+// That isn't enough in Chromium: on a step, most often the first after a reload, it can go to an
+// older place all the same, in a glide, or in a jump made before it says there was a step. So there
+// the page is held at the place it had before the step. Safari stays put, and hears of a scroll so
+// late that holding the page could undo the reader's own. Only Chromium has userAgentData.
+const stepsMoveThePage = "userAgentData" in navigator;
+let place = 0;
+window.addEventListener("scroll", ()=>{ place = scrollY; }, {passive:true});
+// Closing with ✕ or Escape goes back off the step, so that the next Back isn't wasted. It waits
+// for the click to finish: a row of the shortlist closes it and opens a panel in one go.
+function leaveStep(){
+  queueMicrotask(()=>{
+    if(steppingBack || !currentStep()) return;
+    const still = openDialogEl();
+    if(still === $("drawer")) addStep("entry", drawerId);   // Compare closed over a panel: the step is the panel's again
+    if(still) return;
+    steppingBack = heldJump = { y: scrollY, frames: 3 };   // a newer move, such as Show on map's, takes over from it
+    history.back();
+  });
+}
+// A reload keeps the step, and what was open on it can be gone. Leaving the step while the browser
+// is still bringing the reader's place back can cut that short, so this waits for a still second.
+function leaveStepAfterLoad(){
+  const y = scrollY;
+  setTimeout(()=> scrollY === y ? leaveStep() : leaveStepAfterLoad(), 1000);
+}
+window.addEventListener("popstate", e=>{
+  // A swipe has shown the page sliding back already, so the panel doesn't slide away a second time.
+  if(e.hasUAVisualTransition){
+    document.body.classList.add("swiped");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove("swiped")));
+  }
+  const own = steppingBack;
+  if(!own && !currentStep() && !openDialogEl() && !pendingChecklist) return;   // someone edited the end of the address
+  steppingBack = null;
+  if(stepsMoveThePage) jumpAgain(own || (heldJump = { y: place, frames: 3 }));
+  // A reload was still to open the checklist again, on the step just left. One that a link asked
+  // for is in the page's own address, and still comes.
+  if(!currentStep() && !new URLSearchParams(location.search).has("checklist")) pendingChecklist = "";
+  if(own){ /* from leaveStep(): it has closed already */ }
+  else if(currentStep()){   // Forward, which also closes what a link had opened
+    while(openDialogEl()) closeTopDialog();
+    const [what, id] = currentStep();
+    if(REOPEN[what]) REOPEN[what](id);
+    if(!openDialogEl()) return leaveStep();   // Compare, say, with nothing left to compare
+  }
+  else while(openDialogEl()) closeTopDialog();   // Back
+  if(openDialogEl() && !currentStep()) addStep(...lastOpened);   // opened before the step back was done
+  updateURL();
 });
 
 // The map and the galaxy start most of a screen down the page, so what happens on them can be out
@@ -1791,17 +1882,15 @@ function bringOnScreen(top, bottom, behavior = reduceMotion() ? "auto" : "smooth
 // which the screen had taken before the script saw it, is added on top. Until 2026-11 a key typed
 // as the map search's box glided into view on focus left the page up to 56 px past the nav's place
 // at 1024 × 700, or 128 px with the machine busy, with the category row tucked under the nav. CI saw
-// 12 px. So for three frames after a jump, a page that has moved on goes back, unless a newer move
-// has taken over.
+// 12 px. So a jump is made again in each of the next three frames, unless a newer move has taken
+// over. It is made whether the page has moved or not: a glide moves by less than a pixel in its
+// first frames, and a jump ends it.
 let heldJump = null;
-function holdJump(){
-  const hold = heldJump = { y: scrollY, frames: 3 };   // a jump sets scrollY at once, as far as the page goes
-  requestAnimationFrame(function check(){
-    if(heldJump !== hold) return;
-    if(Math.abs(scrollY - hold.y) > 1){ heldJump = null; window.scrollTo({top: hold.y, behavior: "instant"}); }
-    else if(--hold.frames) requestAnimationFrame(check);
-    else heldJump = null;
-  });
+function holdJump(){ jumpAgain(heldJump = { y: scrollY, frames: 3 }); }   // a jump sets scrollY at once, as far as the page goes
+function jumpAgain(hold){
+  if(heldJump !== hold) return;
+  window.scrollTo({top: hold.y, behavior: "instant"});
+  if(hold.frames--) requestAnimationFrame(()=>jumpAgain(hold)); else heldJump = null;
 }
 
 // A flight ends in the middle of the map, so until 2026-11 the pin could land below the window:
@@ -2903,11 +2992,13 @@ fetch("data/pathways.yml")
     const linked = PATHWAYS.find(p=>p.id===jrPathway);
     if(linked){ jrStage = linked.stage; renderStepper(); } else jrPathway = "";
     renderJourney();
-    const asked = pendingChecklist; pendingChecklist = "";
-    if(PATHWAYS.some(p=>p.id===asked)) setTimeout(()=>openChecklist(asked), 500);   // as a shared shortlist opens
-    else if(asked) updateURL();                                                       // no such pathway: the address drops it
+    if(PATHWAYS.some(p=>p.id===pendingChecklist)) setTimeout(()=>{   // as a shared shortlist opens
+      const asked = pendingChecklist; pendingChecklist = "";
+      if(asked) onArrival(()=>openChecklist(asked));                 // Back can have called it off
+    }, 500);
+    else if(pendingChecklist){ pendingChecklist = ""; updateURL(); leaveStepAfterLoad(); }   // no such pathway: the address drops it
   })
-  .catch(err=>{ pendingChecklist = ""; console.warn("No pathways, so the Journey shows its stages alone:", err); });
+  .catch(err=>{ pendingChecklist = ""; leaveStepAfterLoad(); console.warn("No pathways, so the Journey shows its stages alone:", err); });
 
 /* ---------- directory ---------- */
 (function initDirectory(){
@@ -3044,7 +3135,7 @@ function updateURL(){
   if(cl) u.searchParams.set("checklist", cl); else u.searchParams.delete("checklist");
   u.searchParams.delete("ask");   // ?ask=1 opens the dialog once; it isn't a state to keep
   u.hash = currentView !== "map" ? currentView : "";
-  try{ history.replaceState(null, "", u.pathname + u.search.replace(/%2C/g, ",") + u.hash); }catch(e){}
+  try{ history.replaceState(history.state, "", u.pathname + u.search.replace(/%2C/g, ",") + u.hash); }catch(e){}
 }
 function copyLink(btn){
   if(!navigator.clipboard) return;
@@ -3115,7 +3206,7 @@ function renderShortlist(ids){
   $("slShare").style.display = list.length ? "" : "none";
   $("slPrint").style.display = list.length ? "" : "none";
 }
-function openShortlist(){ renderShortlist(shortlistIds()); $("shortlistModal").style.display="flex"; document.body.classList.add("shortlist-open"); dialogOpened($("shortlistModal")); }
+function openShortlist(){ renderShortlist(shortlistIds()); $("shortlistModal").style.display="flex"; document.body.classList.add("shortlist-open"); addStep(checklistId ? "checklist" : "shortlist", checklistId || sharedList || ""); dialogOpened($("shortlistModal")); }
 function closeShortlist(){
   const wasChecklist = !!checklistId;
   $("shortlistModal").style.display="none"; document.body.classList.remove("shortlist-open"); sharedList=null; checklistId=null; dialogClosed();
@@ -3153,6 +3244,7 @@ function toggleCompare(id){
   else { if(cmpSet.size>=3){ return; } cmpSet.add(id); }
   const bar=$("cmpBar");
   bar.style.display = cmpSet.size>=1 ? "" : "none";
+  document.body.classList.toggle("comparing", cmpSet.size>=1);
   $("cmpBarCount").textContent = cmpSet.size;
   $("cmpBarGo").disabled = cmpSet.size<2;
   renderCards();
@@ -3177,6 +3269,7 @@ function openCompare(){
   $("cmpBody").innerHTML = `<table class="cmp-table">` +
     rows.map(([label,cells])=>`<tr><td>${label}</td>${cells.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("") + `</table>`;
   $("compareModal").style.display="flex";
+  addStep("compare");
   dialogOpened($("compareModal"));
 }
 function closeCompare(){ $("compareModal").style.display="none"; dialogClosed(); }
@@ -3197,7 +3290,7 @@ window.dismissNewBanner = dismissNewBanner;
   const lp = new URLSearchParams(location.search).get("list");
   if(lp){
     const ids = lp.split(",").filter(id=>byId[id]).slice(0,50);
-    if(ids.length){ sharedList = ids; setTimeout(openShortlist, 500); }
+    if(ids.length){ sharedList = ids; setTimeout(()=>onArrival(openShortlist), 500); }
   }
   syncStarUI();
   const month = localYM(new Date());
@@ -3262,6 +3355,7 @@ function openAsk(){
   if(!$("askSituation").value) $("askSituation").value = $("dirSearch").value.trim();
   renderAsk();
   $("askModal").style.display = "flex";
+  addStep("ask");
   dialogOpened($("askModal"));
   $("askSituation").focus();
 }
@@ -3280,7 +3374,7 @@ function copyAskPrompt(btn){
     btn.textContent = "✓ Copied"; setTimeout(()=>{ btn.textContent = label; }, 1500);
   }, byHand);
 }
-if(new URLSearchParams(location.search).get("ask") === "1") openAsk();
+if(new URLSearchParams(location.search).get("ask") === "1") onArrival(openAsk);
 
 /* ---------- guided tour (first visit, or via the nav link) ---------- */
 const TOUR = [
@@ -3377,7 +3471,9 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape" && tourStep >= 0
   // nothing and a shared "?entry=<id>#directory" link silently lost its entry.
   const e = new URLSearchParams(location.search).get("entry");
   if(["map","galaxy","journey","directory"].includes(h) && h !== currentView) switchView(h);
-  if(e && byId[e]) openDrawer(e);
+  if(e && byId[e]) onArrival(()=>openDrawer(e));
+  // A reload keeps the step but closes what the address doesn't name, such as the shortlist.
+  else if(currentStep() && !pendingChecklist) leaveStepAfterLoad();
 })();
 </script>
 <script>
