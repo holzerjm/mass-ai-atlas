@@ -2292,20 +2292,21 @@
 - id: milemark
   name: Milemark Capital
   cat: vc
-  loc: 303 Third St, Cambridge
+  loc: Kendall Sq, Cambridge
   town: Cambridge
-  lat: 42.3643
-  lng: -71.084
+  approx: true
+  lat: 42.364
+  lng: -71.083
   url: https://www.milemark.capital
   desc: Kendall Square firm founded in 2022 investing pre-seed and seed in startups differentiated by proprietary AI systems, models and data; founding partners include MIT Sloan's Sinan Aral.
-  why: Backing diverse founding teams is the explicit thesis, the MIT connection is real, and the portfolio already lists 17+ applied-AI companies — a natural first-round conversation in Kendall's orbit.
+  why: Backing diverse founding teams is the explicit thesis, the MIT connection is real, and the portfolio already lists 17 companies — a natural first-round conversation in Kendall's orbit.
   noFirstMove: 2026-12
   facts: [[Stage, Pre-seed and seed], [Focus, 'Proprietary AI systems, models, data']]
   tags: [pre-seed, seed, applied AI]
   stages: [4]
   offers: [funding]
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: cybernetix
   name: Cybernetix Ventures
   cat: vc
@@ -4114,7 +4115,7 @@
   lat: 42.2949
   lng: -71.2649
   url: https://www.etower.org
-  desc: Babson's live-in entrepreneurship community — 21 residents and 250+ alumni whose startups have raised $50M+, with a Wednesday-night speaker series.
+  desc: Babson's live-in entrepreneurship community — 21 residents and 250+ alumni, with a Wednesday-night speaker series.
   why: Residents live with other student entrepreneurs and can reach a network of alumni entrepreneurs and advisors.
   firstMove: Apply through its online form if you are a Babson student; selected applicants are interviewed.
   tags: [Babson, co-living]
@@ -4123,7 +4124,7 @@
   applyNote: Opens at the start of each semester
   applyUrl: https://www.etower.org/join-etower
   added: 2026-08
-  lastVerified: 2026-08
+  lastVerified: 2026-12
 - id: buai
   name: BU AI Society
   cat: student
