@@ -4451,8 +4451,8 @@
   lat: 42.3573
   lng: -71.0582
   url: https://www.masscec.com
-  desc: The Commonwealth's quasi-public climatetech agency — non-dilutive Catalyst grants up to $75K, InnovateMass demonstration grants up to $350K and CriticalMass awards up to $1M, plus pilot support. Its 2030 Fund invests in early-stage companies, typically $500K at first, through equity, SAFEs or convertible notes.
-  why: If your AI touches grid, buildings or climate, the grants are non-dilutive money for a prototype, a demonstration pilot with a customer such as a utility, or a commercial deployment. The 2030 Fund usually takes a stake, and requires a significant presence in Massachusetts, now or once it invests.
+  desc: The Commonwealth's quasi-public climatetech agency — non-dilutive Catalyst grants up to $75K and InnovateMass demonstration grants up to $350K, plus pilot support. Its CriticalMass awards, up to $1M, are closed for fiscal year 2027. Its 2030 Fund invests in early-stage companies, typically $500K at first, through equity, SAFEs or convertible notes.
+  why: If your AI touches grid, buildings or climate, the Catalyst and InnovateMass grants are non-dilutive money for a prototype or a demonstration pilot with a customer such as a utility. CriticalMass pays for a commercial deployment, but in its last round MassCEC also got the right to buy shares worth 10% of the grant. The 2030 Fund usually takes a stake, and requires a significant presence in Massachusetts, now or once it invests.
   firstMove: Apply for a grant such as InnovateMass through the portal in its request for proposals, or to the 2030 Fund for an investment.
   tags: [climate]
   stages: [2, 4]
