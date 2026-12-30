@@ -3052,7 +3052,7 @@
   tags: [robotics, lab space]
   stages: [3]
   links: [masstech, nvidia-bos, amazon-sea]
-  offers: [space, customers, community, compute]
+  offers: [space, mentorship, customers, community, compute]
   applyBy: '2027-01-29'
   applyNote: Spring 2027 Physical AI Fellowship
   applyUrl: https://www.massrobotics.org/physical-ai-fellowship-supported-by-aws-nvidia-and-massrobotics/
