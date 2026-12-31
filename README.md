@@ -69,8 +69,11 @@ the server and posts a summary to the TOA Slack. (Not GitHub Pages.)
 Manual fallback, from a checkout with SSH access to the server:
 
 ```bash
-./scripts/sync-to-site.sh <destination>
+./scripts/sync-to-site.sh <folder>    # checks and builds what the deploy uploads, into that folder
+rsync -avz <folder>/* <user>@<server>:<site folder>/ecosystem/
 ```
+
+[MAINTAINING.md](MAINTAINING.md) says what to watch for.
 
 The page must be served at a directory URL (`…/ecosystem/`, trailing slash) so the
 relative `data/` fetches resolve.
@@ -142,7 +145,7 @@ scripts/build-pages.js            a page per organization, a list of them all an
 scripts/record-demo.js            re-records docs/demo.gif, the tour at the top of this page
 scripts/share-card.js             redraws share/, the picture a link to the atlas shows in Slack or LinkedIn
 scripts/trigger-weekly-events.sh  server-side cron that starts the weekly refresh (GitHub cron is late)
-scripts/sync-to-site.sh           manual deploy fallback (CI normally deploys on merge)
+scripts/sync-to-site.sh           fills a folder with what the deploy uploads, to publish by hand
 .github/ISSUE_TEMPLATE/           suggest & flag forms
 .github/workflows/validate.yml    CI validation + freshness summary on every data PR
 .github/workflows/deploy.yml      auto-deploy to the live site + Slack notification; also on the 1st, for the KPI page

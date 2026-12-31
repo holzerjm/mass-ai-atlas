@@ -361,9 +361,26 @@ Manual fallback (only if GitHub Actions is unavailable), from a computer with th
 repo checked out and SSH access to the server:
 
 ```bash
-git pull
-./scripts/sync-to-site.sh <destination>   # copies index.html + atlas-data.js + data/*.yml
+git switch main && git pull && npm ci
+./scripts/sync-to-site.sh ../atlas-upload   # checks the data, builds everything, and fills that folder
+rsync -avz ../atlas-upload/* <user>@<server>:<site folder>/ecosystem/
 ```
+
+The script publishes nothing. It fills the folder with what the deploy uploads, and the `rsync`
+puts it on the server. It stops if a file it would publish isn't committed. Four things to know:
+
+- **`<server>` is the web server's own address,** not the-open-accelerator.com, which leads to
+  Cloudflare and doesn't accept SSH. Sign in as the account the deploy uses. The deploy's secrets
+  hold these values, but GitHub never shows a secret again, so keep a private note of them, and
+  never put them in this repository.
+- **Upload it straight to the server's `ecosystem/` directory.** Don't copy it into the source of
+  the-open-accelerator.com: that site's own deploy skips `/ecosystem/` on purpose, so nothing
+  would go live.
+- **Keep the `/*`, and leave out `--delete`.** With the `/*`, `rsync` leaves the permissions of
+  `ecosystem/` itself alone. The server also has `events.json`, which the weekly events refresh
+  uploads. The page of an organization you removed stays up until the next normal deploy.
+- **Signed in to `gh`,** or with a `GITHUB_TOKEN` set, the KPI page keeps its figures on reviews.
+  Without either, it says they are not available.
 
 ---
 
