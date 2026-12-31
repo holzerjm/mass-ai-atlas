@@ -7,8 +7,8 @@
      npx playwright install chromium      # once
      node scripts/share-card.js share/atlas-card-2.jpg
 
-   Those services keep a picture by its address, so a new picture needs a new name, and
-   the name goes in every page that shows it: CARD in scripts/build-pages.js,
+   Those services keep a picture by its address, so a new picture needs a new name (leave
+   the old one in share/, for previews already made), and the name goes in every page that shows it: CARD in scripts/build-pages.js,
    scripts/build-events-page.js, and the og:image line of index.html, atlas3d.html and
    the credits, updates and KPI pages. tests/share-pages.spec.js checks that they agree.
 

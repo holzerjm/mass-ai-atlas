@@ -82,8 +82,9 @@ markercluster 1.5.3. All from CDNs — there is nothing to bundle.
 
 **Add a field to an entry.** Three places: `data/entities.schema.yml` (declare it — the schema
 sets `additionalProperties: false`, so an undeclared field is rejected), `scripts/validate.js`
-if it needs a rule that spans records, and the render path in `index.html`. Escape anything
-that reaches HTML.
+if it needs a rule that spans records, and the render path in `index.html`, with the same in
+`entryPage()` in `scripts/build-pages.js` if the organization's own page should show it (not
+for anything that goes by today's date, like a deadline). Escape anything that reaches HTML.
 
 **Add a view.** The four views are `.view` sections with a `.tab[data-view]` button each. The
 tab handler at the top of the app script swaps `active` classes and calls `updateURL()`. Adding

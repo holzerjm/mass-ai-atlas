@@ -109,7 +109,7 @@ const page = `<!doctype html>
 <meta property="og:image" content="https://the-open-accelerator.com/ecosystem/e/atlas-card-1.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Mass AI Atlas: the map of Massachusetts' AI ecosystem, built for founders. Colored dots, one for each organization, joined by lines.">
+<meta property="og:image:alt" content="Mass AI Atlas: the map of Massachusetts' AI ecosystem, built for founders. Colored dots joined by lines.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="https://the-open-accelerator.com/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -84,6 +84,7 @@ wrong" — run the suite against the last commit:
 
 ```sh
 mkdir -p /tmp/atlas-base && git archive HEAD | tar -x -C /tmp/atlas-base
+ln -sfn "$PWD/node_modules" /tmp/atlas-base/node_modules   # for the tests that run its build scripts
 ATLAS_ROOT=/tmp/atlas-base npm run test:e2e
 ```
 
@@ -430,8 +431,10 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | the atlas map's link to 3D Lenses is clickable, at 1366 × 650 and 390 × 844 | the way to the page being lost or covered. It floats in the map's bottom-left corner because the nav's one row is full at laptop widths: as a sixth nav item it wrapped the nav onto a second row (61 px to 103 px) and moved everything under it. On a phone the map attribution wraps across the bottom edge, so the link sits above it |
 | | an unknown `?entry=` id | a mistyped or retired id breaking the page |
 | `share-pages.spec.js` | every organization has a page that names itself as the address to list, and never leaves by itself | search engines being told not to list them. Until 2026-12 each page sent everyone to the atlas at once and named `?entry=<id>` as its canonical address, and that page names the atlas's home. The deploy builds these pages, so the tests build them into a temporary folder and serve them at `e/` |
-| | no page states a deadline, which could pass before the next deploy | a page saying applications are open after they closed. The pages are rebuilt only at a deploy; the panel, which goes by today's date, is where deadlines show |
-| | an organization's page stays put, shows what its panel shows, and opens the atlas | a page that leaves before anyone can read it, or one with less on it than the panel |
+| | every organization's page shows what its panel shows, but for tags, places to meet, the month added and what goes by today's date | a field dropped from the page, or an offer's name changed in one place only |
+| | an address names its town once, the title names it with the state, and an event's dates are left alone | "Harvard" standing alone, which reads as the university, a street called Boston Wharf Rd taken for the city, or a town landing after an event's dates |
+| | no page repeats the panel's application line, which goes by today's date | a page saying applications are open after they closed. The pages are rebuilt only at a deploy. A date in an entry's own text does show, as it does in the panel, and needs an edit once it has passed |
+| | an organization's page stays put, and opens the atlas and its connections | a page that leaves before anyone can read it, or a button or link on it that goes nowhere |
 | | a copied link goes to the organization's panel, and Back doesn't return to the page in between | Copy link losing its `#atlas`, which is all that tells a shared link from an address a search engine lists |
 | | the list of every organization links to each one, and both footers link to the list | the list going back to being linked only from a `<noscript>`, as it was until 2026-12 |
 | | the sitemap has every page once, and each names itself | a new page left out of the sitemap, or one whose canonical address is another page's |

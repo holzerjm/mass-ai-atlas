@@ -14,8 +14,9 @@
  * Copy link button adds #atlas to the address, and only that still goes straight to the atlas:
  * whatever reads the page without following the # gets the same page a person does.
  *
- * What changes by the day is left out. These pages are rebuilt only when the site deploys, so a
- * deadline on one could pass and still show. They point to the atlas for that.
+ * The panel's application line, which goes by today's date, is left out: these pages are rebuilt
+ * only when the site deploys, so it could say "open" after a deadline. They point to the panel
+ * for that. A date in an entry's own text is printed as written, here as in the panel.
  *
  * Entry text is escaped before it touches HTML, XML or JSON-LD (validate.js also rejects
  * angle brackets in text fields — this is the second layer).
@@ -28,9 +29,10 @@ const path = require("path");
 const BASE = "https://the-open-accelerator.com/ecosystem/";
 // Slack, LinkedIn and the rest keep a preview picture by its address. To change the picture, give
 // it a new name here and in the pages that name it (tests/share-pages.spec.js checks they agree).
+// Leave the old one in share/: every picture there is uploaded, so older previews keep theirs.
 // The deploy doesn't watch share/, and a new name is also what makes the change go live.
 const CARD = "atlas-card-1.jpg";
-const CARD_ALT = "Mass AI Atlas: the map of Massachusetts' AI ecosystem, built for founders. Colored dots, one for each organization, joined by lines.";
+const CARD_ALT = "Mass AI Atlas: the map of Massachusetts' AI ecosystem, built for founders. Colored dots joined by lines.";
 // The atlas's other pages, for the sitemap. The home page and e/ come first.
 const PAGES = ["", "e/", "events/", "updates/", "credits/", "kpis/", "atlas3d.html"];
 
@@ -50,23 +52,29 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
   .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 // JSON inside a <script>: "<" is the one character that could end it early.
 const json = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
-// As many whole sentences as fit in n characters. If the first alone is longer, cut it at a word.
-const clip = (s, n) => {
-  if (s.length <= n) return s;
-  const ends = [...s.matchAll(/(?<!\b(?:St|Dr|Mt|Inc|Co|Jr|vs|U\.S|[A-Z]))\.(?= [A-Z0-9“"])/g)].map((m) => m.index + 1).filter((i) => i <= n);
-  if (ends.length) return s.slice(0, ends.pop());
-  const cut = s.slice(0, n - 1);
-  return cut.slice(0, cut.lastIndexOf(" ") > n / 2 ? cut.lastIndexOf(" ") : undefined).replace(/[\s,;:.–—-]+$/, "") + "…";
+// The town with its state: "Harvard" alone reads as the university. Empty in a copy whose entries
+// have no town (docs/your-region.md).
+const STATE = "MA";
+const town = (d) => (d.town ? `${d.town}, ${STATE}` : "");
+// "12 Channel St, Seaport, Boston, MA". The town goes on unless a part of the address is the town,
+// or the last part has it ("South Boston"). A street doesn't count ("22 Boston Wharf Rd"). The
+// state goes on where the address ends with the town. An event's place that carries its dates
+// ("Statewide · Sept 16–Oct 28") is left as written.
+const place = (d) => {
+  if (d.loc.includes(" · ") || !d.town) return d.loc;
+  const parts = d.loc.split(/,\s*/);
+  const last = parts.at(-1), street = /^\d/.test(last) && !last.endsWith(d.town);
+  const at = parts.includes(d.town) || (last.includes(d.town) && !street) ? d.loc : `${d.loc}, ${d.town}`;
+  return (at.endsWith(d.town) ? `${at}, ${STATE}` : at) + (d.approx ? " (approximate)" : "");
 };
-// "12 Channel St, Seaport, Boston": the town, unless the address names it already.
-const place = (d) => (d.loc.includes(d.town) ? d.loc : `${d.loc}, ${d.town}`) + (d.approx ? " (approximate)" : "");
 
 const OUT = process.argv[2] || path.join(__dirname, "..", "site-pages");
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, "e"), { recursive: true });
-fs.copyFileSync(path.join(__dirname, "..", "share", CARD), path.join(OUT, "e", CARD));
+const SHARE = path.join(__dirname, "..", "share");
+for (const f of fs.readdirSync(SHARE).filter((f) => f.endsWith(".jpg"))) fs.copyFileSync(path.join(SHARE, f), path.join(OUT, "e", f));
 
-// The palette of the credits, updates and KPI pages, already scanned for contrast in both themes.
+// The palette of the credits and updates pages, already scanned for contrast in both themes.
 const CSS = `
   :root{--bg:#0d0f12;--panel:#16191e;--line:#272c35;--text:#e8eaed;--muted:#9aa1ab;--gold:#ffc600;--on-gold:#0d0f12}
   html:not(.dark){--bg:#faf9f7;--panel:#ffffff;--line:#e2ddd6;--text:#1c1a17;--muted:#5d574e;--gold:#b45309;--on-gold:#ffffff}
@@ -173,8 +181,8 @@ function entryPage(d) {
   const chips = (list) => `<ul class="tags">${list.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
   const part = (title, html) => (html ? `<h2>${title}</h2>\n${html}\n` : "");
   return shell({
-    title: `${d.name} — ${cat}, ${d.town} · Mass AI Atlas`,
-    description: clip(d.desc, 200),
+    title: `${d.name} — ${[cat, town(d)].filter(Boolean).join(", ")} · Mass AI Atlas`,
+    description: d.desc,
     ogTitle: `${d.name} — ${cat} · Mass AI Atlas`,
     url, up: "../../",
     // First in the head, so a copied link goes to the atlas before anything here is drawn.
@@ -187,14 +195,13 @@ function entryPage(d) {
     ] },
     body: `<p class="eyebrow">${esc(cat)}</p>
 <h1>${esc(d.name)}</h1>
-<p class="where">${esc(place(d))}${d.statewide ? " · Serves all of Massachusetts" : ""}</p>
+<p class="where">${esc(place(d))}${d.statewide && !d.loc.startsWith("Statewide") ? " · Serves all of Massachusetts" : ""}</p>
 <p class="lede">${esc(d.desc)}</p>
 <div class="go">
 <a class="btn main" href="${app}">See it on the map</a>
 <a class="btn" href="${esc(d.url)}" rel="noopener">Visit website</a>
 </div>
-<p class="note">The atlas also shows application deadlines and events.</p>
-${d.firstMove ? `<div class="move"><h2>Your first move</h2><p>${esc(d.firstMove)}</p></div>\n` : ""}${
+${d.applyBy || d.applyNote || d.applyUrl ? `<p class="note">If it is taking applications or pitches, its panel in the atlas says so.</p>\n` : ""}${d.firstMove ? `<div class="move"><h2>Your first move</h2><p>${esc(d.firstMove)}</p></div>\n` : ""}${
 part("Why it matters for founders", d.why && `<p>${esc(d.why)}</p>`)}${
 part("What founders get", d.offers && d.offers.length && chips(d.offers.map((o) => OFFERS[o] || o)))}${
 part("At a glance", d.facts && d.facts.length && `<dl>${d.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`)}${
@@ -232,14 +239,14 @@ fs.writeFileSync(path.join(OUT, "e", "index.html"), shell({
 <ul class="jump">${groups.map((g) => `<li><a href="#${g.key}">${esc(g.label)}</a> <span class="note">${g.list.length}</span></li>`).join("")}</ul>
 ${groups.map((g) => `<h2 id="${g.key}">${esc(g.label)}</h2>
 <ul class="list">
-${g.list.map((d) => `<li><a href="${d.id}/">${esc(d.name)}</a> <span class="note">${esc(d.town)}</span><br>${esc(clip(d.desc, 200))}</li>`).join("\n")}
+${g.list.map((d) => `<li><a href="${d.id}/">${esc(d.name)}</a> <span class="note">${esc(town(d))}</span><br>${esc(d.desc)}</li>`).join("\n")}
 </ul>`).join("\n")}`,
 }));
 
-// sitemap
-const lastmod = (d) => (d && /^\d{4}-\d{2}$/.test(d) ? `<lastmod>${d}-01</lastmod>` : "");
+// The sitemap gives no <lastmod>. The data has the month an entry was last checked, not the day its
+// page last changed, and a search engine that trusted the first would skip pages that are new to it.
 const urls = [...PAGES.map((p) => `<url><loc>${BASE}${p}</loc></url>`),
-  ...DATA.map((d) => `<url><loc>${BASE}e/${d.id}/</loc>${lastmod(d.lastVerified)}</url>`)];
+  ...DATA.map((d) => `<url><loc>${BASE}e/${d.id}/</loc></url>`)];
 fs.writeFileSync(path.join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
 

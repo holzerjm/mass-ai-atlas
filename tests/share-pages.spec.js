@@ -6,10 +6,14 @@ const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { test, expect, ROOT, DATA, byId, waitForApp } = require("./helpers/atlas");
+const { test, expect, ROOT, ATLAS, DATA, byId, waitForApp } = require("./helpers/atlas");
 
-const BASE = "https://the-open-accelerator.com/ecosystem/";
-const LIVE_PAGES = ["index.html", "atlas3d.html", "events/index.html", "credits/index.html", "updates/index.html", "kpis/index.html"];
+// Every page in the tree: the .html files at its top, and each folder with an index.html. Read
+// from the tree, so a new page fails the tests below until it has its tags and its sitemap line.
+const LIVE_PAGES = fs.readdirSync(ROOT, { withFileTypes: true })
+  .filter((f) => !f.name.startsWith(".") && !["node_modules", "playwright-report", "e"].includes(f.name))
+  .map((f) => (f.isDirectory() ? `${f.name}/index.html` : f.name))
+  .filter((f) => f.endsWith(".html") && fs.existsSync(path.join(ROOT, f)));
 
 let out;
 test.beforeAll(() => {
@@ -27,6 +31,12 @@ const meta = (html, name) => {
   return unescape(all[0][2]);
 };
 const canonical = (html) => (html.match(/<link rel="canonical" href="([^"]+)">/) || [])[1];
+// The address every other page and the builder must agree with. Read from index.html, so a copy
+// of the atlas doesn't set it here.
+const BASE = canonical(inTree("index.html"));
+// The words the panel uses for each value of `offers`; the builder has its own list of them.
+const OFFER_WORDS = Object.fromEntries([...inTree("index.html").match(/const OFFERS_META = \{([\s\S]*?)\n\};/)[1]
+  .matchAll(/(\w+):\s*\{icon:"[^"]*",\s*label:"([^"]*)"\}/g)].map((m) => [m[1], m[2]]));
 
 // Serve the built pages where the live site has them.
 async function serveBuilt(page){
@@ -37,8 +47,9 @@ async function serveBuilt(page){
   });
 }
 
-// An entry with every part a page can show.
-const full = DATA.find((d) => d.firstMove && d.why && (d.offers || []).length && (d.facts || []).length && (d.links || []).some((x) => byId[x]));
+// An entry with every part a page can show. A copy of the atlas may not have one yet.
+const isFull = (d) => d.firstMove && d.why && (d.facts || []).length && (d.links || []).some((x) => byId[x]);
+const full = DATA.find(isFull) || DATA[0];
 
 test("every organization has a page that names itself as the address to list, and never leaves by itself", () => {
   for(const d of DATA){
@@ -49,16 +60,45 @@ test("every organization has a page that names itself as the address to list, an
     expect(html, d.id).not.toMatch(/http-equiv="?refresh|noindex/i);
     expect(unescape(html.match(/<title>([^<]*)<\/title>/)[1]), d.id).toContain(d.name);
     expect(meta(html, "og:title"), d.id).toContain(d.name);
-    const about = meta(html, "description");
-    expect(about.length, d.id).toBeLessThanOrEqual(200);
-    expect(d.desc.startsWith(about.replace(/…$/, "")), `${d.id}: ${about}`).toBe(true);
+    // in full: cut short, one lost the sentence that said the group may be inactive
+    expect(meta(html, "description"), d.id).toBe(d.desc);
+    expect(meta(html, "og:description"), d.id).toBe(d.desc);
     // the page's structured data parses, and is about this organization
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     expect(ld["@graph"][0].about, d.id).toEqual({ "@type": "Thing", name: d.name, url: d.url });
   }
 });
 
-test("no page states a deadline, which could pass before the next deploy", () => {
+test("every organization's page shows what its panel shows, but for tags, places to meet, the month added and what goes by today's date", () => {
+  expect(Object.keys(OFFER_WORDS).length).toBeGreaterThan(5);
+  for(const d of DATA){
+    const main = unescape(built("e", d.id, "index.html").match(/<main[\s\S]*<\/main>/)[0]);
+    const linked = [...(d.links || []).filter((x) => byId[x]), ...DATA.filter((o) => (o.links || []).includes(d.id)).map((o) => o.id)];
+    const want = [d.name, d.desc, d.why, d.firstMove, ...(d.facts || []).flat(), ...(d.offers || []).map((o) => `<li>${OFFER_WORDS[o]}</li>`),
+      ...ATLAS.STAGES.filter((s) => (d.stages || []).includes(s.n)).map((s) => `<li>${s.t}</li>`),
+      ...linked.map((x) => `<a href="../${x}/">${byId[x].name}</a>`)].filter(Boolean);
+    for(const text of want) expect(main.includes(String(text)), `${d.id}: ${text}`).toBe(true);
+    expect(main, d.id).not.toMatch(/undefined|\[object|NaN/);
+  }
+});
+
+test("an address names its town once, the title names it with the state, and an event's dates are left alone", () => {
+  for(const d of DATA.filter((x) => x.town)){
+    const html = unescape(built("e", d.id, "index.html"));
+    const where = html.match(/<p class="where">([^<]*)<\/p>/)[1];
+    expect(html.match(/<title>([^<]*)<\/title>/)[1], d.id).toMatch(new RegExp(`, ${d.town}, [^,·]+ · `));
+    expect(where.startsWith(d.loc), `${d.id}: ${where}`).toBe(true);
+    expect(where, d.id).not.toMatch(/(?:^|, )([^,]+), \1(?:,|$)/);
+    if(d.loc.includes(" · ")) expect(where.replace(" · Serves all of Massachusetts", ""), d.id).toBe(d.loc);
+    // "22 Boston Wharf Rd, Seaport" names a street, not the city
+    else expect(where.split(/,\s*/).some((part) => part.includes(d.town) && (!/^\d/.test(part) || part.endsWith(d.town))), `${d.id}: ${where}`).toBe(true);
+  }
+});
+
+test("no page repeats the panel's application line, which goes by today's date", () => {
+  // the builder reads these fields only to say where to look
+  const uses = inTree("scripts/build-pages.js").match(/d\.apply\w+/g);
+  expect(uses).toEqual(["d.applyBy", "d.applyNote", "d.applyUrl"]);
   for(const d of DATA.filter((x) => x.applyBy || x.applyNote || x.applyUrl)){
     const html = unescape(built("e", d.id, "index.html"));
     // the panel's own wording for them, and its link: an entry's text may say "applications" itself
@@ -67,7 +107,8 @@ test("no page states a deadline, which could pass before the next deploy", () =>
   }
 });
 
-test("an organization's page stays put, shows what its panel shows, and opens the atlas", async ({ page }) => {
+test("an organization's page stays put, and opens the atlas and its connections", async ({ page }) => {
+  test.skip(!isFull(full), "no entry has every part");
   await serveBuilt(page);
   await page.goto(`./e/${full.id}/`);
   await expect(page.locator("h1")).toHaveText(full.name);
@@ -97,6 +138,8 @@ test("a copied link goes to the organization's panel, and Back doesn't return to
   await waitForApp(page);
   await expect(page.locator("#drName")).toHaveText(full.name);
   expect(new URL(page.url()).search).toBe(`?entry=${full.id}`);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/credits\/$/);
 });
 
 test("the list of every organization links to each one, and both footers link to the list", async ({ page, baseURL }) => {
@@ -132,7 +175,7 @@ test("every page names the same preview picture, and it is there at the size the
   for(const [name, html] of Object.entries(pages)){
     expect(meta(html, "og:image"), name).toBe(image);
     expect(meta(html, "twitter:card"), name).toBe("summary_large_image");
-    expect(meta(html, "og:site_name"), name).toBe("Mass AI Atlas");
+    expect(meta(html, "og:site_name"), name).toBe(meta(pages["index.html"], "og:site_name"));
     for(const tag of ["description", "og:title", "og:description", "og:image:alt"]) expect(meta(html, tag), `${name} ${tag}`).toBeTruthy();
   }
   expect(image.startsWith(`${BASE}e/`), image).toBe(true);
@@ -146,8 +189,8 @@ test("every page names the same preview picture, and it is there at the size the
 });
 
 test("text from the data can't break out of a page", () => {
-  // the loader's own check lets quotes and ampersands through, so build once with a name and a
-  // description that use them, in a copy of the tree
+  // the loader's own check lets quotes and ampersands through, so build once with a name that
+  // uses them, in a copy of the tree
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-tree-"));
   try{
     for(const p of ["scripts", "data", "share", "atlas-data.js"]) fs.cpSync(path.join(ROOT, p), path.join(copy, p), { recursive: true });
