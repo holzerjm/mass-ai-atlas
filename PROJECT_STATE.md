@@ -291,7 +291,7 @@ for about 18 hours. The rrsync restriction means it can't read the server's disk
 the-open-accelerator.com deploys separately via Eleventy, from its own source folder.
 Always publish it with `npm run deploy:no-delete` there, which rsyncs `_site/` to the
 docroot. Never use its `npm run deploy`: that adds `--delete`, and the server holds pages
-that build doesn't make. On 2026-08-31 a stale June snapshot in that tree
+the site's own build doesn't make. On 2026-08-31 a stale June snapshot in that source folder
 (`src/ecosystem/`) overwrote a fresh atlas deploy (CARTO-era `index.html`, 121-entry
 `data.js`); a `--delete` run would have wiped the whole server dir. Guarded since then
 by two lines there: `eleventyConfig.ignores.add("src/ecosystem/**")` in
