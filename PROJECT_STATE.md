@@ -251,7 +251,7 @@ opens a **draft PR** with a review checklist. It never publishes (merge does tha
 | `scripts/export-csv.js` | Dataset → `atlas.csv` for Sheets/Excel. Output is gitignored. |
 | `scripts/export-ai.js` | Dataset and pathways → `atlas-ai.txt`, compact plain text for the Ask your own AI prompt, each pathway with the link that opens it as a checklist. Data only: the rules live in the prompt in `index.html`. Output is gitignored. |
 | `scripts/export-json.js` | Dataset → `atlas.json` (versioned envelope). Both exports regenerate at deploy and are served publicly at `/ecosystem/atlas.{json,csv}` under **CC BY 4.0**. |
-| `scripts/sync-to-site.sh` | Copies `index.html` + `atlas-data.js` + `data/*.yml` into the TOA site tree. |
+| `scripts/sync-to-site.sh` | The way to publish by hand: runs the deploy's checks and builds, then fills a folder with everything the deploy uploads. That folder goes straight to the server's `ecosystem/` directory, never into the TOA site's source, whose deploy skips `/ecosystem/`. `tests/sync-to-site.spec.js` compares the folder with `deploy.yml`. |
 
 ---
 
@@ -278,8 +278,8 @@ dedicated ed25519 key whose `authorized_keys` line on the server is
 `SLACK_WEBHOOK_URL` is optional — notifications skip silently without it and are
 `continue-on-error`, so Slack can never break a deploy.
 
-Manual fallback: `./scripts/sync-to-site.sh <dest>` from a local checkout with SSH
-access. The atlas is **not** on GitHub Pages.
+Manual fallback: `./scripts/sync-to-site.sh <folder>` from a local checkout, then `rsync` that
+folder to the server's `ecosystem/` directory (the commands are in `MAINTAINING.md`). The atlas is **not** on GitHub Pages.
 
 **A weekly check since 2026-11:** `.github/workflows/server-check.yml` runs every Sunday at
 18:17 UTC (and on demand). It runs `ssh-keyscan` against `DEPLOY_HOST`, then the deploy's own

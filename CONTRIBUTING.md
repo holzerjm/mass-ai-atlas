@@ -163,7 +163,8 @@ part. It isn't a judgment of you: it holds for everyone outside the team, and
    - **The deploy list.** The deploy publishes only the files and folders that
      [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) names. If you add a file
      the live site needs, say so in the pull request, and a maintainer will add it to that
-     upload list and to the `paths:` filter.
+     upload list, to the `paths:` filter, and to `scripts/sync-to-site.sh`, which publishes the
+     same files by hand.
 5. **Run what CI runs.**
 
    ```bash
