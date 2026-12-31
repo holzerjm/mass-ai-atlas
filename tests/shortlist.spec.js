@@ -70,13 +70,18 @@ test("a shortlist row says whether applications are open, and nothing where the 
   await waitForApp(page);
   await expect(page.locator("#shortlistModal")).toBeVisible();
   await page.evaluate(([a, b]) => {
-    for(const id of [a, b]){ for(const k of ["applyBy", "applyNote", "applyUrl"]) delete byId[id][k]; }
+    for(const id of [a, b]){ for(const k of ["applyFrom", "applyBy", "applyNote", "applyUrl"]) delete byId[id][k]; }
     byId[a].applyBy = "rolling"; byId[a].applyNote = "Reviewed monthly";
     renderShortlist([a, b]);
   }, [a.id, b.id]);
   const rows = page.locator("#shortlistModal .sl-row");
   await expect(rows.nth(0).locator(".sl-status")).toHaveText("⏳ Open · Reviewed monthly");
   await expect(rows.nth(1).locator(".sl-status")).toHaveCount(0);
+  await page.evaluate(([a, b]) => {
+    Object.assign(byId[b], { applyFrom: "2099-01-04", applyBy: "rolling" });
+    renderShortlist([a, b]);
+  }, [a.id, b.id]);
+  await expect(rows.nth(1).locator(".sl-status.opens")).toHaveText("📅 Opens January 4, 2099 · then rolling");
 });
 
 // An organization that closes leaves the atlas, and a visitor may have starred it. The header's

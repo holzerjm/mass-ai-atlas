@@ -53,6 +53,32 @@ test("closing soon runs from today to 30 days on, both days counted, soonest fir
   assert.equal(r.closing[0].note, "Spring cohort");
 });
 
+test("opening soon runs over the same days, and a program that hasn't opened says so where it closes", () => {
+  const windows = [
+    { id: "o-today", name: "Opens today", cat: "vc", applyFrom: "2026-12-01", applyBy: "2027-03-01" },
+    { id: "o-both", name: "Opens and closes", cat: "vc", applyFrom: "2026-12-04", applyBy: "2026-12-14", applyNote: "Spring & summer" },
+    { id: "o-last", name: "Opens on day 30", cat: "vc", applyFrom: "2026-12-31", applyBy: "rolling" },
+    { id: "o-later", name: "Opens on day 31", cat: "vc", applyFrom: "2027-01-01", applyBy: "2027-02-01" },
+    { id: "o-past", name: "Opened yesterday", cat: "vc", applyFrom: "2026-11-30", applyBy: "2026-12-20" },
+  ];
+  const r = digest({ entries: [entries[0], ...windows], updates: [], cats, today: "2026-12-01" });
+  assert.deepEqual(r.opening.map(d => d.id), ["o-today", "o-both", "o-last"]);
+  assert.deepEqual(r.closing.map(d => d.id), ["o-both", "o-past"]);
+  const md = renderText(r);
+  assert.match(md, /## Opening between Dec. 1 and Dec. 31\n\n- Dec. 1: \[Opens today\]\([^)]*\), apply by March 1\n- Dec. 4: \[Opens and closes\]\([^)]*\), apply by Dec. 14, Spring & summer\n- Dec. 31: \[Opens on day 30\]\([^)]*\), then rolling\n\n## Closing/);
+  assert.match(md, /- Dec. 14: \[Opens and closes\]\([^)]*\), Spring & summer \(opens Dec. 4\)\n- Dec. 20: \[Opened yesterday\]\([^)]*\)\n/);
+  const s = renderSlack(r, {});
+  assert.match(s.text, /, 3 opening, 2 closing in 30 days$/);
+  const said = s.blocks.map(b => (b.text ? b.text.text : "")).join("\n");
+  assert.match(said, /\*Opening between Dec. 1 and Dec. 31\*\n• Dec. 1: <[^|]*\|Opens today>, apply by March 1\n/);
+  assert.match(said, /Spring &amp; summer \(opens Dec. 4\)/);
+  // with nothing about to open, neither has the section
+  const none = digest({ entries, updates, cats, today: "2026-12-01" });
+  assert.deepEqual(none.opening, []);
+  assert.doesNotMatch(renderText(none), /Opening between/);
+  assert.doesNotMatch(JSON.stringify(renderSlack(none, {})), /pening/);
+});
+
 test("the Markdown names each part, links each organization, and says when nothing closes", () => {
   const md = renderText(digest({ entries, updates, cats, today: "2026-12-01" }));
   assert.match(md, /^# The Mass AI Atlas in November 2026/);

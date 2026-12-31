@@ -29,9 +29,12 @@ const stageName = Object.fromEntries(STAGES.map(s => [s.n, s.t]));
 const byId = Object.fromEntries(DATA.map(d => [d.id, d]));
 const PITCHES = "takes pitches";
 
-// The same four states the page shows. A date that has passed says nothing, as it does there.
+// The same five states the page shows. A date that has passed says nothing, as it does there. This
+// file is built at a deploy and read for weeks, so a window that opens later gives both its days:
+// the line is still true once it has opened.
 function applications(d) {
   const note = d.applyNote ? ` (${d.applyNote})` : "";
+  if (d.applyFrom && d.applyBy && d.applyFrom > TODAY) return `opens ${d.applyFrom}, ${d.applyBy === "rolling" ? "then rolling" : `apply by ${d.applyBy}`}${note}`;
   if (d.applyBy === "rolling") return `open, rolling${note}`;
   if (d.applyBy && d.applyBy >= TODAY) return `apply by ${d.applyBy}${note}`;
   if (!d.applyBy && d.applyNote) return `closed${note}`;
@@ -91,7 +94,7 @@ const text = [
   `An organization's atlas page is ${SITE}?entry=ID, where ID is the value in square brackets after its name.`,
   "\"verified\" is the month a person last confirmed the organization is real and its entry is right.",
   `"town:" gives the city or town an organization's map pin is in, where its address names only a neighborhood, a campus or no fixed place. "${STATEWIDE}" marks a state body, or a program or network that runs across the state, by its own description, wherever its pin is.`,
-  "Applications: \"open, rolling\" means taking applications now, \"apply by\" gives the next deadline, \"closed\" means not now, and \"takes pitches\" means a funder's own page invites pitches, with no set application process. With no Applications line, the atlas has no information, which doesn't mean there's no way in.",
+  "Applications: \"open, rolling\" means taking applications now, \"apply by\" gives the next deadline, \"opens\" gives the day applications start (not open before it, open from it on), \"closed\" means not now, and \"takes pitches\" means a funder's own page invites pitches, with no set application process. With no Applications line, the atlas has no information, which doesn't mean there's no way in.",
   `"First move:" is the first thing a founder does to get in, as the organization's own page gives it. ${DATA.filter(d => d.firstMove).length} of the ${DATA.length} have one so far. Without one, the way in is on the organization's site.`,
   `"Checklist:" under a pathway is the link that opens it on the atlas as a list to work through, print or share: its steps, and each organization's first move and application status.`,
   `Stages: ${STAGES.map(s => `${s.t} (${s.s})`).join(", ")}.`,

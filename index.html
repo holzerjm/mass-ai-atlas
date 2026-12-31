@@ -326,7 +326,7 @@ html:not(.dark) .cluster-chip{background:rgba(255,255,255,.95);color:#1c1a17;
 .pw-status{font-size:12.5px;font-weight:500;color:#4ade80;margin-top:2px}
 html:not(.dark) .pw-status{color:#166534}
 .pw-status.closed,html:not(.dark) .pw-status.closed{color:var(--muted)}
-.pw-status.pitch,html:not(.dark) .pw-status.pitch{color:var(--text)}
+.pw-status.pitch,.pw-status.opens,html:not(.dark) .pw-status.pitch,html:not(.dark) .pw-status.opens{color:var(--text)}
 .pw-org p{margin-top:5px}
 .pw-move{margin-top:6px}
 .pw-move b,.sl-move b{font-weight:700;color:var(--gold-ink)}
@@ -465,7 +465,7 @@ html:not(.dark) .modal-card{background:#fff;border-color:#ddd}
 .sl-status{display:block;font-size:12.5px;font-weight:500;color:#4ade80;margin-top:3px}
 html:not(.dark) .sl-status{color:#166534}
 .sl-status.closed,html:not(.dark) .sl-status.closed{color:var(--muted)}
-.sl-status.pitch,html:not(.dark) .sl-status.pitch{color:var(--text)}
+.sl-status.pitch,.sl-status.opens,html:not(.dark) .sl-status.pitch,html:not(.dark) .sl-status.opens{color:var(--text)}
 /* a pathway as a checklist: the shortlist's rows under the pathway's steps */
 .sl-lead{font-size:13.5px;line-height:1.55;color:var(--muted)}
 .sl-step{font-size:14px;font-weight:700;margin:16px 0 6px}
@@ -508,7 +508,7 @@ html:not(.dark) .need-chip.on{border-color:#b45309;color:#b45309;background:rgba
 .dr-apply{margin-top:14px;font-size:13.5px;font-weight:500;color:#4ade80}
 html:not(.dark) .dr-apply{color:#15803d}
 .dr-closed,html:not(.dark) .dr-closed{color:var(--muted)}
-.dr-pitch,html:not(.dark) .dr-pitch{color:var(--text)}
+.dr-pitch,.dr-opens,html:not(.dark) .dr-pitch,html:not(.dark) .dr-opens{color:var(--text)}
 .dr-state{margin-top:14px;font-size:13.5px;font-weight:500;color:var(--text)}
 .dr-apply a{color:inherit;text-decoration:underline}
 .apply-tag{color:#4ade80;border-color:rgba(74,222,128,.4)}
@@ -1119,8 +1119,11 @@ browse the <a href="e/">full organization index</a> or use the open dataset
 (function(){
   const domReady = new Promise(r => document.readyState === "loading"
     ? document.addEventListener("DOMContentLoaded", r) : r());
+  // no-cache: ask the server each time whether a file has changed. It sends no caching rules for
+  // these, so a browser may otherwise reuse some and fetch others, and an old schema refuses an
+  // entry with a field it doesn't know: nothing would load until the old copy expired.
   const texts = Promise.all(AtlasData.FILES.map(f =>
-    fetch("data/" + f).then(r => { if(!r.ok) throw new Error(`data/${f}: HTTP ${r.status}`); return r.text(); })));
+    fetch("data/" + f, { cache:"no-cache" }).then(r => { if(!r.ok) throw new Error(`data/${f}: HTTP ${r.status}`); return r.text(); })));
   Promise.all([texts, domReady]).then(([t]) => {
     Object.assign(window, AtlasData.loadAtlas(
       Object.fromEntries(AtlasData.FILES.map((f, i) => [f, t[i]])), jsyaml, ajv7));
@@ -1345,8 +1348,12 @@ fetch("events.json").then(r => r.ok ? r.json() : null).then(j => {
   }
   if(Object.keys(eventHosts).length && typeof renderCards === "function") renderCards();
 }).catch(()=>{});
+// opens later = a window whose first day is still ahead. It isn't open yet, and from that day on it is,
+// with no edit to the entry. Until 2026-12 an entry couldn't say so: a program about to open read as
+// closed until someone changed it on the day.
+const opensLater = d => !!d.applyFrom && !!d.applyBy && d.applyFrom > todayYMD();
 // open = rolling, or a deadline that hasn't passed; expired dates render as nothing
-const applyOpen = d => d.applyBy === "rolling" || (!!d.applyBy && d.applyBy >= todayYMD());
+const applyOpen = d => !opensLater(d) && (d.applyBy === "rolling" || (!!d.applyBy && d.applyBy >= todayYMD()));
 // closed = no deadline, and a note saying when the next window is. An expired date isn't this:
 // its note described that deadline, so it stays hidden until someone updates the entry.
 const applyClosed = d => !d.applyBy && !!d.applyNote;
@@ -1354,8 +1361,8 @@ const applyClosed = d => !d.applyBy && !!d.applyNote;
 // behind it. That's a way in, not an open application, so it never counts as open.
 const takesPitches = d => (d.cat === "vc" || d.cat === "angel") && !!d.applyUrl && !d.applyBy && !d.applyNote;
 // The Directory's Closing soon sort, and the order inside a pathway's step: the nearest date
-// first, then rolling, then everything not taking applications, then by name.
-const applyRank = d => !applyOpen(d) ? "2" : d.applyBy==="rolling" ? "1" : "0" + d.applyBy;
+// first, then rolling, then what opens later, the soonest first, then everything else, by name.
+const applyRank = d => opensLater(d) ? "2" + d.applyFrom : !applyOpen(d) ? "3" : d.applyBy==="rolling" ? "1" : "0" + d.applyBy;
 const byClosing = (a,b)=> applyRank(a).localeCompare(applyRank(b)) || a.name.localeCompare(b.name);
 // Checked at call time, not cached: the preference can change mid-session.
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1363,6 +1370,8 @@ const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 const mapGoTo = (ll, z) => reduceMotion() ? map.setView(ll, z) : map.flyTo(ll, z, {duration:.9});
 const STREET_ZOOM = 15;   // from here in, no pin is inside a cluster
 const fmtDeadline = v => { const [y,m,dd] = v.split("-"); return `${MONTH_NAMES[+m-1]} ${+dd}, ${y}`; };
+// A window that opens later, in the words the panel, a pathway, the shortlist and Compare share.
+const fmtWindow = d => `${fmtDeadline(d.applyFrom)} · ${d.applyBy==="rolling" ? "then rolling" : "apply by " + fmtDeadline(d.applyBy)}`;
 
 /* ---------- filters ---------- */
 // One set of filters for the map and the Directory: the categories that show, what a founder
@@ -1822,6 +1831,7 @@ function openDrawer(id){
   // Its pin is one place, and what it offers reaches the whole state: say so before anyone rules it out as too far.
   if(d.statewide) html += `<div class="dr-state">🗺 Serves all of Massachusetts</div>`;
   if(applyOpen(d)) html += `<div class="dr-apply">⏳ Applications open — ${d.applyBy==="rolling" ? "rolling" : "apply by " + fmtDeadline(d.applyBy)}${d.applyNote ? " · " + esc(d.applyNote) : ""}</div>`;
+  else if(opensLater(d)) html += `<div class="dr-apply dr-opens">📅 Applications open on ${fmtWindow(d)}${d.applyNote ? " · " + esc(d.applyNote) : ""}${d.applyUrl ? ` — <a href="${esc(d.applyUrl)}" target="_blank" rel="noopener">how to apply ↗</a>` : ""}</div>`;
   else if(applyClosed(d)) html += `<div class="dr-apply dr-closed">⏸ Applications closed · ${esc(d.applyNote)}${d.applyUrl ? ` — <a href="${esc(d.applyUrl)}" target="_blank" rel="noopener">how to apply ↗</a>` : ""}</div>`;
   else if(takesPitches(d)) html += `<div class="dr-apply dr-pitch">📨 Takes pitches — <a href="${esc(d.applyUrl)}" target="_blank" rel="noopener">how to pitch ↗</a></div>`;
   if(eventHosts[d.id]) html += `<div class="dr-apply dr-event">🎟 Hosting: ${esc(eventHosts[d.id].title)} — <a href="events/" target="_blank" rel="noopener">all events</a></div>`;
@@ -3069,6 +3079,7 @@ function renderStepper(){
 // both use. null when the atlas has nothing to say.
 function applyStatus(d){
   if(applyOpen(d)) return { cls:"", text:`⏳ ${d.applyBy==="rolling" ? "Open" : "Apply by " + fmtDeadline(d.applyBy)}${d.applyNote ? " · " + d.applyNote : ""}` };
+  if(opensLater(d)) return { cls:"opens", text:`📅 Opens ${fmtWindow(d)}${d.applyNote ? " · " + d.applyNote : ""}` };
   if(applyClosed(d)) return { cls:"closed", text:`⏸ Closed · ${d.applyNote}` };
   if(takesPitches(d)) return { cls:"pitch", text:"📨 Takes pitches" };
   return null;
@@ -3115,7 +3126,7 @@ function pathwayHtml(s){
       `<button type="button" class="pw-pick" data-pathway="${esc(p.id)}" aria-pressed="${p===path}">${esc(p.title)}</button>`).join("")}</div>
     <p class="pw-lead">${esc(path.lead)}</p><ol class="pw-steps">${steps}</ol>
     <p class="pw-actions"><button type="button" class="btn btn-sec pw-check" data-checklist="${esc(path.id)}">📋 Open as a checklist</button></p>
-    <p class="pw-note">A step is a kind of option, not a ranking: organizations in it are listed by closing date, then by name. Nobody pays to appear here. None of these sound like you? <a href="?ask=1#journey" onclick="openAsk();return false">Ask your own AI</a>.</p></section>`;
+    <p class="pw-note">A step is a kind of option, not a ranking: what is open now comes first, by closing date, then what opens later, then the rest by name. Nobody pays to appear here. None of these sound like you? <a href="?ask=1#journey" onclick="openAsk();return false">Ask your own AI</a>.</p></section>`;
 }
 function renderJourney(){
   const s = STAGES.find(x=>x.n===jrStage);
@@ -3272,7 +3283,7 @@ function renderCards(){
       <div class="card-tools">${canCompare?`<button class="card-tool cmp ${cmpSet.has(d.id)?'on':''}" title="Compare" aria-pressed="${cmpSet.has(d.id)}" aria-label="Add ${esc(d.name)} to comparison" onclick="event.stopPropagation();toggleCompare('${d.id}')">⚖</button>`:""}<button class="card-tool star ${starSet.has(d.id)?'on':''}" title="Save to shortlist" aria-pressed="${starSet.has(d.id)}" aria-label="Save ${esc(d.name)} to your shortlist" onclick="event.stopPropagation();toggleStar('${d.id}')">${starSet.has(d.id)?"★":"☆"}</button></div>
       <div class="c-cat" style="color:${cInk(d.cat)}">${cLabel(d.cat)} · ${esc(d.loc.split(",")[0])}</div>
       <p>${esc(d.desc.length>150 ? d.desc.slice(0,150)+"…" : d.desc)}</p>
-      <div class="c-meta">${closest ? (found.words[d.id]||[]).slice(0,3).map(w=>`<span class="tag match-tag">${esc(w)}</span>`).join("") : ""}${relaxed ? (d.offers||[]).filter(o=>dirNeeds.has(o)).map(o=>OFFERS_META[o]).filter(Boolean).map(m=>`<span class="tag offer-tag">${m.icon} ${m.label}</span>`).join("") : ""}${isNew(d)?`<span class="tag new-tag">✨ New</span>`:""}${d.statewide?`<span class="tag state-tag">🗺 Statewide</span>`:""}${eventHosts[d.id]?`<span class="tag event-tag" title="${esc(eventHosts[d.id].title)}">🎟 event this week</span>`:""}${d.applyBy && d.applyBy!=="rolling" && applyOpen(d) ? `<span class="tag apply-tag">⏳ Apply by ${esc(fmtDeadline(d.applyBy))}</span>`:""}${isStale(d)?`<span class="tag stale-tag" title="Last verified ${fmtMonth(d.lastVerified)}">⚠ not recently verified</span>`:""}${d.badge?`<span class="badge">${esc(d.badge)}</span>`:""}${(d.tags||[]).slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+      <div class="c-meta">${closest ? (found.words[d.id]||[]).slice(0,3).map(w=>`<span class="tag match-tag">${esc(w)}</span>`).join("") : ""}${relaxed ? (d.offers||[]).filter(o=>dirNeeds.has(o)).map(o=>OFFERS_META[o]).filter(Boolean).map(m=>`<span class="tag offer-tag">${m.icon} ${m.label}</span>`).join("") : ""}${isNew(d)?`<span class="tag new-tag">✨ New</span>`:""}${d.statewide?`<span class="tag state-tag">🗺 Statewide</span>`:""}${eventHosts[d.id]?`<span class="tag event-tag" title="${esc(eventHosts[d.id].title)}">🎟 event this week</span>`:""}${d.applyBy && d.applyBy!=="rolling" && applyOpen(d) ? `<span class="tag apply-tag">⏳ Apply by ${esc(fmtDeadline(d.applyBy))}</span>`:""}${opensLater(d) ? `<span class="tag opens-tag">📅 Apply from ${esc(fmtDeadline(d.applyFrom))}</span>`:""}${isStale(d)?`<span class="tag stale-tag" title="Last verified ${fmtMonth(d.lastVerified)}">⚠ not recently verified</span>`:""}${d.badge?`<span class="badge">${esc(d.badge)}</span>`:""}${(d.tags||[]).slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
     </div>`;
   }).join("") || `<div style="color:var(--muted)">No matches — try fewer words or clearing the filters, or <a href="#" onclick="suggestEntry();return false" style="color:#ffc600">suggest a new entry</a>.</div>`;
 }
@@ -3418,6 +3429,7 @@ function openCompare(){
     ["What you get", list.map(d=>(d.offers||[]).map(o=>OFFERS_META[o]?.icon+" "+OFFERS_META[o]?.label).join("<br>")||"—")],
     ["Applications", list.map(d=>applyOpen(d) ? (d.applyBy==="rolling"?"Open — rolling":"Open — by "+esc(fmtDeadline(d.applyBy)))
       + (d.applyUrl ? `<br><a href="${esc(d.applyUrl)}" target="_blank" rel="noopener">Apply ↗</a>` : "")
+      : opensLater(d) ? "Opens "+esc(fmtWindow(d)) + (d.applyUrl ? `<br><a href="${esc(d.applyUrl)}" target="_blank" rel="noopener">How to apply ↗</a>` : "")
       : applyClosed(d) ? "Closed · "+esc(d.applyNote)
       : takesPitches(d) ? `Takes pitches<br><a href="${esc(d.applyUrl)}" target="_blank" rel="noopener">How to pitch ↗</a>` : "—")],
     ...factLabels.map(l=>[esc(l), list.map(d=>cell(d,l))]),

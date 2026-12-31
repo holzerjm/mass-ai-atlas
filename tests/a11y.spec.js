@@ -41,6 +41,14 @@ const listed = [...new Set([DATA[0].id, moved.id, DATA[1].id])].slice(0, 2).join
 const openComparison = page => page.evaluate(ids => { ids.forEach(toggleCompare); openCompare(); },
   [...new Set([pitch.id, ...DATA.filter(d => d.cat === "vc").slice(0, 2).map(d => d.id)])].slice(0, 3));
 
+const opensLater = async page => {
+  await page.evaluate(id => {
+    Object.assign(byId[id], { applyFrom: "2099-01-04", applyBy: "2099-01-14", applyUrl: "https://example.org/apply" });
+    openDrawer(id);
+  }, entry.id);
+  await expect(page.locator("#drBody .dr-opens a")).toBeVisible();
+};
+
 const SCANS = [
   { name: "map view", url: "./" },
   { name: "galaxy view", url: "./#galaxy" },
@@ -81,6 +89,9 @@ const SCANS = [
   // the "Takes pitches" line and its link, which only a funder with no application has
   { name: "funder that takes pitches", url: `./?entry=${pitch.id}`, include: "#drawer" },
   { name: "funder that takes pitches (light theme)", url: `./?entry=${pitch.id}`, include: "#drawer", theme: "light" },
+  // the "Applications open on" line and its link, which no real entry may have today
+  { name: "drawer of a program that opens later", url: "./#directory", include: "#drawer", prepare: opensLater },
+  { name: "drawer of a program that opens later (light theme)", url: "./#directory", include: "#drawer", theme: "light", prepare: opensLater },
   // "Your first move", whose label is gold ink on the panel, which only an entry with one has
   { name: "entry with a first move", url: `./?entry=${moved.id}`, include: "#drawer" },
   { name: "entry with a first move (light theme)", url: `./?entry=${moved.id}`, include: "#drawer", theme: "light" },

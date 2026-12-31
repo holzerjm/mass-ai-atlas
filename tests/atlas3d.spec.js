@@ -147,6 +147,38 @@ test.describe("a deadline's last day", () => {
   });
 });
 
+// A window that opens later is a fact with two days, not a deadline and not a doubt. From its first
+// day in Massachusetts the card goes by the deadline, or by "rolling", as for any other entry.
+test("a card says when applications open until the day comes, then goes by the deadline", async ({ page }) => {
+  const [dated, rolling] = DATA.filter(d => !d.applyBy).map(d => d.id);
+  const lines = [...YAML_LINES];
+  lines[blockOf(dated).first - 1] += "\n  applyFrom: '2027-01-04'\n  applyBy: '2027-01-14'";
+  lines[blockOf(rolling).first - 1] += "\n  applyFrom: '2027-01-04'\n  applyBy: rolling";
+  await page.route("**/data/entities.yml*", route => route.fulfill({ status: 200, contentType: "text/yaml", body: lines.join("\n") }));
+  const card = page.locator("#card");
+  const show = async id => {
+    await page.goto(`./atlas3d.html?entry=${id}`);
+    await ready(page);
+    await expect(card.locator("h3")).toHaveText(byId[id].name);
+  };
+  const signal = label => card.locator(".sig li", { hasText: label });
+  await page.clock.setFixedTime(new Date("2027-01-04T04:30:00Z"));   // 11:30 PM EST on the 3rd
+  await show(dated);
+  await expect(signal("Applications open later")).toContainText("They open on 2027-01-04, apply by 2027-01-14");
+  await expect(signal("Applications open later").locator(".pts")).toHaveText("—");
+  await expect(card).not.toContainText("Upcoming deadline");
+  await show(rolling);
+  await expect(signal("Applications open later")).toContainText("They open on 2027-01-04, then rolling");
+  await expect(card).not.toContainText("Deadline recorded as");
+  await page.clock.setFixedTime(new Date("2027-01-04T05:30:00Z"));   // 12:30 AM EST on the 4th
+  await show(dated);
+  await expect(signal("Upcoming deadline")).toContainText("Apply by 2027-01-14");
+  await expect(card).not.toContainText("Applications open later");
+  await show(rolling);
+  await expect(card).toContainText("Deadline recorded as “rolling”");
+  await expect(card).not.toContainText("Applications open later");
+});
+
 // An event's day is the day it starts in Boston, as on the events page, wherever the visitor sits.
 // 9 PM in Boston is already the next day in UTC and in Tokyo, and still the afternoon in Honolulu;
 // 1 AM in Boston is still the evening before in Honolulu.

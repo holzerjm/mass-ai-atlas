@@ -3,8 +3,9 @@
 #
 # A step is a kind of option, not a recommendation of one organization. List every entry
 # that fits it, or link to the Directory with `more` when too many do. The page shows each
-# entry's own `why` and its live application status, and sorts a step's entries by closing
-# date, then by name, so the order written here means nothing.
+# entry's own `why` and its live application status, and sorts a step's entries: what is
+# open now by closing date, then what opens later, then the rest by name. So the order written
+# here means nothing.
 #
 # `why` explains why the step comes where it does. Facts about an organization belong in
 # its entry, so there is one place to correct them. The order of the steps is the advice.

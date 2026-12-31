@@ -1,6 +1,6 @@
 /* "Ask your own AI": the dialog that writes a prompt for someone's own assistant, and
    atlas-ai.txt, the file that prompt points at. See docs/testing.md. */
-const { test, expect, ROOT, ATLAS, DATA, byId, waitForApp } = require("./helpers/atlas");
+const { test, expect, ROOT, ATLAS, DATA, byId, runOnCopy, waitForApp } = require("./helpers/atlas");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -198,16 +198,36 @@ test.describe("atlas-ai.txt", () => {
   test("shows the same application status as the page", () => {
     const today = require(path.join(ROOT, "scripts", "today"))();   // the date in Massachusetts, as the page and the file take it
     const block = id => text.split(/^### /m).find(b => b.includes(`[${id}]`));
-    const rolling = DATA.find(d => d.applyBy === "rolling");
+    const rolling = DATA.find(d => d.applyBy === "rolling" && !(d.applyFrom > today));
     expect(block(rolling.id)).toContain("Applications: open, rolling");
     const closed = DATA.find(d => !d.applyBy && d.applyNote);
     expect(block(closed.id)).toContain(`Applications: closed (${closed.applyNote})`);
-    const dated = DATA.find(d => d.applyBy && d.applyBy !== "rolling" && d.applyBy >= today);
+    const dated = DATA.find(d => d.applyBy && d.applyBy !== "rolling" && d.applyBy >= today && !(d.applyFrom > today));
     if(dated) expect(block(dated.id)).toContain(`Applications: apply by ${dated.applyBy}`);
     const pitch = DATA.find(d => ["vc", "angel"].includes(d.cat) && d.applyUrl && !d.applyBy && !d.applyNote);
     if(pitch) expect(block(pitch.id)).toContain(`Applications: takes pitches. Pitch at ${pitch.applyUrl}`);
     const none = DATA.find(d => !d.applyBy && !d.applyNote && !d.applyUrl);
     expect(block(none.id)).not.toContain("Applications:");
+  });
+
+  // The file is built at a deploy and read for weeks, so a window that opens later gives both its
+  // days. No real entry may have one on a given day, so this builds the file from a changed copy.
+  test("gives the day applications open while it is ahead, and not once it has come", () => {
+    const [a, b, c] = DATA.filter(d => d.cat === "accel").map(d => d.id);
+    const out = path.join(os.tmpdir(), `atlas-ai-opens-${process.pid}.txt`);
+    const { status, out: said } = runOnCopy("export-ai.js", {
+      [a]: ["applyFrom: '2099-01-04'", "applyBy: '2099-01-14'", "applyNote: Spring cohort", "applyUrl: https://example.org/apply"],
+      [b]: ["applyFrom: '2099-01-04'", "applyBy: rolling"],
+      [c]: ["applyFrom: '2020-01-04'", "applyBy: '2099-01-14'"],
+    }, [out]);
+    expect(status, said).toBe(0);
+    const made = fs.readFileSync(out, "utf8");
+    fs.unlinkSync(out);
+    const line = id => made.split(/^### /m).find(x => x.includes(`[${id}]`)).split("\n").find(l => l.startsWith("Applications: "));
+    expect(line(a)).toBe("Applications: opens 2099-01-04, apply by 2099-01-14 (Spring cohort). Apply at https://example.org/apply");
+    expect(line(b)).toBe("Applications: opens 2099-01-04, then rolling.");
+    expect(line(c)).toBe("Applications: apply by 2099-01-14.");
+    expect(made.slice(0, made.indexOf("## Pathways"))).toContain('"opens" gives the day applications start');
   });
 
   // Someone's assistant has only this file. An address often names a neighborhood, a campus or no

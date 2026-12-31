@@ -43,6 +43,8 @@ const TAGS = new Set(["pre-seed","seed","multi-stage","equity-free","strategic",
   "hackathons","MIT","Harvard","Tufts","Babson","Northeastern","BU","BC"]);
 const THIS_MONTH = new Date().toISOString().slice(0, 7);   // current UTC month
 const validStages = new Set(STAGES.map(s => s.n));
+// a day on the calendar: the schema checks a date's shape, so it lets "2027-02-30" through
+const realDay = v => { const t = Date.parse(v + "T00:00:00Z"); return !isNaN(t) && new Date(t).toISOString().slice(0, 10) === v; };
 
 for (const d of DATA) {
   const id = d.id;
@@ -82,8 +84,16 @@ for (const d of DATA) {
     warn.push(`  ⚠ [${id}] no firstMove — write one from the organization's own page, or set noFirstMove: YYYY-MM if its site doesn't say how a founder gets in`);
   for (const s of d.stages || [])
     if (!validStages.has(s)) err(id, `invalid stage ${s} (valid: ${[...validStages].join(", ")})`);
-  if (d.applyBy !== undefined && d.applyBy !== "rolling" && d.applyBy < today())
-    warn.push(`  ⚠ [${id}] applyBy ${d.applyBy} has passed — set the next deadline or remove it`);
+  // applyFrom and applyBy are the first and last day of a window. The page opens the entry by itself
+  // on the first, so without a last it would stay open until someone noticed.
+  for (const f of ["applyFrom", "applyBy"])
+    if (d[f] !== undefined && d[f] !== "rolling" && !realDay(d[f])) err(id, `${f} ${d[f]} is not a day on the calendar`);
+  if (d.applyFrom !== undefined && d.applyBy === undefined)
+    err(id, "applyFrom needs applyBy: the day applications close, or rolling if they stay open");
+  else if (d.applyFrom !== undefined && d.applyBy !== "rolling" && d.applyFrom > d.applyBy)
+    err(id, `applyFrom ${d.applyFrom} is after applyBy ${d.applyBy}: applications can't close before they open`);
+  else if (d.applyBy !== undefined && d.applyBy !== "rolling" && d.applyBy < today())
+    warn.push(`  ⚠ [${id}] applyBy ${d.applyBy} has passed — set the next deadline or remove it${d.applyFrom ? ", and applyFrom with it" : ""}`);
   // On a funder, applyUrl alone means "takes pitches". Anywhere else, the page shows nothing for it.
   if (d.applyUrl && !d.applyBy && !d.applyNote && d.cat !== "vc" && d.cat !== "angel")
     warn.push(`  ⚠ [${id}] applyUrl never shows without applyBy or applyNote — add one or remove it`);

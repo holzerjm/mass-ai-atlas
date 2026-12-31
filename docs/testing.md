@@ -278,10 +278,15 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | the light theme's tabs keep their gold text readable over the dark footer band | the bar's ground going see-through again. At 90% its gold text read 3.9:1 over the footer band, which is under it at the foot of every view. The test works the ratio out from the page's own colors |
 | `apply.spec.js` | an open application gets an Apply button | the apply link going missing, or 2 main buttons competing. Apply is the main button only while applications are open |
 | | with no application page, the website stays the main button | an empty Apply button, or the drawer losing its main button |
-| | every panel shows its Apply and website buttons without scrolling, on two phones and a laptop | the panel's main buttons sinking to its foot again. Until 2026-12 they were under the tags and the connections, and at 390 × 844 Apply was off the screen on 25 of the 26 panels that had it. The test opens every entry's panel: as it is on the smallest phone, and with a deadline and a note of the longest length allowed on the others |
+| | every panel shows its Apply and website buttons without scrolling, on two phones and a laptop | the panel's main buttons sinking to its foot again. Until 2026-12 they were under the tags and the connections, and at 390 × 844 Apply was off the screen on 25 of the 26 panels that had it. The test opens every entry's panel: as it is on the smallest phone, and with a deadline and a note of the longest length allowed on the others, for a program that is open and for one that opens later |
 | | a panel opens at its top, and saving from it leaves it where it was | a panel opening part-way down, past its buttons, because it kept the last one's scroll position; and ☆ Save, which redraws the panel, throwing its reader to the top |
 | | Tab reaches Apply first, then the website, Save and Copy link | the keyboard's order drifting from the order on the screen |
 | | a closed program says when to come back | a program between windows looking blank, or showing an Apply button for a form that's shut |
+| | a program that opens later says when, and offers no Apply button yet | a window with its days known reading as open too early, or as closed. The line must give both days, the note and the link |
+| | a program's opening day | an entry opening on the wrong day, or needing an edit to open at all. With the clock set, it must not be open the evening before in Boston, nor to a visitor in Tokyo that evening, and must be open just after midnight in Boston, also for a visitor in Honolulu where it is still the day before. A window that is over must show nothing |
+| | a card says when a program opens, and the Open filter finds it only from that day | the filter promising applications nobody can send yet, or missing them once they open |
+| | Compare says when a program opens | the Compare table and the entry disagreeing |
+| | the validator refuses a window with no end | an entry that opens by itself and never closes, one that closes before it opens, or a day that doesn't exist reaching the page. The test runs `validate.js` on a copy of the data |
 | | a funder's pitch page says it takes pitches | a cold pitch form reading like an open application, or losing its link |
 | | a funder with a real application is open | an angel group's application being talked down to a pitch |
 | | only a funder takes pitches | an accelerator's stray link appearing as a way to pitch |
@@ -290,7 +295,7 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | a deadline that has passed shows nothing | an expired date, or the note that described it, outliving the deadline |
 | | a deadline's last day ends at midnight in Massachusetts | the page going by the UTC date again, which turns over at 7 PM in Boston (8 PM in summer): until 2026-11 a deadline stopped showing five hours before its day was out. With the clock set, a deadline must still show on its last evening in winter and in summer, and to a visitor in Tokyo, and must be gone after midnight in Boston, also for a visitor in Honolulu where it is still that day |
 | | a funder's deadline that has passed doesn't turn into a pitch | an entry that needs updating claiming a way in |
-| | Closing soon lists the nearest date first | the sort dropping dated deadlines below rolling ones, or leaving the address |
+| | Closing soon lists the nearest date first | the sort dropping dated deadlines below rolling ones, putting a program that hasn't opened above one that has, or leaving the address |
 | `back.spec.js` | Back closes a panel, the shortlist, a checklist, Compare and Ask your own AI, and stays in the atlas | Back leaving the atlas from an open panel, as it did until 2026-12. Opening one must add exactly one step, Back must close it with the view and the filters as they were, and one more Back must leave |
 | | ✕, Escape and the page beside a panel close it, and the next Back isn't wasted | a step staying behind with nothing open on it, so that Back seems to do nothing |
 | | one Back brings the page back, however many organizations were opened from a panel | a step for each one, and a long walk out |
@@ -378,6 +383,7 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | it ends where it says it does | the last line or the count going missing, so an assistant couldn't tell it read only part |
 | | it holds no instructions for an assistant | rules creeping into the file. They belong in the prompt a founder reads |
 | | it shows the same application status as the page | the file and the page disagreeing about what's open |
+| | it gives the day applications open while it is ahead, and not once it has come | a program that hasn't opened reading as open in someone's assistant. The file is read for weeks after the deploy that built it, so the line gives both days. The test builds it from a copy of the data |
 | | it carries an entry's first move, and only where the entry has one | an assistant asked "what do I do first?" finding nothing and making it up, or a line appearing on an entry that has none. The file must also say how many entries have one |
 | | it stays compact, under 250 KB | the file outgrowing what an assistant can take as an attachment. One web tool cut it when it was half that size, so the dialog recommends attaching it |
 | | it says the town and who serves the whole state | an assistant holding only this file not knowing where a "Kendall Sq" address is, or that a state program serves founders far from its pin. A line must carry `town:` exactly when the address leaves the town out, and "serves all of Massachusetts" exactly on the marked entries |
@@ -425,6 +431,7 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | a shared pin counts against a record only when its own pin is approximate | two organizations at one address each losing 5 points for it, with a warning not to assume they are in one building, as they did until Dec. 2026. An exact pin must say nothing, whoever else is at the spot. An approximate pin that sits on others must still name them, say not to assume they are in one building, and lose 5 points |
 | | a deadline's last day ends at midnight in Massachusetts | the page going by the UTC date again, as it did until Dec. 2026: from 7 PM in Boston (8 PM in summer) a card said a deadline had passed on its last evening, and took 10 points off. With the clock set to a winter and a summer evening in Boston, the same evening in Tokyo, and after midnight in Boston read in Honolulu, the day's deadline must be upcoming and the day before's passed |
 | | an event's day on a card is the day in Boston | the card going by the visitor's own time zone again, as it did until Dec. 2026: an evening event in Boston showed a day late in Berlin or Tokyo, and the events page gave another day. Read in Boston, Tokyo and Honolulu, an event at 9 PM in winter, one at 11 PM in summer and one at 1 AM must each show the day it starts in Boston |
+| | a card says when applications open until the day comes, then goes by the deadline | an opening day read as a deadline or as a doubt about the record. With the clock set to either side of midnight in Boston, a window with a closing day and one that stays open must each change that night |
 | | a card lists and counts an event until three hours after it starts, as the events page does | the card going by the whole weekly feed again, as it did until Dec. 2026: events that were over stayed under "Upcoming events", and their host kept up to 10 points for them, until the next Monday's feed. With the clock set, the card and the events page read the same feed and must agree: one that started just under three hours ago shows on both, one just over on neither |
 | | a card lists and counts an event until it ends, with the days it runs | a conference leaving the card, and its host losing the points for it, three hours into its first day, as it did until Dec. 2026. With the clock set, an event since Monday must stay listed and show "Jan 11 to Jan 14"; one from yesterday afternoon to midnight tonight must show "Jan 12 to Jan 13", since an end at midnight belongs to the day before; one from 10 PM to 1 AM keeps its one day; an hour-long event over an hour ago keeps its three hours; a five-hour event over a minute ago must be gone; and the host gets the most points, 10, for the four |
 | | the stats count entries not re-checked for four months or more | the stats drifting from the map's fading and the card's "Not re-checked for months", as a row fixed to June 2026 would have |
@@ -443,6 +450,7 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | an organization's page and the list pass axe and fit a phone, in both themes | the same faults the axe gate stops on the other pages |
 | `deploy-filter.spec.js` | the deploy's path filter names every script that builds a file it uploads | a merge that changes only an exporter going green and deploying nothing, as #188 did: it changed `scripts/export-ai.js`, and the live `atlas-ai.txt` didn't change until the next deploy. The list covers the scripts the build steps run and the files they require |
 | | the filter names no script the deploy doesn't build with | the list keeping a renamed or removed script, or a path that no longer exists |
+| `deploy-cache.spec.js` | an entry with a new field reaches someone who has the last deploy's files, on the atlas and the 3D page | the page not loading after a deploy that adds a field. The server sends no caching rules for `data/`, and What's new refreshes `entities.yml` alone, so a browser could hold the old schema beside the new entries, and the old schema refuses a field it doesn't know. The test runs its own server, which sends the headers the live one does, and changes the files between two visits |
 | `sync-to-site.spec.js` | the way to publish by hand (`scripts/sync-to-site.sh`), run on a copy of the repository: the folder it fills holds every file `deploy.yml` uploads and nothing else; it runs the same checks and builds; data that isn't valid, a file that isn't committed, or a folder inside the repository stops it before it copies anything | a fallback that is out of date on the day it is needed, as this one was until 2026-12-31: it left out the 3D page, the exports, the organization pages, the feed, and the credits, updates, events and KPI pages |
 | `a11y.spec.js` | axe on each view | see below |
 | | every allowlist entry is scoped | a `KNOWN_SERIOUS` entry with no `within`, which would tolerate its rule on every element of that page, including ones added later |
@@ -497,9 +505,10 @@ loader the page uses (`atlas-data.js`), exactly as
 
 `a11y.spec.js` runs [axe-core](https://github.com/dequelabs/axe-core) against
 WCAG 2.0/2.1 A and AA rules on: the map, galaxy, journey and directory views,
-an open entry drawer, a closed program's and a funder's drawer, the drawer of an entry with a first
-move, Compare, a founder pathway with open and closed programs, a pathway's checklist, a shared shortlist with a first move in it,
-the first-visit tour card, the what's-new banner, the Ask your own AI dialog, the events page,
+an open entry drawer, a closed program's and a funder's drawer, the drawer of a program that
+opens later, the drawer of an entry with a first move, Compare, a founder pathway with open and
+closed programs, a pathway's checklist, a shared shortlist with a first move in it, the
+first-visit tour card, the what's-new banner, the Ask your own AI dialog, the events page,
 the credits page, the updates page and the KPI page, each in both the dark and the light theme; and the galaxy's keyboard
 list and search with a category open and results showing, in the dark theme.
 
@@ -617,7 +626,7 @@ command), and the script itself, run on a copy of the repository, which exits 0 
 `scripts/feed.js` and `scripts/digest.js`, the What's new feed and the monthly digest, have tests on
 made-up data: the month the record starts left out, a month's organizations listed only once it is over,
 ids that stay the same so a reader never sees an item twice, links that stay inside the atlas, escaping in
-the feed and in Slack, the 30-day window for deadlines with both ends counted, a long month cut in Slack
+the feed and in Slack, the 30-day window for opening days and deadlines with both ends counted, a long month cut in Slack
 with a count of what it left out, and the command line.
 
 `test/data-refactor-equivalence.test.js` is a one-time check from the October 2026 data

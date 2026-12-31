@@ -10,6 +10,11 @@
 #
 # A copy of this template should replace this list, or set it to [].
 
+- date: 2026-12-31
+  title: See the day applications open
+  text: Where an organization gives the day its applications open, its entry now shows that day. When the day comes, the entry counts as open by itself, and “Open to apply now” finds it.
+  try: '?open=1&sort=deadline#directory'
+
 - date: 2026-12-30
   title: Search that understands more
   text: Search now finds the same organizations for “find funding” as for “funding”, and for “health care” as for “healthcare”. A small typo works too, and the page tells you what it searched for.

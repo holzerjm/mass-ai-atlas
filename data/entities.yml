@@ -4070,7 +4070,9 @@
   stages: [1, 2, 4]
   links: [sbxi]
   offers: [grants, mentorship, community]
-  applyNote: 'Spring 2027 window: Jan 4 to Jan 14'
+  applyFrom: '2027-01-04'
+  applyBy: '2027-01-14'
+  applyNote: Spring 2027 cohort, new teams
   applyUrl: https://sandbox.mit.edu/applynow
   added: 2026-08
   lastVerified: 2026-12

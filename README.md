@@ -126,7 +126,7 @@ scripts/load-data.js              Node wrapper around atlas-data.js — scripts 
 test/data-refactor-equivalence.test.js  one-time check that data/ matches the old data.js
 scripts/stale.js                  freshness report — entries longest unverified
 scripts/kpi.js                    KPI summary: geography, freshness and its forecast, review
-scripts/digest.js                 the monthly digest: new organizations, new features, deadlines ahead
+scripts/digest.js                 the monthly digest: new organizations, new features, opening days and deadlines ahead
 scripts/feed.js, build-feed.js    What's new as an Atom feed, built at deploy into updates/feed.xml
 test/feed.test.js, digest.test.js tests for the feed and the digest (node --test, offline)
 test/kpi.test.js                  tests for scripts/kpi.js (node --test, offline)
