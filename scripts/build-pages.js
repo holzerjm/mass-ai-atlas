@@ -198,7 +198,7 @@ function entryPage(d) {
 <p class="where">${esc(place(d))}${d.statewide && !d.loc.startsWith("Statewide") ? " · Serves all of Massachusetts" : ""}</p>
 <p class="lede">${esc(d.desc)}</p>
 <div class="go">
-<a class="btn main" href="${app}">See it on the map</a>
+<a class="btn main" href="${app}">Open in the atlas</a>
 <a class="btn" href="${esc(d.url)}" rel="noopener">Visit website</a>
 </div>
 ${d.applyBy || d.applyNote || d.applyUrl ? `<p class="note">If it is taking applications or pitches, its panel in the atlas says so.</p>\n` : ""}${d.firstMove ? `<div class="move"><h2>Your first move</h2><p>${esc(d.firstMove)}</p></div>\n` : ""}${

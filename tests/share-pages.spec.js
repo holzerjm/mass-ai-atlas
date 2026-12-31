@@ -109,7 +109,7 @@ test("an organization's page stays put, and opens the atlas and its connections"
   await expect(main.getByRole("link", { name: "Visit website" })).toHaveAttribute("href", full.url);
   await page.waitForTimeout(500);   // it used to be gone by now
   expect(new URL(page.url()).pathname).toBe(`/e/${full.id}/`);
-  await main.getByRole("link", { name: "See it on the map" }).click();
+  await main.getByRole("link", { name: "Open in the atlas" }).click();
   await waitForApp(page);
   await expect(page.locator("#drName")).toHaveText(full.name);
 });
