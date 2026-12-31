@@ -1,6 +1,7 @@
 /* /updates/: what's new, and the banner and links that lead to it. These tests read the same
    files as the page, so adding an update never means changing a test. See docs/testing.md. */
 const { test, expect, ROOT, ATLAS, DATA, waitForApp } = require("./helpers/atlas");
+const { buildPages, servePages } = require("./helpers/pages");
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
@@ -26,15 +27,19 @@ test("the updates page shows every update, newest first", async ({ page }) => {
 });
 
 test("every Try it link lands inside the atlas", async ({ page, baseURL }) => {
-  for(const u of UPDATES.filter(x => x.try)){
-    await page.goto("about:blank");   // a hash-only link is otherwise a same-page move with no response
-    const res = await page.goto(new URL(u.try, baseURL).href);
-    expect(res.ok(), u.try).toBe(true);
-    const params = new URLSearchParams(u.try.split("#")[0].split("?")[1] || "");
-    const pathway = params.get("pathway") || params.get("checklist");
-    if(pathway) await expect(page.locator(`.pw-pick[data-pathway="${pathway}"]`)).toHaveAttribute("aria-pressed", "true");
-    if(params.get("checklist")) await expect(page.locator("#slBody .sl-step").first()).toBeVisible();
-  }
+  const out = buildPages();   // a link to e/ goes to a page the deploy builds
+  try{
+    await servePages(page, out);
+    for(const u of UPDATES.filter(x => x.try)){
+      await page.goto("about:blank");   // a hash-only link is otherwise a same-page move with no response
+      const res = await page.goto(new URL(u.try, baseURL).href);
+      expect(res.ok(), u.try).toBe(true);
+      const params = new URLSearchParams(u.try.split("#")[0].split("?")[1] || "");
+      const pathway = params.get("pathway") || params.get("checklist");
+      if(pathway) await expect(page.locator(`.pw-pick[data-pathway="${pathway}"]`)).toHaveAttribute("aria-pressed", "true");
+      if(params.get("checklist")) await expect(page.locator("#slBody .sl-step").first()).toBeVisible();
+    }
+  }finally{ fs.rmSync(out, { recursive: true, force: true }); }
 });
 
 test("a Try it link on the page opens what it says", async ({ page }) => {

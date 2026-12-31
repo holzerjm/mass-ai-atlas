@@ -1,12 +1,12 @@
 /* The pages search engines and link previews read (scripts/build-pages.js), and the preview tags
-   on the atlas's own pages. The deploy builds these into site-pages/, which is not in git, so the
-   tests build them into a temporary folder and serve them at e/, where the live site has them. */
+   on the atlas's own pages. tests/helpers/pages.js builds and serves the pages. */
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
 const AxeBuilder = require("@axe-core/playwright").default;
 const { test, expect, ROOT, ATLAS, DATA, byId, waitForApp } = require("./helpers/atlas");
+const { buildPages, servePages } = require("./helpers/pages");
 
 // Every page in the tree: the .html files at its top, and each folder with an index.html. Read
 // from the tree, so a new page fails the tests below until it has its tags and its sitemap line.
@@ -17,10 +17,9 @@ const LIVE_PAGES = fs.readdirSync(ROOT, { withFileTypes: true })
 
 let out;
 test.beforeAll(() => {
-  out = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-pages-"));
-  execFileSync("node", [path.join(ROOT, "scripts", "build-pages.js"), out], { stdio: "pipe" });
+  out = buildPages();
 });
-test.afterAll(() => fs.rmSync(out, { recursive: true, force: true }));
+test.afterAll(() => { if(out) fs.rmSync(out, { recursive: true, force: true }); });
 
 const built = (...p) => fs.readFileSync(path.join(out, ...p), "utf8");
 const inTree = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -37,15 +36,6 @@ const BASE = canonical(inTree("index.html"));
 // The words the panel uses for each value of `offers`; the builder has its own list of them.
 const OFFER_WORDS = Object.fromEntries([...inTree("index.html").match(/const OFFERS_META = \{([\s\S]*?)\n\};/)[1]
   .matchAll(/(\w+):\s*\{icon:"[^"]*",\s*label:"([^"]*)"\}/g)].map((m) => [m[1], m[2]]));
-
-// Serve the built pages where the live site has them.
-async function serveBuilt(page){
-  await page.route(/\/e\/(?:[^?#]*)$/, (route) => {
-    const rel = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/e\//, "");
-    const file = path.join(out, "e", rel.endsWith("/") || !rel ? path.join(rel, "index.html") : rel);
-    return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404, body: "not found" });
-  });
-}
 
 // An entry with every part a page can show. A copy of the atlas may not have one yet.
 const isFull = (d) => d.firstMove && d.why && (d.facts || []).length && (d.links || []).some((x) => byId[x]);
@@ -109,7 +99,7 @@ test("no page repeats the panel's application line, which goes by today's date",
 
 test("an organization's page stays put, and opens the atlas and its connections", async ({ page }) => {
   test.skip(!isFull(full), "no entry has every part");
-  await serveBuilt(page);
+  await servePages(page, out);
   await page.goto(`./e/${full.id}/`);
   await expect(page.locator("h1")).toHaveText(full.name);
   const main = page.locator("main");
@@ -126,7 +116,7 @@ test("an organization's page stays put, and opens the atlas and its connections"
 
 test("a copied link goes to the organization's panel, and Back doesn't return to the page in between", async ({ page, context, baseURL, browserName }) => {
   await context.grantPermissions(browserName === "webkit" ? ["clipboard-read"] : ["clipboard-read", "clipboard-write"], { origin: new URL(baseURL).origin });
-  await serveBuilt(page);
+  await servePages(page, out);
   await page.goto(`./?entry=${full.id}`);
   await waitForApp(page);
   await page.locator("#drBody").getByRole("button", { name: "Copy link" }).click();
@@ -213,7 +203,7 @@ for(const theme of ["dark", "light"]){
     test(`${name} passes axe and fits a phone (${theme} theme)`, async ({ page }) => {
       await page.addInitScript((t) => { try{ localStorage.setItem("toa-atlas-theme", t); }catch(e){} }, theme);
       await page.setViewportSize({ width: 390, height: 844 });
-      await serveBuilt(page);
+      await servePages(page, out);
       await page.goto(url);
       expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(theme === "dark");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
