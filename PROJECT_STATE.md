@@ -288,9 +288,10 @@ It exists because on 2026-11-06 the server's address changed without notice and 
 for about 18 hours. The rrsync restriction means it can't read the server's disk use.
 
 **The site-wide deploy must never touch `/ecosystem/`.** The rest of
-the-open-accelerator.com deploys separately via Eleventy from
-`~/notes/OpenAccelerator/TOAsite` (`npm run deploy` → rsync `_site/` to the docroot,
-sometimes with `--delete`). On 2026-08-31 a stale June snapshot in that tree
+the-open-accelerator.com deploys separately via Eleventy, from its own source folder.
+Always publish it with `npm run deploy:no-delete` there, which rsyncs `_site/` to the
+docroot. Never use its `npm run deploy`: that adds `--delete`, and the server holds pages
+that build doesn't make. On 2026-08-31 a stale June snapshot in that tree
 (`src/ecosystem/`) overwrote a fresh atlas deploy (CARTO-era `index.html`, 121-entry
 `data.js`); a `--delete` run would have wiped the whole server dir. Guarded since then
 by two lines there: `eleventyConfig.ignores.add("src/ecosystem/**")` in
