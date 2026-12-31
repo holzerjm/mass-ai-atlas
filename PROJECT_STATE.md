@@ -261,7 +261,7 @@ opens a **draft PR** with a review checklist. It never publishes (merge does tha
 `.github/workflows/deploy.yml` fires on pushes touching `index.html`, `atlas-data.js`, `data/`,
 `map-style-dark.json`, `events/`, `credits/`, `updates/`, or one of the scripts that build what it uploads
 (the exporters, the page builders and `load-data.js`, `today.js`) (plus manual `workflow_dispatch` runs): it re-validates
-`data/`, rebuilds the exports, share pages, sitemap and events page, rsyncs them with the page,
+`data/`, rebuilds the exports, organization pages, sitemap and events page, rsyncs them with the page,
 loader, map style, data files, credits page and updates page to the origin server, and posts a summary (new/updated entry
 names, count, links) to the TOA Slack, or a failure alert, which also covers a run that is
 cancelled or hits its time limit. A run that fails before its
@@ -301,7 +301,9 @@ recovery is one manual `workflow_dispatch` of `deploy.yml`.
 
 `index.html` carries `<link rel="canonical">` and `og:url` pointing at
 `https://the-open-accelerator.com/ecosystem/`, so that URL stays canonical even if a
-GitHub Pages copy exists.
+GitHub Pages copy exists. Each organization also has a page of its own at `e/<id>/`, built at
+deploy, and `e/` lists them all. Each names itself as canonical, so a search engine can list it.
+A copied link adds `#atlas`, and only that sends a visitor on to the organization's panel.
 
 ---
 
@@ -339,8 +341,9 @@ Directory · live at `/ecosystem/`.
    views. (Shipped in 2026-11: the Galaxy's keyboard navigation, #47, and the light theme's
    contrast, which the axe gate now checks on every page in both themes.)
 2. **Self-hosted assets** — vendoring Leaflet/fonts/logo would remove CDN
-   dependence and fix the `file://` experience. (Beyond the TOA logo, the favicon and
-   `og:image` are also hot-linked — from the-open-accelerator.com and people.redhat.com.)
+   dependence and fix the `file://` experience. (Beyond the TOA logo, the favicon is also
+   hot-linked, from the-open-accelerator.com. The preview picture, `og:image`, has been the
+   atlas's own file since 2026-12: `share/`, which the deploy puts at `e/`.)
 3. **Tailwind Play CDN** — (Resolved 2026-11: the site chrome's utility rules, the only
    Tailwind the page used, are written out in `index.html` exactly as the CDN built them, so
    the page no longer loads it or prints its console warning about production use.)

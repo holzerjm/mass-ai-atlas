@@ -4,12 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mass AI Atlas × The Open Accelerator — Massachusetts' AI Ecosystem, Mapped</title>
+<meta name="description" content="Find AI funding, grants, accelerators, labs, workspace, compute, and events in Massachusetts. A free, open map for founders, with the month each organization was last checked.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mass AI Atlas">
 <meta property="og:title" content="Mass AI Atlas × The Open Accelerator">
 <meta property="og:description" content="The living map of Massachusetts' AI ecosystem — built for founders. Presented by The Open Accelerator, an initiative between the MA AI Hub, Red Hat & IBM Ventures.">
 <meta property="og:url" content="https://the-open-accelerator.com/ecosystem/">
 <link rel="canonical" href="https://the-open-accelerator.com/ecosystem/">
 <link rel="alternate" type="application/atom+xml" title="What's new in the Mass AI Atlas" href="updates/feed.xml">
-<meta property="og:image" content="https://people.redhat.com/jholzer/TOA/android-icon-192x192.png">
+<meta property="og:image" content="https://the-open-accelerator.com/ecosystem/e/atlas-card-1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mass AI Atlas: the map of Massachusetts' AI ecosystem, built for founders. Colored dots, one for each organization, joined by lines.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="https://the-open-accelerator.com/images/Logo-OpenAccelerator-Favicon-RGB.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1050,7 +1057,7 @@ browse the <a href="e/">full organization index</a> or use the open dataset
     <b>Mass AI Atlas</b> · A project of <a href="https://the-open-accelerator.com" target="_blank" rel="noopener">The Open Accelerator</a> · Curated <span id="footCurated" data-computed>—</span> · <span id="footCount" data-computed>—</span> organizations across Massachusetts.<br>
     Some pin locations are approximate (nearest neighborhood) and community groups move between venues — always check the official site before visiting.<br>
     Know something we missed? <a href="#" onclick="suggestEntry();return false">Suggest an entry</a>, or flag any entry from its detail panel — community contributions are reviewed openly on <a id="footGhLink" href="https://github.com/holzerjm/mass-ai-atlas" target="_blank" rel="noopener">GitHub</a>.<br>
-    Meet the <a href="credits/">mapmakers</a> whose work is in the atlas, see <a href="updates/">what's new</a>, or see <a href="kpis/">how the atlas is doing</a>.
+    Meet the <a href="credits/">mapmakers</a> whose work is in the atlas, see <a href="updates/">what's new</a>, see <a href="kpis/">how the atlas is doing</a>, or read the <a href="e/">list of every organization</a>.
   </div>
 </footer>
 </main>
@@ -3289,9 +3296,10 @@ function updateURL(){
 }
 function copyLink(btn){
   if(!navigator.clipboard) return;
-  // entry links share the /e/<id>/ stub, which unfurls with entry-specific
-  // OG tags in Slack/LinkedIn and instantly redirects into the app
-  const share = drawerId ? new URL(`e/${drawerId}/`, location.origin + location.pathname).href
+  // An organization's link is its own page, e/<id>/, so Slack and LinkedIn preview it by name.
+  // #atlas sends whoever clicks it on to this panel. Without it the page stays put, so search
+  // engines can list it (scripts/build-pages.js).
+  const share = drawerId ? new URL(`e/${drawerId}/#atlas`, location.origin + location.pathname).href
                          : location.href;
   navigator.clipboard.writeText(share).then(()=>{
     if(!btn.dataset.label) btn.dataset.label = btn.textContent;
@@ -3602,9 +3610,9 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape" && tourStep >= 0
       { "@type":"ItemList", itemListElement: DATA.map((d,i)=>({
           "@type":"ListItem", position:i+1, item:{
             "@type":"Organization", name:d.name, url:d.url, description:d.desc,
-            address:{ "@type":"PostalAddress", addressLocality:d.loc, addressRegion:"MA" },
+            address:{ "@type":"PostalAddress", addressLocality:d.town, addressRegion:"MA" },
             location:{ "@type":"Place", geo:{ "@type":"GeoCoordinates", latitude:d.lat, longitude:d.lng } },
-            sameAs: here + "e/" + d.id + "/"
+            subjectOf: here + "e/" + d.id + "/"   // its page here, built at deploy
           } })) }
     ]};
     const s = document.createElement("script");

@@ -58,7 +58,8 @@ real work is the research behind each entry, and the care to keep it current.
 | `scripts/build-events-page.js`, `TZ`, and `.github/workflows/weekly-events.yml` | The time zone the events page and the weekly Slack post show days and times in, and the one the Monday 7 AM refresh goes by. Both files say `America/New_York`. After changing `TZ`, run the script and commit the `events/index.html` it writes. |
 | `index.html`, `MA_BOUNDS` and the map's views | The map's outer bounds, its two preset views ("Boston area" and "Whole Commonwealth"), and the re-center button's label. |
 | `index.html`, the copy | The page's name, title, description, and help text name Massachusetts and Boston. Search the file for both. |
-| Your site's address | `BASE` in `scripts/build-pages.js`, `SITE` in `scripts/export-ai.js`, `website` in `scripts/export-json.js`, the links in `scripts/build-events-page.js`, the default in `tests/deploy/verify-live.js`, and the canonical and `og:url` links at the top of `index.html`. |
+| Your site's address | `BASE` in `scripts/build-pages.js`, `SITE` in `scripts/export-ai.js`, `website` in `scripts/export-json.js`, the links in `scripts/build-events-page.js`, the default in `tests/deploy/verify-live.js`, and the canonical, `og:url` and `og:image` links at the top of `index.html`, `atlas3d.html`, and the credits, updates and KPI pages. |
+| `share/` | The picture a link to the atlas shows in Slack or LinkedIn. Change the words in `scripts/share-card.js`, run it, and put the new file's name in the pages it lists. |
 | `events-sources.json` | The calendars behind the events page are Boston's. Swap in your region's, or leave the events page out. |
 | The header, footer and logo | They are The Open Accelerator's site design, styled by the `TOA SITE CHROME CSS` block at the end of `index.html`'s `<head>`. Use your own. |
 
