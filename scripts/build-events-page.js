@@ -65,12 +65,12 @@ if (withSuggestForm === withoutCurated) throw new Error("footer: the Suggest an 
 const REPO_LINK = /<a id="footGhLink" href="[^"]*"/;
 if (!REPO_LINK.test(withSuggestForm)) throw new Error("footer: the GitHub link (#footGhLink) was not found in index.html, so a copy's events page could link to the repository it was copied from");
 const withRepoLink = withSuggestForm.replace(REPO_LINK, `<a id="footGhLink" href="https://github.com/${GH_REPO}"`);
-// The footer's links to the credits, updates and KPI pages are relative to the atlas page. This
+// The footer's links to the credits, updates, KPI and all-organizations pages are relative to the atlas page. This
 // page sits one folder down, at events/, so the same hrefs would point at events/credits/.
-// Point them up a level. tests/credits.spec.js, tests/updates.spec.js and tests/kpis.spec.js
-// check that both footers reach those pages.
+// Point them up a level. tests/credits.spec.js, tests/updates.spec.js, tests/kpis.spec.js
+// and tests/share-pages.spec.js check that both footers reach those pages.
 const footer = withRepoLink.replace('href="credits/"', 'href="../credits/"').replace('href="updates/"', 'href="../updates/"')
-  .replace('href="kpis/"', 'href="../kpis/"');
+  .replace('href="kpis/"', 'href="../kpis/"').replace('href="e/"', 'href="../e/"');
 const footerCss = between("/* ---------- FOOTER ---------- */", ".footer a{color:var(--gold);text-decoration:none}");
 // The footer band has to stay dark in both themes: its partner marks are white artwork (the
 // reverse Red Hat wordmark, and IBM's logo inverted by `.partners img.ibm`). index.html keeps it
@@ -104,7 +104,13 @@ const page = `<!doctype html>
 <meta property="og:title" content="Boston AI Events — the next 10 days">
 <meta property="og:description" content="AI community events across Greater Boston, refreshed every Monday. A companion to the Mass AI Atlas by The Open Accelerator.">
 <meta property="og:url" content="https://the-open-accelerator.com/ecosystem/events/">
-<meta property="og:image" content="https://people.redhat.com/jholzer/TOA/android-icon-192x192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mass AI Atlas">
+<meta property="og:image" content="https://the-open-accelerator.com/ecosystem/e/atlas-card-1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mass AI Atlas: the map of Massachusetts' AI ecosystem, built for founders. Colored dots joined by lines.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="https://the-open-accelerator.com/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:ital,wght@0,400;0,500;1,400&family=Red+Hat+Mono:wght@400;500&display=swap">

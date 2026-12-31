@@ -77,8 +77,8 @@ behavior:
   separate job opens the pull request.
 - **Issue text never reaches a shell.** Values are written through a YAML serializer, so a
   value cannot escape its field.
-- **Text fields reject angle brackets** at the schema level, and the generated share pages
-  escape their output again.
+- **Text fields reject angle brackets** at the schema level, and the generated organization
+  pages escape their output again.
 - **The atlas data is validated twice**: in CI before it ships, and again in the visitor's
   browser before anything is drawn. The credits page's data, `data/credits.yml`, is checked
   in CI only. The page inserts every value as text, never as HTML, and accepts only

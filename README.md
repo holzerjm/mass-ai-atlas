@@ -138,8 +138,9 @@ scripts/export-ai.js              export a compact text file for a founder's own
 scripts/issue-to-entry.js         the suggestion bot's form parser / entry builder
 scripts/fetch-events.js           events aggregator — feeds /ecosystem/events/ weekly
 scripts/build-events-page.js      assembles events/index.html (generated — see docs/)
-scripts/build-pages.js            a share page per entry, a crawlable index and a sitemap, at deploy
+scripts/build-pages.js            a page per organization, a list of them all and a sitemap, at deploy
 scripts/record-demo.js            re-records docs/demo.gif, the tour at the top of this page
+scripts/share-card.js             redraws share/, the picture a link to the atlas shows in Slack or LinkedIn
 scripts/trigger-weekly-events.sh  server-side cron that starts the weekly refresh (GitHub cron is late)
 scripts/sync-to-site.sh           manual deploy fallback (CI normally deploys on merge)
 .github/ISSUE_TEMPLATE/           suggest & flag forms
