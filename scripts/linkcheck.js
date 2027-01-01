@@ -19,16 +19,17 @@
 
 const { probe } = require("./probe");
 
-// Network errors that say how the site treats this program, not whether a visitor can open it. On
+// Network errors that don't say whether a visitor can open the site, so a person has to look. On
 // Jan. 1, 2027 they made 8 of the 9 links reported as broken, and all 8 open for a visitor: five
 // sites hung up on the name this check gave then (see UA in probe.js), and wne.edu leaves out the
 // certificate that links its own to a known one, which most browsers fill in and Node does not.
+// A site whose certificate comes from an authority no browser knows can give that same error.
 // A domain that is gone, a refused connection, an expired or wrong certificate and a timeout are
 // not here: a visitor meets those too, so they stay broken.
 const LOOK = {
   UND_ERR_SOCKET: "connection cut off",
   ECONNRESET: "connection cut off",
-  UNABLE_TO_VERIFY_LEAF_SIGNATURE: "incomplete certificate, which most browsers accept",
+  UNABLE_TO_VERIFY_LEAF_SIGNATURE: "incomplete certificate, which a browser may accept",
 };
 // What an error that came back after the retry counts as
 const settle = (r) => r.cls !== "error" ? r

@@ -401,6 +401,10 @@ org is real, active, and the entry's facts are right.
 > still has none by the 4th, start it by hand: **Actions → Monthly health check → Run workflow**. The
 > late run then skips itself.
 >
+> If Slack refuses the report, the action posts one line with a link to the run instead. Open the run:
+> the report is in its job summary. That counts as the month's check, so the report isn't sent again.
+> If Slack refuses that line too, the run fails, and the next day's run tries again.
+>
 > The link list also names hosts that **refuse bots**, hang up on the check, or leave out part of
 > their certificate. Open each one in a real browser before assuming it is fine: in November 2026
 > one of them had become a gambling site, and a bot only ever saw its wall. A **parked domain**

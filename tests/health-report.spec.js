@@ -7,7 +7,7 @@ const http = require("http");
 const os = require("os");
 const path = require("path");
 const yaml = require("js-yaml");
-const { execFileSync } = require("child_process");
+const { execFile, execFileSync } = require("child_process");
 const { check, settle, report } = require("../scripts/linkcheck");
 const { message, pack, ROOM, SECTIONS } = require("../scripts/health-slack");
 const { probe } = require("../scripts/probe");
@@ -17,6 +17,8 @@ const link = (i, cls, note) => ({ id: `org-${i}`, name: `Org ${i}`, url: `https:
 const many = (n, cls, note, from = 0) => Array.from({ length: n }, (_, i) => link(from + i, cls, note));
 const ROTA = "Verification rota — this week's 2, the entries longest without a check (15 a week):\n" +
   "  2026-09  Greentown Labs — https://greentown.org\n  2026-10  Founders & Co — https://f.example\n\nOpen each site, one PR.\n";
+const steps = yaml.load(fs.readFileSync(path.join(ROOT, ".github", "workflows", "monthly-health.yml"), "utf8")).jobs.health.steps;
+const step = name => steps.find(s => s.name === name);
 const texts = m => m.blocks.filter(b => b.type === "section").map(b => b.text.text);
 const idsIn = s => s.match(/\borg-\d+(?= — )/g) || [];
 
@@ -36,7 +38,8 @@ test("a site that cuts the check off is one to open in a browser, and a dead one
   expect(settle(cut)).toEqual({ cls: "blocked", note: "connection cut off" });
   expect(settle(gone)).toEqual({ cls: "broken", note: "ECONNREFUSED" });
   // a certificate with a missing link is the site's fault, and most browsers open it
-  expect(settle({ cls: "error", note: "UNABLE_TO_VERIFY_LEAF_SIGNATURE" }).cls).toBe("blocked");
+  // a certificate from an authority no browser knows gives this error too, so it promises nothing
+  expect(settle({ cls: "error", note: "UNABLE_TO_VERIFY_LEAF_SIGNATURE" })).toEqual({ cls: "blocked", note: "incomplete certificate, which a browser may accept" });
   // the other way a server hangs up
   expect(settle({ cls: "error", note: "ECONNRESET" }).cls).toBe("blocked");
   // the link check goes by that verdict, after one retry
@@ -125,14 +128,55 @@ test("a health report that is missing is said out loud, and the message needs no
 });
 
 test("the monthly health check posts that message, and cuts neither report itself", () => {
-  const wf = yaml.load(fs.readFileSync(path.join(ROOT, ".github", "workflows", "monthly-health.yml"), "utf8"));
-  const step = name => wf.jobs.health.steps.find(s => s.name === name);
   expect(step("Link-rot check").run).toContain("node scripts/linkcheck.js | tee linkcheck.txt");
   expect(step("Verification rota").run).toContain("node scripts/stale.js --week | tee rota.txt");
   const post = step("Post to Slack");
   expect(post.if).toBe("always()");
   const commands = post.run.split("\n").filter(l => !/^\s*#/.test(l)).join("\n");
-  expect(commands).toContain("if ! node scripts/health-slack.js linkcheck.txt rota.txt > health-slack.json; then");
-  expect(commands).toContain("-d @health-slack.json");
+  expect(commands).toContain("node scripts/health-slack.js linkcheck.txt rota.txt > health-slack.json && send health-slack.json");
   expect(commands).not.toMatch(/\b(head|tail|grep)\b/);
+});
+
+test("a report that Slack refuses is replaced by one line, and if that is refused too the run fails", async () => {
+  const post = step("Post to Slack");
+  // a run that failed is one the gate doesn't count, so the next day's run goes ahead
+  expect(post["continue-on-error"]).toBeUndefined();
+  const script = post.run.replace(/\$\{\{ github\.(\w+) \}\}/g, (_, k) => ({ server_url: "https://github.com", repository: "o/r", run_id: "7" })[k]);
+  expect(script).not.toContain("${{");
+  // curl gives up on an answer that never comes; here after a second
+  expect(script).toContain(" --max-time 30 ");
+  const quick = script.replace(" --max-time 30 ", " --max-time 1 ");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-health-"));
+  // the step itself, with a server of our own in Slack's place that answers with these codes in turn,
+  // or never answers (null)
+  const run = async (...codes) => {
+    const got = [];
+    const slack = http.createServer((req, res) => {
+      let body = ""; req.on("data", d => body += d);
+      req.on("end", () => {
+        const code = codes[got.length];
+        got.push(JSON.parse(body).text);
+        if (code !== null) { res.statusCode = code || 500; res.end("answer"); }
+      });
+    });
+    await new Promise(r => slack.listen(0, "127.0.0.1", r));
+    try {
+      const failed = await new Promise(r => execFile("bash", ["-e", "-c", quick], { cwd: dir, encoding: "utf8",
+        env: { ...process.env, NO_PROXY: "127.0.0.1", SLACK_WEBHOOK_URL: `http://127.0.0.1:${slack.address().port}/` } }, err => r(!!err)));
+      return { got, failed };
+    } finally { slack.close(); slack.closeAllConnections(); }
+  };
+  try {
+    fs.symlinkSync(path.join(ROOT, "scripts"), path.join(dir, "scripts"));
+    fs.writeFileSync(path.join(dir, "linkcheck.txt"), report(many(2, "broken", "HTTP 404")) + "\n");
+    fs.writeFileSync(path.join(dir, "rota.txt"), ROTA);
+    const oneLine = expect.stringMatching(/could not be posted this month — <https:\/\/github\.com\/o\/r\/actions\/runs\/7\|see the run log>$/);
+    expect(await run(200)).toEqual({ got: [expect.stringContaining("2 broken")], failed: false });
+    expect(await run(400, 200)).toEqual({ got: [expect.stringContaining("2 broken"), oneLine], failed: false });
+    expect(await run(400, 404)).toEqual({ got: [expect.stringContaining("2 broken"), oneLine], failed: true });
+    expect(await run(null, 200)).toEqual({ got: [expect.stringContaining("2 broken"), oneLine], failed: false });
+    // no script to make the message with: the one line goes out at once
+    fs.unlinkSync(path.join(dir, "scripts"));
+    expect(await run(200)).toEqual({ got: [oneLine], failed: false });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
