@@ -15,15 +15,17 @@
  *                     The month the record starts has none: the atlas began recording `added`
  *                     then, so its entries were already on the map, as the What's new page says.
  * WHAT'S NEW          the lines of data/updates.yml dated in that month.
+ * OPENING SOON        entries whose applyFrom day falls from today to 30 days on, soonest first.
+ *                     Left out when there are none.
  * CLOSING SOON        entries with an applyBy date from today to 30 days on, soonest first. A
  *                     deadline's last day counts, as on the page: it ends at midnight in
- *                     Massachusetts (scripts/today.js).
+ *                     Massachusetts (scripts/today.js). One that hasn't opened yet says when it does.
  *
  * It exits 1 only when data/ cannot be read or an option is wrong.
  */
 const { SITE, joinedByMonth, monthName, dayName, prevMonth, addDays, tryLink, entryLink } = require("./feed");
 
-const WINDOW = 30;   // days ahead for "closing soon"
+const WINDOW = 30;   // days ahead for "opening soon" and "closing soon"
 
 function digest({ updates = [], entries = [], cats = {}, today, month, site = SITE }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(today || "")) throw new Error("digest() needs today as YYYY-MM-DD");
@@ -37,11 +39,17 @@ function digest({ updates = [], entries = [], cats = {}, today, month, site = SI
     .sort((a, b) => b.date.localeCompare(a.date))
     .map(u => ({ date: u.date, title: u.title, text: u.text, link: tryLink(u.try, site) }));
   const until = addDays(today, WINDOW);
-  const closing = entries.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d.applyBy || "") && d.applyBy >= today && d.applyBy <= until)
-    .sort((a, b) => a.applyBy.localeCompare(b.applyBy) || a.name.localeCompare(b.name))
-    .map(d => ({ id: d.id, name: d.name, applyBy: d.applyBy, note: d.applyNote || "", link: entryLink(d.id, site) }));
-  return { schema: 1, month, today, until, organizations: entries.length, recordStarts: month === start, joined, news, closing, site };
+  const ahead = (d, field) => /^\d{4}-\d{2}-\d{2}$/.test(d[field] || "") && d[field] >= today && d[field] <= until;
+  const soonest = field => (a, b) => a[field].localeCompare(b[field]) || a.name.localeCompare(b.name);
+  const row = d => ({ id: d.id, name: d.name, applyFrom: d.applyFrom || "", applyBy: d.applyBy, note: d.applyNote || "", link: entryLink(d.id, site) });
+  const opening = entries.filter(d => d.applyBy && ahead(d, "applyFrom")).sort(soonest("applyFrom")).map(row);
+  const closing = entries.filter(d => ahead(d, "applyBy")).sort(soonest("applyBy")).map(row);
+  return { schema: 1, month, today, until, organizations: entries.length, recordStarts: month === start, joined, news, opening, closing, site };
 }
+
+// What follows an organization's name in each list.
+const opensRow = d => `, ${d.applyBy === "rolling" ? "then rolling" : `apply by ${dayName(d.applyBy)}`}${d.note ? `, ${d.note}` : ""}`;
+const closesRow = (d, today) => `${d.note ? `, ${d.note}` : ""}${d.applyFrom > today ? ` (opens ${dayName(d.applyFrom)})` : ""}`;
 
 // Categories in order, each with its organizations.
 const groups = list => list.reduce((m, o) => (m.get(o.category) || m.set(o.category, []).get(o.category)).push(o) && m, new Map());
@@ -60,15 +68,21 @@ function renderText(r) {
     for (const u of r.news) out.push(`- **${u.title}** (${dayName(u.date)}): ${u.text} [Try it](${u.link})`);
     out.push("");
   }
+  if (r.opening.length) {
+    out.push(`## Opening between ${dayName(r.today)} and ${dayName(r.until)}`, "");
+    for (const d of r.opening) out.push(`- ${dayName(d.applyFrom)}: [${d.name}](${d.link})${opensRow(d)}`);
+    out.push("");
+  }
   out.push(`## Closing between ${dayName(r.today)} and ${dayName(r.until)}`, "");
-  if (r.closing.length) for (const d of r.closing) out.push(`- ${dayName(d.applyBy)}: [${d.name}](${d.link})${d.note ? `, ${d.note}` : ""}`);
+  if (r.closing.length) for (const d of r.closing) out.push(`- ${dayName(d.applyBy)}: [${d.name}](${d.link})${closesRow(d, r.today)}`);
   else out.push("No deadlines in the atlas fall in these 30 days.");
   out.push("", `The atlas lists ${r.organizations} organizations. Everything that changed is on the What's new page: ${r.site}updates/ (feed: ${r.site}updates/feed.xml).`, "");
   return out.join("\n");
 }
 
 // The TOA Slack style, as kpi.js and deploy.yml post it: a header, short sections, a context line.
-// Slack is for a glance: the organizations by name, each feature by its title, every deadline.
+// Slack is for a glance: the organizations by name, each feature by its title, every opening day
+// and deadline.
 // The links are in the Markdown. A list that would pass Slack's 3,000 characters for a section is
 // cut, and says how many it left out and where they are.
 function renderSlack(r, env = process.env) {
@@ -103,13 +117,16 @@ function renderSlack(r, env = process.env) {
   }
   if (r.news.length) blocks.push(section("*What's new*\n" +
     fit(r.news.map(u => `• ${link(u.link, u.title)} (${dayName(u.date)})`), n => `…and ${n} more on ${link(`${r.site}updates/`, "the What's new page")}`)));
+  if (r.opening.length) blocks.push(section(`*Opening between ${dayName(r.today)} and ${dayName(r.until)}*\n` +
+    fit(r.opening.map(d => `• ${dayName(d.applyFrom)}: ${link(d.link, d.name)}${esc(opensRow(d))}`), n => `…and ${n} more in the atlas`)));
   blocks.push(section(`*Closing between ${dayName(r.today)} and ${dayName(r.until)}*\n` + (r.closing.length
-    ? fit(r.closing.map(d => `• ${dayName(d.applyBy)}: ${link(d.link, d.name)}${d.note ? `, ${esc(d.note)}` : ""}`), n => `…and ${n} more deadlines in the atlas`)
+    ? fit(r.closing.map(d => `• ${dayName(d.applyBy)}: ${link(d.link, d.name)}${esc(closesRow(d, r.today))}`), n => `…and ${n} more deadlines in the atlas`)
     : "No deadlines in the atlas fall in these 30 days.")));
   const context = [`${r.organizations} organizations`, link(`${r.site}updates/`, "What's new"), link(`${r.site}updates/feed.xml`, "the feed")];
   context.push(env.GITHUB_ACTIONS ? "via GitHub Actions" : "node scripts/digest.js");
   blocks.push({ type: "context", elements: [{ type: "mrkdwn", text: context.join(" · ") }] });
-  const counts = [`${r.joined.length} joined`, `${r.news.length} new feature${r.news.length === 1 ? "" : "s"}`, `${r.closing.length} closing in 30 days`];
+  const counts = [`${r.joined.length} joined`, `${r.news.length} new feature${r.news.length === 1 ? "" : "s"}`,
+    ...(r.opening.length ? [`${r.opening.length} opening`] : []), `${r.closing.length} closing in 30 days`];
   return { text: `🗞️ The Mass AI Atlas in ${month}: ${counts.join(", ")}`, blocks };
 }
 

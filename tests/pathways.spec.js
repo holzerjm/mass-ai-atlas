@@ -69,13 +69,16 @@ test.describe("pathways", () => {
   // deadline passing can't change this test.
   test("a step lists its organizations by closing date, then by name", async ({ page }) => {
     await openJourney(page);
-    const [a, b, c, d, e] = [...DATA].sort((x, y) => x.name.localeCompare(y.name)).map(x => x.id);
-    await page.evaluate(([a, b, c, d, e]) => {
-      for(const id of [a, b, c, d, e]){ delete byId[id].applyBy; delete byId[id].applyNote; }
+    const [a, b, c, d, e, f] = [...DATA].sort((x, y) => x.name.localeCompare(y.name)).map(x => x.id);
+    await page.evaluate(([a, b, c, d, e, f]) => {
+      for(const id of [a, b, c, d, e, f]) for(const k of ["applyFrom", "applyBy", "applyNote"]) delete byId[id][k];
       byId[e].applyBy = "2099-01-01"; byId[d].applyBy = "2099-06-01"; byId[c].applyBy = "rolling";
-    }, [a, b, c, d, e]);
-    await drawPathway(page, [{ do: "A step", why: "Why", entries: [a, b, c, d, e] }]);
-    await expect(page.locator(".pw-name")).toHaveText([e, d, c, a, b].map(id => byId[id].name));
+      Object.assign(byId[f], { applyFrom: "2098-01-04", applyBy: "2098-01-14", applyNote: "Spring cohort" });
+    }, [a, b, c, d, e, f]);
+    await drawPathway(page, [{ do: "A step", why: "Why", entries: [a, b, c, d, e, f] }]);
+    // what opens later comes after what is open, and before those with nothing to say
+    await expect(page.locator(".pw-name")).toHaveText([e, d, c, f, a, b].map(id => byId[id].name));
+    await expect(page.locator(".pw-org").nth(3).locator(".pw-status.opens")).toHaveText("📅 Opens January 4, 2098 · apply by January 14, 2098 · Spring cohort");
     await expect(page.locator(".pw-org").nth(0).locator(".pw-status")).toContainText("Apply by January 1, 2099");
     await expect(page.locator(".pw-org").nth(2).locator(".pw-status")).toContainText("Open");
   });
@@ -83,7 +86,7 @@ test.describe("pathways", () => {
   test("a closed program says so in a step, with its note", async ({ page }) => {
     await openJourney(page);
     const id = DATA[0].id;
-    await page.evaluate(id => { delete byId[id].applyBy; byId[id].applyNote = "Next round in spring"; }, id);
+    await page.evaluate(id => { delete byId[id].applyFrom; delete byId[id].applyBy; byId[id].applyNote = "Next round in spring"; }, id);
     await drawPathway(page, [{ do: "A step", why: "Why", entries: [id] }]);
     await expect(page.locator(".pw-status.closed")).toHaveText("⏸ Closed · Next round in spring");
   });
@@ -92,7 +95,7 @@ test.describe("pathways", () => {
     await openJourney(page);
     const id = DATA.find(d => d.cat === "vc").id;
     await page.evaluate(id => {
-      delete byId[id].applyBy; delete byId[id].applyNote;
+      delete byId[id].applyFrom; delete byId[id].applyBy; delete byId[id].applyNote;
       byId[id].applyUrl = "https://example.org/pitch";
     }, id);
     await drawPathway(page, [{ do: "A step", why: "Why", entries: [id] }]);
@@ -219,7 +222,7 @@ test.describe("a pathway as a checklist", () => {
     await openJourney(page);
     const [a, b, c] = [...DATA].sort((x, y) => x.name.localeCompare(y.name)).map(x => x.id);
     await page.evaluate(([a, b, c]) => {
-      for(const id of [a, b, c]){ for(const k of ["applyBy", "applyNote", "applyUrl", "firstMove"]) delete byId[id][k]; }
+      for(const id of [a, b, c]){ for(const k of ["applyFrom", "applyBy", "applyNote", "applyUrl", "firstMove"]) delete byId[id][k]; }
       byId[a].applyBy = "2099-01-01"; byId[a].applyNote = "Spring cohort"; byId[a].firstMove = "Register for the next open night.";
       byId[b].applyNote = "Reopens in spring";
     }, [a, b, c]);

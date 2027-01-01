@@ -11,7 +11,8 @@ real work is the research behind each entry, and the care to keep it current.
   of stages and pathways, and a Directory that answers a question typed in plain words. Filters
   narrow by category, by what founders need, and by stage.
 - **Applications:** programs that take applications show a deadline or "rolling", an Apply
-  link, or when they reopen, and a founder can sort by what closes soonest.
+  link, or when they reopen, and a founder can sort by what closes soonest. One whose opening
+  day is known shows that day, and switches to open by itself when it comes.
 - **Open data:** every entry is published as JSON, as CSV, and as a plain-text file sized for
   AI assistants.
 - **Pages around it:** What's new, a credits page for contributors, and an optional weekly

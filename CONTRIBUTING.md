@@ -72,6 +72,8 @@ An annotated example:
   offers: [funding, mentorship]     # what founders GET, 1-6 of: funding | grants |
                                     # space | compute | mentorship | community |
                                     # talent | customers (powers the "I need…" filter)
+  applyFrom: '2026-09-15'           # optional: the day applications open, while it's still
+                                    # ahead and the org's own page gives it. Needs applyBy
   applyBy: '2026-10-15'             # optional: rolling, or the current application
                                     # deadline — past dates auto-hide in the app
   applyNote: Fall 2026 cohort       # optional, max 40 chars, shown next to the deadline,

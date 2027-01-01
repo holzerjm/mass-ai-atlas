@@ -122,6 +122,13 @@ items:
       maxItems: 6
       items:
         enum: [funding, grants, space, compute, mentorship, community, talent, customers]
+    applyFrom:
+      description: >-
+        the day applications open, as "YYYY-MM-DD", when the organization's own page gives one
+        and it is still ahead. Goes with applyBy, the day they close (or "rolling"). The entry
+        counts as open from this day on
+      type: string
+      pattern: ^\d{4}-\d{2}-\d{2}$
     applyBy:
       description: '"rolling" or the next application deadline as "YYYY-MM-DD"'
       anyOf:

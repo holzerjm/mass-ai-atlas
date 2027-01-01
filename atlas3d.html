@@ -276,8 +276,9 @@ const GUIDE = {
 
 /* ---------- data ---------- */
 async function loadData(){
+  // no-cache, as in index.html: an old copy of the schema with new data would stop the page
   const texts = await Promise.all(AtlasData.FILES.map(f =>
-    fetch("data/" + f).then(r => { if(!r.ok) throw new Error(`data/${f}: HTTP ${r.status}`); return r.text(); })));
+    fetch("data/" + f, { cache:"no-cache" }).then(r => { if(!r.ok) throw new Error(`data/${f}: HTTP ${r.status}`); return r.text(); })));
   const byName = Object.fromEntries(AtlasData.FILES.map((f,i) => [f, texts[i]]));
   return { ...AtlasData.loadAtlas(byName, jsyaml, ajv7), LINES:lineIndex(byName["entities.yml"]) };
 }
@@ -370,7 +371,9 @@ function scoreEntry(d, ctx){
   if(!ctx.neighbors[d.id].size) add(false, -10, "No connections recorded", "No other entry links to it, and it lists none.", src("links"), "No warm intro is mapped. Look for one through their site or events.");
   if((d.offers || []).includes("funding") && !(d.facts || []).some(f => f[0] === "Check size"))
     add(false, -10, "No check size recorded", "It offers funding, but the atlas lists no check size.", src("facts"), "Ask about their typical check before you pitch.");
-  if(d.applyBy === "rolling") add(false, -5, "Deadline recorded as “rolling”", "The atlas has no concrete application date.", src("applyBy"), "Apply when ready, but confirm the program is taking applications.");
+  // a window that opens later: its days are recorded, so nothing is in doubt until it opens
+  if(d.applyFrom && d.applyBy && d.applyFrom > today()) add(true, 0, "Applications open later", `They open on ${d.applyFrom}${d.applyBy === "rolling" ? ", then rolling" : `, apply by ${d.applyBy}`}${d.applyNote ? ` (${d.applyNote})` : ""}.`, src("applyFrom"), `Put ${d.applyFrom} in your calendar.`);
+  else if(d.applyBy === "rolling") add(false, -5, "Deadline recorded as “rolling”", "The atlas has no concrete application date.", src("applyBy"), "Apply when ready, but confirm the program is taking applications.");
   else if(d.applyBy && d.applyBy < today()) add(false, -10, "Recorded deadline has passed", `The deadline in the atlas (${d.applyBy}) has gone.`, src("applyBy"), "This round may be closed. Check their site for the next one.");
   else if(d.applyBy) add(true, 0, "Upcoming deadline", `Apply by ${d.applyBy}${d.applyNote ? ` (${d.applyNote})` : ""}.`, src("applyBy"), `Put ${d.applyBy} in your calendar.`);
 

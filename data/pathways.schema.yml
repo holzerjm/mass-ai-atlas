@@ -50,8 +50,9 @@ items:
             allOf: [{ $ref: '#/definitions/text' }, { type: string, maxLength: 210 }]
           entries:
             description: >
-              the ids of the entries that fit this step. The page lists them by closing date,
-              then by name, so the order written here means nothing
+              the ids of the entries that fit this step. The page lists what is open now first, by
+              closing date, then what opens later, then the rest by name, so the order written
+              here means nothing
             type: array
             minItems: 1
             maxItems: 8

@@ -2,7 +2,9 @@
    Every spec imports `test`/`expect` from here instead of @playwright/test, so
    each test gets the same error guard and the same deterministic events feed. */
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
+const { spawnSync } = require("child_process");
 const base = require("@playwright/test");
 
 // Same tree the web server serves (playwright.config.js) — the baseline run
@@ -156,4 +158,25 @@ async function waitForApp(page){
   await page.waitForFunction(n => typeof markers === "object" && Object.keys(markers).length === n, DATA.length);
 }
 
-module.exports = { test, expect: base.expect, ROOT, ATLAS, DATA, byId, metersBetween, eventsFixture, kpisFixture, waitForApp, isTileFetchError, isTileFetchPageError };
+// Runs one of the repo's scripts on a copy of the data in which the entries named have these
+// application lines and no others: `runOnCopy("validate.js", { csail: ["applyBy: rolling"] })`.
+// For a state that no real entry may be in on the day the tests run.
+function runOnCopy(script, entries, args = []){
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-copy-"));
+  try{
+    for(const f of ["scripts", "data", "atlas-data.js"]) fs.cpSync(path.join(ROOT, f), path.join(tmp, f), { recursive: true });
+    fs.symlinkSync(fs.realpathSync(path.join(ROOT, "node_modules")), path.join(tmp, "node_modules"));
+    const file = path.join(tmp, "data", "entities.yml");
+    let id = "";
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").split("\n").flatMap(line => {
+      const m = line.match(/^- id: (\S+)$/);
+      if(m) id = m[1];
+      if(!entries[id]) return [line];
+      return m ? [line, ...entries[id].map(l => "  " + l)] : /^  apply\w+:/.test(line) ? [] : [line];
+    }).join("\n"));
+    const r = spawnSync(process.execPath, [path.join(tmp, "scripts", script), ...args], { cwd: tmp, encoding: "utf8" });
+    return { status: r.status, out: r.stdout + r.stderr };
+  }finally{ fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+module.exports = { test, expect: base.expect, ROOT, ATLAS, DATA, byId, runOnCopy, metersBetween, eventsFixture, kpisFixture, waitForApp, isTileFetchError, isTileFetchPageError };

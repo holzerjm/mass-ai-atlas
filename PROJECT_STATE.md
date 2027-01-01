@@ -35,8 +35,8 @@ detail. The design brief was: *same domain, far more engaging and useful.*
 
 A detail **drawer** is shared by all views: description, "your first move" where the entry
 has one (`firstMove`: the first thing a founder does to get in, from the organization's own
-page; pathways and the shortlist show it too), whether applications are open, the Apply,
-website, Save and Copy link buttons, "why it matters for founders",
+page; pathways and the shortlist show it too), whether applications are open or when they open,
+the Apply, website, Save and Copy link buttons, "why it matters for founders",
 tags, stages, connected entries, "show on map", **places to meet** (cafés,
 quick bites and quieter options within ~450 m, read from the basemap's OpenStreetMap
 points of interest on demand), and a **🚩 Flag** button. The browser's Back button closes it, and
@@ -145,7 +145,9 @@ entries >12 months old get a stale marker). **Since 2026-08-30 ("decision tool" 
 `offers` — 1-6 of a controlled 8-value vocabulary (funding · grants · space · compute ·
 mentorship · community · talent · customers) powering the "I need…" filter;
 `applyBy` — `"rolling"` or a `"YYYY-MM-DD"` deadline (past dates auto-hide in the app,
-validator warns until cleared/rolled); `applyNote` — short cohort label; `facts` — an
+validator warns until cleared/rolled); `applyFrom` — the day a window opens, only beside an
+`applyBy`: until then the app says when it opens, and from that day the entry counts as open
+with no edit (added 2026-12-31); `applyNote` — short cohort label; `facts` — an
 optional 1-6-row [label, value] "at a glance" table (whitelisted labels). Tags are a
 canonical ~45-word vocabulary (list in `validate.js`; unknown tags warn-only).
 **Since 2026-08-31:** `added` — the month (`"YYYY-MM"`) the entry joined the atlas, set

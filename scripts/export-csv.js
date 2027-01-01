@@ -53,6 +53,7 @@ const COLUMNS = [
   ["town",           d => d.town || ""],                // the city or town the pin sits in; last, so no earlier column moves
   ["statewide",      d => (d.statewide ? "yes" : "")],  // its own text says it serves all of Massachusetts
   ["first_move",     d => d.firstMove || ""],           // the first thing a founder does to get in, from the organization's own page
+  ["apply_from",     d => d.applyFrom || ""],           // "YYYY-MM-DD" day applications open; before it, apply_by isn't open yet
 ];
 
 // --- Build the CSV ---
