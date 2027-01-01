@@ -1,7 +1,6 @@
 /* One URL's health, the way the monthly link check reads it: ok, moved, blocked, broken, or an
  * error to retry. Used by scripts/linkcheck.js (every entry, monthly) and scripts/precheck.js (the
- * entries a pull request changes). Fetches with a browser's user agent and reads only the start of
- * the page.
+ * entries a pull request changes). Says what it is, and reads only the start of the page.
  *
  *   const { probe } = require("./probe");   await probe("https://example.org")
  *     -> { cls: "ok" | "moved" | "blocked" | "broken" | "error", note }
@@ -10,16 +9,23 @@
  *   moved    2xx but the final URL is on a different domain
  *   blocked  403/429/503, or a host that refuses bots: needs a HUMAN look
  *   broken   404/410/other 4xx-5xx, or a parked domain (a for-sale or expired page served with a 200)
- *   error    a network error or a timeout; linkcheck.js retries it once and then calls it broken
+ *   error    a network error or a timeout; linkcheck.js retries it once, and then says whether it
+ *            counts as broken or as one to open in a browser
  */
-const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 mass-ai-atlas-linkcheck";
+// Its own name, and no claim to be a browser. Until 2027 it said it was Chrome 126, and some sites
+// turned that away: on Jan. 1, 2027 five hung up on it and a sixth answered HTTP 520, so 7 working
+// links were reported as broken. With this name 6 of the 7 open, and the seventh asks for a
+// browser. Tried side by side that day, 293 of the atlas's 310 links read as healthy with this name
+// and 284 with the other.
+const UA = "mass-ai-atlas-linkcheck/1.0";
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
 
-// Hosts that refuse every automated request with something other than 403/429/503,
-// so the status says nothing about the entry's URL. metacareers.com answers HTTP 400
-// to every path including its own root and a nonsense path; it loads fine in a real
-// browser. Without this, it reports BROKEN every month and trains us to skim the
-// report. Verified by hand 2026-09-21 — drop a host from here if it starts behaving.
+// Hosts that have answered automated requests with something other than 403/429/503,
+// so the status says nothing about the entry's URL. metacareers.com answered HTTP 400
+// to every path, its own root and a nonsense path included, while this check said it was
+// Chrome 126; in a real browser it loads fine. On Jan. 1, 2027 it opened with the name
+// above, tried from one computer and not yet from GitHub. Drop it from here once a monthly
+// run opens it too: while it is listed, a page that is really gone reads as blocked.
 // Hosts that refuse automated requests outright — each verified by hand in a real
 // browser, so a 403 or a dropped connection from them says nothing about the link.
 // Listed so the monthly report does not cry wolf on entries we just checked.

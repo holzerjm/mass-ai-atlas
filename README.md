@@ -124,6 +124,7 @@ map-style-dark.json               the dark basemap style (OpenFreeMap fiord + ou
 scripts/validate.js               schema + integrity validation (runs in CI and locally)
 scripts/load-data.js              Node wrapper around atlas-data.js — scripts load data via this
 scripts/stale.js                  freshness report — entries longest unverified
+scripts/health-slack.js           the monthly health report as a Slack message
 scripts/kpi.js                    KPI summary: geography, freshness and its forecast, review
 scripts/digest.js                 the monthly digest: new organizations, new features, opening days and deadlines ahead
 scripts/feed.js, build-feed.js    What's new as an Atom feed, built at deploy into updates/feed.xml
