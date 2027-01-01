@@ -138,6 +138,8 @@ region, [docs/your-region.md](docs/your-region.md) also lists what's specific to
   at the upstream repository. Keep them credited, and add your own contributors below them.
 - **`data/pathways.yml` and `data/updates.yml`** describe the upstream atlas. Write your own,
   or set either file to `[]`: the Founder Journey and the What's new page work without them.
+  With no pathways, also take the link to their pages (`e/pathways/`) out of the footer in
+  `index.html`, and run `node scripts/build-events-page.js`.
 - **Run `scripts/setup-labels.sh <owner/repo>` first.** Labels do **not** come with a
   template copy, and GitHub *silently* drops a label an issue form asks for when it does
   not exist — so the suggest and flag forms would quietly arrive unlabelled, and the

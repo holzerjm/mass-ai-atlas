@@ -50,6 +50,8 @@ for (const d of DATA) {
   const id = d.id;
   if (ids.has(d.id)) err(id, "duplicate id");
   ids.add(d.id);
+  // e/<id>/ is an organization's page, and e/pathways/ is the founder pathways' (scripts/build-pages.js)
+  if (d.id === "pathways") err(id, "the id \"pathways\" is taken by the founder pathways' pages at e/pathways/; use a longer one");
   const key = d.name.toLowerCase();
   if (names.has(key)) err(id, `duplicate name "${d.name}"`);
   names.add(key);

@@ -62,6 +62,7 @@ real work is the research behind each entry, and the care to keep it current.
 | Your site's address | `BASE` in `scripts/build-pages.js`, `SITE` in `scripts/export-ai.js` and `scripts/feed.js`, `website` in `scripts/export-json.js`, the links in `scripts/build-events-page.js`, the default in `tests/deploy/verify-live.js`, and the canonical, `og:url` and `og:image` links at the top of `index.html`, `atlas3d.html`, and the credits, updates and KPI pages. `index.html` gives it again in the structured data near its end. |
 | `share/` | The picture a link to the atlas shows in Slack or LinkedIn. Change the words in `scripts/share-card.js`, run it, and put the new file's name in the pages it lists. |
 | `events-sources.json` | The calendars behind the events page are Boston's. Swap in your region's, or leave the events page out, and take `events/` out of `PAGES` in `scripts/build-pages.js`. |
+| `data/pathways.yml` | The founder pathways name Massachusetts organizations. Write your own, or set the file to `[]`: no pathway pages are built then, so take the link to them (`e/pathways/`) out of the footer in `index.html` and run `node scripts/build-events-page.js`. |
 | The header, footer and logo | They are The Open Accelerator's site design, styled by the `TOA SITE CHROME CSS` block at the end of `index.html`'s `<head>`. Use your own. |
 
 The categories in `data/categories.yml` and the founder stages in `data/stages.yml` aren't

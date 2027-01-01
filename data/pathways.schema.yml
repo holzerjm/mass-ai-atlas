@@ -2,9 +2,9 @@ $schema: http://json-schema.org/draft-07/schema#
 $id: pathways.schema.yml
 title: Mass AI Atlas founder pathways
 description: >
-  Hand-written routes through a stage of the Founder Journey. Read by index.html and
-  scripts/export-json.js, and checked by scripts/validate.js, which also resolves every
-  entry id. An empty list is valid: the Journey then shows its stages as it always did.
+  Hand-written routes through a stage of the Founder Journey. Read by index.html,
+  scripts/build-pages.js, scripts/export-json.js and scripts/export-ai.js, and checked by
+  scripts/validate.js, which also resolves every entry id. An empty list is valid: the Journey then shows its stages as it always did.
   MAINTAINING.md has the rules for writing one.
 type: array
 definitions:
@@ -18,7 +18,7 @@ items:
   additionalProperties: false
   properties:
     id:
-      description: stable lowercase id, used in links (?pathway=build-compute)
+      description: stable lowercase id, used in links (?pathway=build-compute) and in its page's address (e/pathways/build-compute/)
       type: string
       pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
       maxLength: 40
@@ -50,7 +50,7 @@ items:
             allOf: [{ $ref: '#/definitions/text' }, { type: string, maxLength: 210 }]
           entries:
             description: >
-              the ids of the entries that fit this step. The page lists what is open now first, by
+              the ids of the entries that fit this step. The Journey lists what is open now first, by
               closing date, then what opens later, then the rest by name, so the order written
               here means nothing
             type: array

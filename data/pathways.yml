@@ -2,13 +2,16 @@
 # Schema: pathways.schema.yml · Validate: node scripts/validate.js · Rules: MAINTAINING.md
 #
 # A step is a kind of option, not a recommendation of one organization. List every entry
-# that fits it, or link to the Directory with `more` when too many do. The page shows each
-# entry's own `why` and its live application status, and sorts a step's entries: what is
+# that fits it, or link to the Directory with `more` when too many do. The Journey shows
+# each entry's own `why` and its live application status, and sorts a step's entries: what is
 # open now by closing date, then what opens later, then the rest by name. So the order written
 # here means nothing.
 #
 # `why` explains why the step comes where it does. Facts about an organization belong in
 # its entry, so there is one place to correct them. The order of the steps is the advice.
+#
+# Each pathway is also a page of its own, e/pathways/<id>/, which shows no application status.
+# So a step can say "check which are open now", but not "check the status shown here".
 
 # --- Spark -----------------------------------------------------------------
 - id: spark-new-here
@@ -51,7 +54,7 @@
       why: This costs you nothing if you're eligible. Each program sets its own rules on who counts, so check before you apply.
       entries: [harvard-grid, ilab, trust, uml-nvd, vms]
     - do: Apply for small, equity-free money
-      why: Small grants pay for your first experiments and leave your equity alone. Most have set windows, so check the status shown here.
+      why: Small grants pay for your first experiments and leave your equity alone. Most have set windows, so check which are open now.
       entries: [deshpande, icorps-ne, idea-neu, mit-sandbox, nu-eclub, venturewell]
     - do: Test it outside your campus
       why: Classmates are polite. Strangers who have built products will tell you what doesn't work.
@@ -60,7 +63,7 @@
 - id: validate-on-my-own
   stage: 2
   title: I have no university behind me
-  lead: Help exists without a campus, but it's more selective or it comes with terms. Read the catch in each entry first.
+  lead: Help exists without a campus, but it's more selective or it comes with terms, so read those first.
   steps:
     - do: Look for a free desk and a peer group
       why: Other founders will tell you what isn't working. All of these choose who joins, so apply early.
@@ -78,7 +81,7 @@
   lead: Start with programs that exist to run pilots. Each covers one field or one city, so if yours isn't covered, go to the companies directly.
   steps:
     - do: Start with a public pilot program
-      why: These put new technology in front of real users. Some run in rounds, so check the status shown here and ask when the next one opens.
+      why: These put new technology in front of real users. Some run in rounds, so check which are open now and ask when the next one opens.
       entries: [boston-oet, massaitc, masscec, mehi-sandbox]
     - do: Ask companies that want to pilot
       why: This route runs through Massachusetts companies rather than public money, so it doesn't depend on a program's next round.
@@ -106,13 +109,13 @@
 - id: build-bench
   stage: 3
   title: I need a lab or a bench
-  lead: Start on a low-cost bench and pay by the hour for tests. Apply to a specialist lab once you know what you need from it.
+  lead: Start on a low-cost bench and pay for tests as you need them. Apply to a specialist lab once you know what you need from it.
   steps:
     - do: Prototype somewhere cheap
       why: Early prototypes change fast, so don't commit to more space than you need yet.
       entries: [artisans, umassd-cie, worclab]
-    - do: Pay by the hour to test it
-      why: A test site gives you results a customer or an investor can check, and you don't sign a lease. You pay for the hours you use, so arrive with a test plan.
+    - do: Book a test site
+      why: A test site gives you results a customer or an investor can check, and you don't sign a lease. Ask how each one charges, and arrive with a test plan.
       entries: [nerve-center, practicepoint, whoi-oceanworks]
     - do: Apply to the lab for your field
       why: These are built around one field, with equipment and neighbors to match. Each has its own application.
@@ -130,7 +133,7 @@
       why: A shared project shows you how someone works before you have to decide anything.
       entries: [sundai, tinkerers, toa]
     - do: Go where student builders are
-      why: These run once a year and are for students. If you've graduated, sponsoring is the way in, so plan ahead.
+      why: These run once a year and are for students. If you've graduated, sponsoring is one way in, so plan ahead.
       entries: [hackharvard, hackmit]
     - do: Try someone out on a university project
       why: Sponsored projects and internships let you work with someone for a semester before you make an offer.
@@ -149,7 +152,7 @@
       why: These are limited to students or alumni, often of one school, so check whether you count.
       entries: [deltav, ilab, mit-sandbox, venturewell]
     - do: Match state money to your field
-      why: State grants don't take equity, but they're narrow, and some need a university or nonprofit to apply with you. Read the catch in each entry first.
+      why: Most state grants don't take equity, but they're narrow, and some need a university or nonprofit to apply with you. Some of these agencies also invest, so read the terms first.
       entries: [masscec, massventures, mehi-sandbox, mlsc]
       more: { need: grants }
 
@@ -159,7 +162,7 @@
   lead: Start with people who write smaller checks, then decide whether an accelerator's terms are worth it, then go to funds with something to show.
   steps:
     - do: Talk to angel groups
-      why: Angel groups often invest together, so one good meeting can reach several. Some favor their own alumni, so check the fit first.
+      why: Angel groups often invest together, so one good meeting can reach several. Each has its own way in, so check that first.
       entries: [bha, hbsaa, hub-angels, launchpad, tie, walnut]
     - do: Compare accelerators that invest
       why: You trade equity for a check, mentors, and a deadline. Compare what each one takes and what it gives you.
