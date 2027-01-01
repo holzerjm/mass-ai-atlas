@@ -57,6 +57,10 @@ jobs:
       # digest the monthly health check posts. Offline, and independent of what data/ holds.
       - name: Feed and digest script tests
         run: node --test test/feed.test.js test/digest.test.js
+      # The workflow steps that post to Slack, run against a server of the test's own. Offline too, and
+      # here because they use jq, which the browser tests' image doesn't have.
+      - name: Slack post tests
+        run: node --test test/slack-posts.test.js
       - name: Freshness report (informational, never fails the build)
         continue-on-error: true
         run: node scripts/stale.js >> "$GITHUB_STEP_SUMMARY"

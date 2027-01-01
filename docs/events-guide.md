@@ -125,7 +125,7 @@ node scripts/fetch-events.js          # writes events.json locally, prints a per
   tab: a normal Monday shows several *Weekly events refresh* runs (the
   server-triggered ones plus GitHub's fallbacks), all green — read each run's job summary `Gate:` line to find the one that did
   the work (the others say "skipped" and why). If none ran at all, GitHub
-  dropped or delayed the firings (it happens; see the step-by-step section
+  is probably still late, sometimes by a day (see the step-by-step section
   above) — run it manually with *force* ticked (on Mondays, only after 7am, or
   the 7am firing will post a second time).
 - **The page says "Couldn't load events".** The last shipped `events.json` is

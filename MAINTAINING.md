@@ -329,10 +329,13 @@ summary lands in the TOA Slack channel (what deployed, which entries are new or
 updated). If the deploy fails, is cancelled or hits its time limit, a 🚨 alert lands
 there instead; see below for what a failed deploy leaves live.
 
-The deploy also runs by itself on the 1st of each month (and again on the 2nd, in case GitHub
-dropped the first), to rebuild [the KPI page](#the-kpi-page)'s figures. It deploys `main` as it
-stands, so it also uploads any change whose own deploy failed and was never re-run. It posts to
-Slack only if it fails.
+The deploy also runs by itself at the start of each month (due on the 1st, and again on the 2nd in
+case the first failed; GitHub starts both hours late, sometimes the next day), to rebuild
+[the KPI page](#the-kpi-page)'s figures. It deploys `main` as it stands, so it also uploads any
+change whose own deploy failed and was never re-run. It posts to Slack only if it fails.
+
+If Slack refuses one of these messages, a single line with a link to the run goes out in its place. If
+Slack doesn't take that either, the run's page says so, and the deploy itself isn't affected.
 
 So: **merging IS publishing.** There is no step 3 anymore.
 

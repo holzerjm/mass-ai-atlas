@@ -5,9 +5,10 @@
 # Who starts it: a plain cron on the origin server (toa-forge) dispatches this
 # workflow at 11:01, 12:01 and 13:01 UTC on Mondays (and 12:01 UTC Tuesdays as a
 # retry) via scripts/trigger-weekly-events.sh
-# — GitHub's own scheduler delivered this repo's Monday firings 5-6 hours late
-# (2026-09-07) and not at all by mid-morning (2026-09-14). GitHub's crons below
-# stay as fallbacks: Monday every couple of hours, then Tuesday and Wednesday.
+# — GitHub starts this repo's scheduled runs hours late, sometimes the next day
+# (5-6 hours on 2026-09-07; none had come by mid-morning on 2026-09-14). GitHub's
+# crons below stay as fallbacks: Monday every couple of hours, then Tuesday and
+# Wednesday.
 #
 # Why that is safe: one gate decides. A run does the work only if it is at or
 # after 7am Eastern on the most recent Monday AND the live events.json has not
@@ -108,10 +109,13 @@ jobs:
           node scripts/fetch-events.js | tee fetch.log
           { echo '## Events refresh'; echo '```'; cat fetch.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           # Do not ship a broken refresh: it would lock the week with a fresh timestamp and post "0 events".
-          # A genuinely quiet week (0 events, 0 errors) is fine. Refuse when most of the 8 source slots failed
-          # (5+), or when nothing was found while something failed. One host outage (e.g. both AI Tinkerers
-          # slots) plus a Luma flake must still ship.
-          if ! jq -e '((.errors | length) <= 4) and (.total > 0 or (.errors | length) == 0)' events.json >/dev/null; then
+          # A genuinely quiet week (0 events, 0 errors) is fine. Refuse when nothing was found while something
+          # failed, or when as many sources failed as Luma has in events-sources.json (its calendars and its
+          # discover feeds, 5 in January 2027): with all of Luma down, the few events left are not the week.
+          # The limit is counted, not typed, so it still holds when a calendar is added or removed. One other
+          # host's outage (both AI Tinkerers fetches) plus a Luma flake must still ship.
+          LUMA=$(jq '(.luma_calendars + .luma_discover) | length' events-sources.json)
+          if ! jq -e --argjson luma "$LUMA" '(.errors | length) as $failed | ($failed == 0) or ($failed < $luma and .total > 0)' events.json >/dev/null; then
             echo "::error::refresh looks broken, not shipping: $(jq -c '{total, errors}' events.json)"; exit 1
           fi
 

@@ -67,7 +67,7 @@ build artifact in between.
 
 | Piece | What it is |
 |---|---|
-| `index.html` | the atlas, about 3,300 lines |
+| `index.html` | the atlas, about 3,700 lines |
 | `atlas3d.html` | 3D Lenses, a page of its own that reads the same data |
 | `data/entities.yml` | the organizations, plus `categories.yml` (11), `stages.yml` (5), and the Journey's `pathways.yml` |
 | `data/*.schema.yml` | JSON Schema for each — these are a safety control, not just a type check |

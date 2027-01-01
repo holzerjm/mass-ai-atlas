@@ -11,7 +11,7 @@ Two checks, both added in v2.0 Part A (2026-09-30):
    live site is serving exactly the files in your checkout. You run it by hand,
    with `npm run verify:live`: no workflow runs it, `deploy.yml` included.
 
-Two scripts also have tests of their own, in `test/`: see [Script tests](#script-tests-test).
+Several scripts, and the workflow steps that post to Slack, have tests of their own, in `test/`: see [Script tests](#script-tests-test).
 
 The atlas itself is still buildless: `index.html` + `data/*.yml` open in a browser
 with no npm step. `package.json` exists only for this tooling — nothing in it
@@ -612,6 +612,7 @@ built-in runner runs them in a few seconds:
 node --test test/kpi.test.js test/build-kpis.test.js
 node --test test/precheck.test.js
 node --test test/feed.test.js test/digest.test.js
+node --test test/slack-posts.test.js
 ```
 
 Most of them hand small made-up inputs to the functions the script exports: the split by
@@ -641,6 +642,16 @@ ids that stay the same so a reader never sees an item twice, links that stay ins
 the feed and in Slack, the 30-day window for opening days and deadlines with both ends counted, a long month cut in Slack
 with a count of what it left out, and the command line.
 
+`test/slack-posts.test.js` runs the workflow steps that post to Slack, with a server of its own in Slack's
+place that accepts, refuses or never answers: a deploy, a failed deploy, the server check, the KPIs and the
+digest. A refused or unanswered message must be replaced by one line with a link to the run. If that is
+refused too, the step must fail and the run's page must say so, without failing the run, so Slack can't
+break a deploy. The two alerts must go out even when the checkout failed or the full message can't be made.
+Every step that holds a Slack webhook is listed by name, so a new one that posts with plain `curl` fails the
+test. It also runs the weekly events job's own check that refuses a refresh with all of Luma down. It needs
+bash, curl, git and jq. GitHub's machines have them; Playwright's image has no jq, which is why this isn't
+with the browser tests. The health report's own post is tested in `health-report.spec.js`.
+
 ---
 
 ## CI (`.github/workflows/validate.yml` and `e2e.yml`)
@@ -654,7 +665,7 @@ there either.
 
 | Workflow | Job | What it does |
 |---|---|---|
-| Validate atlas data | `validate` | `node scripts/validate.js`; then `node scripts/lint-copy.js`, which fails if user-visible copy in `index.html`, `events/index.html`, `README.md` or `HACKATHON.md` hand-types an organisation count or a curation month; then `node scripts/build-events-page.js`, failing if the rebuilt `events/index.html` differs from the committed one (run that script and commit what it writes) or the generator can no longer run; then `node scripts/loader-version.js`, failing if the version in `index.html`'s or `atlas3d.html`'s `atlas-data.js?v=` no longer matches the file (run it with `--write` and commit the pages it updates); then `node --test test/kpi.test.js test/build-kpis.test.js`, the [script tests](#script-tests-test), and `node --test test/precheck.test.js`; then `node scripts/stale.js` as a freshness report, which is informational and never fails the build |
+| Validate atlas data | `validate` | `node scripts/validate.js`; then `node scripts/lint-copy.js`, which fails if user-visible copy in `index.html`, `events/index.html`, `README.md` or `HACKATHON.md` hand-types an organisation count or a curation month; then `node scripts/build-events-page.js`, failing if the rebuilt `events/index.html` differs from the committed one (run that script and commit what it writes) or the generator can no longer run; then `node scripts/loader-version.js`, failing if the version in `index.html`'s or `atlas3d.html`'s `atlas-data.js?v=` no longer matches the file (run it with `--write` and commit the pages it updates); then `node --test test/kpi.test.js test/build-kpis.test.js`, the [script tests](#script-tests-test), `node --test test/precheck.test.js`, `node --test test/feed.test.js test/digest.test.js` and `node --test test/slack-posts.test.js`; then `node scripts/stale.js` as a freshness report, which is informational and never fails the build |
 | Validate atlas data | `pre-check (advice only)` | On a pull request: `node scripts/precheck.js` on the entries it changes. It answers 5 of the 8 questions in MAINTAINING.md's checklist (the website, the pin, the town, a duplicate, the date), reads public websites and the Census Bureau's geocoder, and writes to the job summary. A warning also marks its line in `data/entities.yml`. `continue-on-error`, with a limit of 8 minutes, so it can't fail a build or hold up `validate` |
 | Browser tests | `e2e (1 of 2)`, `e2e (2 of 2)`, `webkit, report only (1 of 2)`, `webkit, report only (2 of 2)` | Four jobs at once: each browser runs half the suite per job with `npm run test:e2e -- --shard=N/2`, with `ATLAS_BROWSER` set to `chromium` or `webkit`, inside Playwright's image (`mcr.microsoft.com/playwright`, both browsers and their system libraries built in, its tag kept equal to `@playwright/test`'s version); on failure each uploads `playwright-report/` as **playwright-report-1** or **-2**, or **playwright-report-webkit-1** or **-2**, kept 7 days |
 

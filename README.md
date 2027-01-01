@@ -136,6 +136,7 @@ test/build-kpis.test.js           tests for scripts/build-kpis.js (node --test, 
 scripts/precheck.js               advice on a pull request's changed entries (website, pin, town, duplicate, date)
 scripts/probe.js, scripts/geo.js  one URL's health, and Census Bureau lookups, for the checks above
 test/precheck.test.js             tests for scripts/precheck.js (node --test, offline)
+test/slack-posts.test.js          tests for the workflow steps that post to Slack (node --test, offline)
 scripts/export-json.js            export the whole dataset as JSON, in a versioned envelope
 scripts/export-csv.js             export the dataset to a spreadsheet-friendly CSV
 scripts/export-ai.js              export a compact text file for a founder's own AI assistant
