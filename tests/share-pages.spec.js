@@ -311,7 +311,8 @@ test("text from the data can't break out of a page", () => {
     lines[name] = lines[name].replace(/name:.*/, `name: 'A "quoted" & O''Brien name'`);
     fs.writeFileSync(file, lines.join("\n"));
     fs.writeFileSync(path.join(data, "pathways.yml"), yaml.dump([{ id: "test", stage: ATLAS.STAGES[0].n, title: 'A "quoted" & odd one', lead: "It's \"R&D\".",
-      steps: [{ do: 'Say "hi" & wave', why: "It's free.", entries: [full.id, "no-such-entry"] }, { do: "Nothing left", why: "Why.", entries: ["no-such-entry"] }] }]));
+      steps: [{ do: 'Say "hi" & wave', why: "It's free.", entries: [full.id, "no-such-entry"] }, { do: "Nothing left", why: "Why.", entries: ["no-such-entry"] }] },
+      { id: "emptied", stage: ATLAS.STAGES[0].n, title: "No steps left", lead: "Lead.", steps: [{ do: "Nothing left", why: "Why.", entries: ["no-such-entry"] }] }]));
   }, "build-pages.js", (pages) => {
     const html = fs.readFileSync(path.join(pages, "e", full.id, "index.html"), "utf8");
     expect(html).toContain("<h1>A &quot;quoted&quot; &amp; O&#39;Brien name</h1>");
@@ -323,6 +324,9 @@ test("text from the data can't break out of a page", () => {
     expect(way).toContain("A &quot;quoted&quot; &amp; O&#39;Brien name</a></h3>");
     // an id the data no longer has is left out, and so is a step with nothing else, as in the Journey
     expect(way).not.toMatch(/no-such-entry|Nothing left|undefined/);
+    // and a pathway with no step left gets no page, and no link from anywhere
+    expect(fs.readdirSync(path.join(pages, "e", "pathways")).sort()).toEqual(["index.html", "test"]);
+    for(const p of ["sitemap.xml", "e/pathways/index.html", "e/pathways/test/index.html"]) expect(fs.readFileSync(path.join(pages, p), "utf8"), p).not.toMatch(/emptied|No steps left/);
   });
 });
 

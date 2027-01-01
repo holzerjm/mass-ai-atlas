@@ -47,10 +47,11 @@ const { loadData, loadPathways } = require("./load-data");
 const { CATS, STAGES, DATA } = loadData();
 const byId = Object.fromEntries(DATA.map((d) => [d.id, d]));
 // As the Founder Journey draws them: an id that no longer resolves is left out, and so is a step
-// left with nothing. A copy of the atlas may have no pathways at all; it then gets no pages for them.
+// left with nothing. A pathway with no step left gets no page. A copy of the atlas may have no
+// pathways at all; it then gets no pages for them.
 const PATHWAYS = (loadPathways() || []).map((p) => ({ ...p, steps: p.steps
   .map((s) => ({ ...s, orgs: (s.entries || []).map((id) => byId[id]).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name)) }))
-  .filter((s) => s.orgs.length || s.more) }));
+  .filter((s) => s.orgs.length || s.more) })).filter((p) => p.steps.length);
 const stage = (n) => STAGES.find((s) => s.n === n);
 // Whether the atlas may have something to say about an organization's applications or pitches.
 const applies = (d) => d.applyBy || d.applyNote || d.applyUrl;
