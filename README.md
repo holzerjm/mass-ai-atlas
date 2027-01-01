@@ -123,7 +123,6 @@ package.json                      npm deps for the scripts (js-yaml, Ajv) — `n
 map-style-dark.json               the dark basemap style (OpenFreeMap fiord + our grafts)
 scripts/validate.js               schema + integrity validation (runs in CI and locally)
 scripts/load-data.js              Node wrapper around atlas-data.js — scripts load data via this
-test/data-refactor-equivalence.test.js  one-time check that data/ matches the old data.js
 scripts/stale.js                  freshness report — entries longest unverified
 scripts/kpi.js                    KPI summary: geography, freshness and its forecast, review
 scripts/digest.js                 the monthly digest: new organizations, new features, opening days and deadlines ahead

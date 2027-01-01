@@ -26,7 +26,7 @@ No server, no database, nothing to babysit.
 
 | Source | How | Trust level |
 |---|---|---|
-| **Luma calendars** in [`events-sources.json`](../events-sources.json) (Startup Boston, TOA's own, AI Furnace, …) | Each calendar's public **ICS feed** — the same URL the "Subscribe" button hands out. Sanctioned, keyless, stable. | Highest |
+| **Luma calendars** in [`events-sources.json`](../events-sources.json) (Startup Boston's and TOA's own among them) | Each calendar's public **ICS feed** — the same URL the "Subscribe" button hands out. Sanctioned, keyless, stable. | Highest |
 | **Luma discover — AI category** (what you see at luma.com/discover/boston/ai) | Luma's internal discover API, Boston coordinates, `ai` category. Everything here is in-scope by definition. | Best-effort* |
 | **Luma discover — all of Boston** | Same API without the category, then **keyword-screened**: AI terms (LLM, agents, ML, robotics…) plus the data-infrastructure community (ClickHouse, Databricks, Kafka, vector DBs…) — in Boston it's the same crowd. | Best-effort* |
 | **AI Tinkerers Boston** | Their agent-friendly endpoints (`llms-full.txt` + the homepage's structured data), per the usage terms in their own `agents.md`. | High |

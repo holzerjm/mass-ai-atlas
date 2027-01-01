@@ -80,11 +80,20 @@ markercluster 1.5.3. All from CDNs — there is nothing to bundle.
 
 ## Where to cut into it
 
-**Add a field to an entry.** Three places: `data/entities.schema.yml` (declare it — the schema
-sets `additionalProperties: false`, so an undeclared field is rejected), `scripts/validate.js`
-if it needs a rule that spans records, and the render path in `index.html`, with the same in
-`entryPage()` in `scripts/build-pages.js` if the organization's own page should show it (not
-for anything that goes by today's date, like a deadline). Escape anything that reaches HTML.
+**Add a field to an entry.** Declare it in `data/entities.schema.yml`: the schema sets
+`additionalProperties: false`, so an undeclared field is rejected. Keep it optional, so the
+entries that don't have it still pass. If it needs a rule that spans fields or records, that
+goes in `scripts/validate.js`. Then add it to each place that should carry it:
+
+- **The atlas:** the render path in `index.html`. If search should find it, add it to one of the
+  strings in `searchDoc()` there. The 3D page draws its own panel, in `atlas3d.html`.
+- **The organization's own page:** `entryPage()` in `scripts/build-pages.js`. Leave out anything
+  that goes by today's date, like a deadline.
+- **The CSV:** a column in `scripts/export-csv.js`, after the others, so no earlier column moves.
+- **The text for an AI assistant:** `entry()` in `scripts/export-ai.js`.
+
+`atlas.json` carries every field without a change. Escape anything that reaches HTML, and describe
+the field in `MAINTAINING.md`'s field table and the sample entry in `CONTRIBUTING.md`.
 
 **Add a view.** The four views are `.view` sections with a `.tab[data-view]` button each. The
 tab handler at the top of the app script swaps `active` classes and calls `updateURL()`. Adding
@@ -105,7 +114,7 @@ it, read the published dataset instead of scraping:
 
 - `/ecosystem/atlas.json` — every entry plus the category and stage definitions, in a
   versioned envelope. The `schema` field is bumped on any breaking change, so you can detect one.
-- `/ecosystem/atlas.csv` — the same records as 24 columns.
+- `/ecosystem/atlas.csv` — the same records as a spreadsheet, one row per organization.
 - `/ecosystem/atlas-ai.txt` — every organization and pathway as compact plain text, for an AI assistant.
 - `/ecosystem/events.json` — AI events in the next 10 days.
 - `/ecosystem/updates/feed.xml` — What's new as an Atom feed, for a feed reader.
