@@ -242,6 +242,7 @@ opens a **draft PR** with a review checklist. It never publishes (merge does tha
 | `scripts/load-data.js` | Node side of `atlas-data.js`: `loadData()` returns `{CATS, STAGES, DATA}` (throws on schema errors). Every script loads data through it. |
 | `scripts/stale.js` | Freshness report (`lastVerified` older than N months, default 12); `--week` prints this week's verification rota, the entries longest without a check, 15 a week (`PER_WEEK` in `scripts/kpi.js`); `--queue N` and `--cycle N` print a list of any size. Never fails; CI appends it to the job summary. |
 | `scripts/linkcheck.js` | Link-rot checker — probes every entry URL, classifies broken/moved/blocked. A report, always exits 0. Run monthly by `monthly-health.yml` (with the rota), posted to Slack. |
+| `scripts/health-slack.js` | The health report as one Slack message (Block Kit), made from what `linkcheck.js` and `stale.js --week` printed. Prints, doesn't send: `monthly-health.yml` posts it. |
 | `scripts/precheck.js` | The machine half of a reviewer's checklist, for the entries a pull request changes: website, pin, town, duplicate, date. Advice only, always exits 0; run by the `pre-check (advice only)` job in `validate.yml`. `--base`, `--ids`, `--offline`, `--annotations`. |
 | `scripts/probe.js` | One URL's health (ok, moved, blocked, broken), for `linkcheck.js` and `precheck.js`. |
 | `scripts/geo.js` | Which town a point is in and where a street address is, from the Census Bureau, for `precheck.js`. |

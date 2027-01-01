@@ -395,15 +395,17 @@ org is real, active, and the entry's facts are right.
 > and the entries longest without a check — the first week's batch of the rota. The same
 > report is in the action's job summary, or run it yourself:
 > `node scripts/linkcheck.js` and `node scripts/stale.js --week`.
-> GitHub sometimes starts a scheduled run late, or not at all, so the action tries again on the
-> 2nd and the 3rd, and goes ahead only if no check has succeeded that month. If a month still has
-> no report by the 3rd, start it by hand: **Actions → Monthly health check → Run workflow**.
+> GitHub starts a scheduled run hours late, sometimes the next day, so don't expect the report on
+> the morning of the 1st. In case GitHub drops a run, the action tries again on the 2nd and the 3rd,
+> and goes ahead only if no check has succeeded that month. To have the report sooner, or if a month
+> still has none by the 4th, start it by hand: **Actions → Monthly health check → Run workflow**. The
+> late run then skips itself.
 >
-> The link list also names hosts that **refuse bots**. Open each one in a real browser
-> before assuming it is fine: in November 2026 one of them had become a gambling site,
-> and a bot only ever saw its wall. A **parked domain** (for sale, or an expired site)
-> answers like a healthy one, so the checker reads the start of each page and reports
-> those as broken.
+> The link list also names hosts that **refuse bots**, hang up on the check, or leave out part of
+> their certificate. Open each one in a real browser before assuming it is fine: in November 2026
+> one of them had become a gambling site, and a bot only ever saw its wall. A **parked domain**
+> (for sale, or an expired site) answers like a healthy one, so the checker reads the start of
+> each page and reports those as broken.
 
 To keep those honest, check a small batch every week:
 
@@ -459,9 +461,9 @@ atlas's footer. The page, `kpis/index.html`, is hand-written. It draws `kpis/kpi
 the deploy writes with `node scripts/build-kpis.js` and which is not in git: the same result as
 `node scripts/kpi.js --json`, plus the repository its "Suggest it" link opens an issue in. So
 the page changes with each deploy, and it gives the date of the run it shows. So that a month
-with no merge doesn't leave it on last month's figures, the deploy also runs by itself on the 1st
-of each month, half an hour after the health check, with a second chance on the 2nd. To see it
-with today's figures, run the script and open the page from a local server.
+with no merge doesn't leave it on last month's figures, the deploy is also due by itself on the 1st
+of each month, with a second chance on the 2nd. Like the health check, it can start hours late, or
+the next day. To see the page with today's figures, run the script and open it from a local server.
 
 It shows what the Slack message shows, with the same cautions beside each figure. It works out
 nothing of its own beyond differences and the two lowest shares, and a part the run couldn't

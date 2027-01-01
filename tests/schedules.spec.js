@@ -1,8 +1,8 @@
-/* The workflows GitHub starts on a schedule. GitHub says a scheduled run at the start of an hour can
-   be delayed, and dropped when it is busy: on Dec. 1, 2026 the monthly health check, set for 13:00
-   UTC, never ran, so its report, its KPIs and the first digest waited a day for someone to run it by
-   hand. The deploy has a schedule too, so the KPI page's figures move to each new month. These
-   read the workflow files; no browser is involved. */
+/* The workflows GitHub starts on a schedule. GitHub says a scheduled run can be delayed, and dropped
+   when it is busy, above all at the start of an hour. Here every one comes hours late: the monthly
+   health check due Dec. 1, 2026 started 23 hours late, after someone had run it by hand, and posted
+   its report, its KPIs and the first digest a second time. The deploy has a schedule too, so the KPI
+   page's figures move to each new month. These read the workflow files; no browser is involved. */
 const { test, expect } = require("./helpers/atlas");
 const fs = require("fs");
 const path = require("path");
@@ -65,7 +65,8 @@ test("the deploy also runs on the 1st, after the health check, so the KPI page m
   const crons = on(wf).schedule.map(s => s.cron.trim().split(/\s+/));
   // the 1st, and the 2nd as a second chance; every month, any weekday
   expect(crons.map(c => c.slice(2).join(" "))).toEqual(["1 * *", "2 * *"]);
-  // after the health check on the 1st, so the page and its KPI message count the same day
+  // due after the health check on the 1st, so the page and its KPI message usually count the same
+  // day; GitHub starts both hours late, and either can slip to the next
   const minutes = c => Number(c[1]) * 60 + Number(c[0]);
   expect(minutes(crons[0])).toBeGreaterThan(minutes(on(health).schedule[0].cron.trim().split(/\s+/)));
   // still on a merge and by hand, and still skipped in a copy made from the template
