@@ -629,9 +629,6 @@ ids that stay the same so a reader never sees an item twice, links that stay ins
 the feed and in Slack, the 30-day window for opening days and deadlines with both ends counted, a long month cut in Slack
 with a count of what it left out, and the command line.
 
-`test/data-refactor-equivalence.test.js` is a one-time check from the October 2026 data
-refactor. Nothing runs it.
-
 ---
 
 ## CI (`.github/workflows/validate.yml` and `e2e.yml`)
