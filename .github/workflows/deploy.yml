@@ -229,7 +229,8 @@ jobs:
                  text:("<" + $commit + "|`" + $sha + "`> · <" + $run + "|deploy log> · via GitHub Actions")}]}])
             }' > slack.json && send slack.json && exit 0
           # Slack refused it, as it does when one section passes 3,000 characters, or didn't answer
-          printf '{"text": "🗺️ Mass AI Atlas updated, but Slack did not take the summary — <%s|see the deploy log>"}' "$RUN_URL" > slack-line.json
+          # "May not": without an answer there is no telling whether Slack posted the first one.
+          printf '{"text": "🗺️ Mass AI Atlas updated. The summary may not have been posted — <%s|see the deploy log>"}' "$RUN_URL" > slack-line.json
           send slack-line.json || { echo "::error::Slack took neither this message nor the line sent in its place."; exit 1; }
 
       # cancelled() as well as failure(): GitHub cancels a job that hits
@@ -281,5 +282,6 @@ jobs:
                  text:("`" + $subject + "`\n" + $why + $state + " <" + $run + "|View the failed run> to see what broke" + $next + ".")}}
              ]}' > slack.json && send slack.json && exit 0
           # An alert nobody gets is the worst case, so a refused one goes out again as one plain line
+          # This can repeat an alert that Slack posted without answering in time. Two beat none.
           printf '{"text": "🚨 Mass AI Atlas deploy FAILED — <%s|see the failed run>"}' "$RUN_URL" > slack-line.json
           send slack-line.json || { echo "::error::Slack took neither this message nor the line sent in its place."; exit 1; }

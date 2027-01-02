@@ -97,5 +97,6 @@ jobs:
                  text:($problem + " Deploys and the Monday events refresh will fail until this is fixed. <" + $run + "|View the run>.")}}
              ]}' > slack.json && send slack.json && exit 0
           # Slack refused it, or didn't answer: send the alert again as one plain line
+          # This can repeat an alert that Slack posted without answering in time. Two beat none.
           printf '{"text": "🚨 Mass AI Atlas server check FAILED — <%s|view the run>"}' "$RUN_URL" > slack-line.json
           send slack-line.json || { echo "::error::Slack took neither this message nor the line sent in its place."; exit 1; }

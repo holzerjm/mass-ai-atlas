@@ -110,8 +110,9 @@ jobs:
           { echo '## Events refresh'; echo '```'; cat fetch.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           # Do not ship a broken refresh: it would lock the week with a fresh timestamp and post "0 events".
           # A genuinely quiet week (0 events, 0 errors) is fine. Refuse when nothing was found while something
-          # failed, or when as many sources failed as Luma has in events-sources.json (its calendars and its
-          # discover feeds, 5 in January 2027): with all of Luma down, the few events left are not the week.
+          # failed, or when as many sources failed, whichever they are, as Luma has in events-sources.json (its
+          # calendars and its discover feeds, 5 in January 2027): with all of Luma down, or as much else, the
+          # few events left are not the week.
           # The limit is counted, not typed, so it still holds when a calendar is added or removed. One other
           # host's outage (both AI Tinkerers fetches) plus a Luma flake must still ship.
           LUMA=$(jq '(.luma_calendars + .luma_discover) | length' events-sources.json)

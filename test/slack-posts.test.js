@@ -64,7 +64,7 @@ async function post(s, dir, codes, env = {}) {
   });
   await new Promise((r) => slack.listen(0, "127.0.0.1", r));
   try {
-    const { failed, out } = await new Promise((r) => execFile("bash", ["-e", "-c", script.replace(" --max-time 30 ", " --max-time 3 ")],
+    const { failed, out } = await new Promise((r) => execFile("bash", ["-e", "-c", script.replaceAll(" --max-time 30 ", " --max-time 3 ")],
       { cwd: dir, encoding: "utf8", env: { ...process.env, FORCE_COLOR: undefined, NO_PROXY: "127.0.0.1", ...env, SLACK_WEBHOOK_URL: `http://127.0.0.1:${slack.address().port}/` } },
       (err, stdout) => r({ failed: !!err, out: stdout })));
     return { got, failed, out, texts: got.map((m) => m.text) };
@@ -80,11 +80,11 @@ test("a message Slack refuses is replaced by one line, and the run says so if th
   const repo = temp(t);
   execFileSync("bash", ["-e", "-c", "git init -q . && git -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false commit -q --allow-empty -m 'A change'"], { cwd: repo });
   await Promise.all([
-    { file: "deploy.yml", name: "Notify Slack (deployed)", full: /Mass AI Atlas updated — \d+ organizations live$/, line: "Mass AI Atlas updated, but Slack did not take the summary — ", env: { EVENT_NAME: "workflow_dispatch", BEFORE_SHA: "" } },
+    { file: "deploy.yml", name: "Notify Slack (deployed)", full: /Mass AI Atlas updated — \d+ organizations live$/, line: "Mass AI Atlas updated. The summary may not have been posted — ", env: { EVENT_NAME: "workflow_dispatch", BEFORE_SHA: "" } },
     { file: "deploy.yml", name: "Notify Slack (deploy failed)", full: /Mass AI Atlas deploy FAILED$/, line: "Mass AI Atlas deploy FAILED — ", env: { RSYNC_OUTCOME: "failure", JOB_STATUS: "failure", EVENT_NAME: "push" } },
     { file: "server-check.yml", name: "Alert Slack", full: /Mass AI Atlas server check FAILED$/, line: "Mass AI Atlas server check FAILED — ", env: { PROBLEM: "It didn't answer." } },
-    { file: "monthly-health.yml", name: "Post KPIs to Slack", full: /KPI/, line: "The atlas KPIs could not be posted this month — " },
-    { file: "monthly-health.yml", name: "Post the digest to Slack", full: /atlas/i, line: "The atlas digest could not be posted this month — " },
+    { file: "monthly-health.yml", name: "Post KPIs to Slack", full: /KPI/, line: "The atlas KPIs may not have been posted this month — " },
+    { file: "monthly-health.yml", name: "Post the digest to Slack", full: /atlas/i, line: "The atlas digest may not have been posted this month — " },
   ].map(({ file, name, full, line, env }) => t.test(`${file}: ${name}`, async (t) => {
     const s = step(file, name);
     // none of these may fail the run it reports on, so the run's page has to say it
