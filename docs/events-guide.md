@@ -1,7 +1,7 @@
 # The events page — how it works and how to run it
 
 This is the guide for **the-open-accelerator.com/ecosystem/events** — the
-"Boston AI Events, next 10 days" page. It explains where the events come from,
+"Boston AI Events, next 30 days" page. It explains where the events come from,
 how the Monday refresh works, and what to do when something needs a human.
 Written for maintainers who don't live in this repo; nothing here requires more
 than a browser and, occasionally, one terminal command.
@@ -12,9 +12,10 @@ than a browser and, occasionally, one terminal command.
 
 Every **Monday at 7am Boston time**, a robot (GitHub Actions) collects AI and
 data-community events from Luma and AI Tinkerers, keeps the ones happening in
-the **next 10 days** in Greater Boston, writes them to
-`/ecosystem/events.json` on the web server, and posts the list to the Scouts
-Slack channel. The page at `/ecosystem/events/` simply displays that file, and
+the **next 37 days** in Greater Boston, writes them to
+`/ecosystem/events.json` on the web server, and posts the first 10 days' list to
+the Scouts Slack channel. The page shows 30 days from the moment you open it; the
+other seven keep that true until the next Monday. The page at `/ecosystem/events/` simply displays that file, and
 leaves an event out once it has ended, or three hours after it starts if that is
 later or the event has no end time. The cards on the 3D page (`atlas3d.html`)
 and the atlas's cards and panels read the same file and do the same.
@@ -37,7 +38,7 @@ notice. If it breaks, the page keeps working from the other sources, and the
 run's log says exactly which source failed.
 
 After collection, the robot **dedupes** (same URL, or same title on the same
-day), drops anything outside the 10-day window, strips any HTML from titles,
+day), drops anything more than 37 days away, strips any HTML from titles,
 and — a nice touch — links each event to its host's **atlas entry** when the
 organizer matches one ("→ on the atlas").
 
@@ -66,7 +67,9 @@ The workflow is [`weekly-events.yml`](../.github/workflows/weekly-events.yml):
    handling because the gate reads the clock. The decision is printed as a
    `Gate:` line in the run's job summary.
 3. **Fetch**: `node scripts/fetch-events.js` pulls all sources and writes
-   `events.json`. It keeps an event that is still on when it runs, such as a
+   `events.json`. The file holds two lists: `events` is the next 10 days, which
+   `total` counts and Slack posts, and `later` is days 11 to 37, which only the events
+   page and, late in the week, the atlas's "event this week" tags read. It keeps an event that is still on when it runs, such as a
    conference on its second day, so the Slack list shows that one under the day
    it started.
 4. **Ship**: `events.json` is rsync'd to the web server (same deploy key as
@@ -111,7 +114,7 @@ node scripts/fetch-events.js          # writes events.json locally, prints a per
 
 ## When something looks wrong
 
-- **An event is missing.** Check: is it within 10 days? Is it over, that is,
+- **An event is missing.** Check: is it within 30 days? Is it over, that is,
   has it ended, and did it start more than three hours ago? The events page and
   the atlas's cards and panels leave it out then, and so does the Monday refresh. Is it in Greater Boston? On any of our sources? If it's on the
   unfiltered Boston feed but has no AI/data keyword in its title, the screen
@@ -128,6 +131,10 @@ node scripts/fetch-events.js          # writes events.json locally, prints a per
   is probably still late, sometimes by a day (see the step-by-step section
   above) — run it manually with *force* ticked (on Mondays, only after 7am, or
   the 7am firing will post a second time).
+- **The page says "For now this list goes up to …".** The feed stops short of 30
+  days, because a Monday refresh was missed. Run it as described above.
+- **The log says "stopped after 40 pages".** Luma's feed was longer than the script
+  reads, so the last days may lack events. Raise `MAX_PAGES` in `scripts/fetch-events.js`.
 - **The page says "Couldn't load events".** The last shipped `events.json` is
   stale or missing — check the latest *Weekly events refresh* run on the
   Actions tab; its log names the failing step. Re-run manually after fixing.

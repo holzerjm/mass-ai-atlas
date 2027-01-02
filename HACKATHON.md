@@ -117,7 +117,7 @@ it, read the published dataset instead of scraping:
   versioned envelope. The `schema` field is bumped on any breaking change, so you can detect one.
 - `/ecosystem/atlas.csv` — the same records as a spreadsheet, one row per organization.
 - `/ecosystem/atlas-ai.txt` — every organization and pathway as compact plain text, for an AI assistant.
-- `/ecosystem/events.json` — AI events in the next 10 days.
+- `/ecosystem/events.json` — AI events: `events` for the next 10 days, `later` for days 11 to 37.
 - `/ecosystem/updates/feed.xml` — What's new as an Atom feed, for a feed reader.
 
 ## Make it yours

@@ -11,6 +11,11 @@
 # A copy of this template should replace this list, or set it to [].
 
 - date: 2027-01-02
+  title: A month of events
+  text: The events page now lists AI events across Greater Boston for the next 30 days instead of 10, with a link to each week at the top.
+  try: 'events/'
+
+- date: 2027-01-02
   title: Search by region
   text: Type a region, such as Western Mass, MetroWest or the Merrimack Valley, into the Directory's search to find every organization there. A county works too. Add what you need, as in “mentors in Central Mass”.
   try: '#directory'

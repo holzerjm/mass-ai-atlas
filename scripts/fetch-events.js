@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* fetch-events.js — builds events.json for /ecosystem/events/: Boston AI
- * community events over the next N days (default 10).
+ * community events over the next N days (default 10), and under `later` the
+ * rest of the 37 days the events page needs.
  *
  * Sources (see events-sources.json; no headless browser anywhere):
  *   1. Luma calendar ICS feeds        — public subscribe URLs, keyless
@@ -29,9 +30,15 @@ const argv = process.argv.slice(2);
 const argN = (flag, dflt) => { const i = argv.indexOf(flag); return i !== -1 && argv[i+1] ? argv[i+1] : dflt; };
 const DAYS = parseInt(argN("--days", "10"), 10);
 const OUT = argN("--out", path.join(ROOT, "events.json"));
+// The events page shows the next 30 days (DAYS in scripts/build-events-page.js). This runs once a
+// week, so it looks 7 days further, or by Sunday the page would be a week short. What comes after
+// the first N days goes in a list of its own, `later`: the Monday Slack post counts and lists
+// `events`, and says they are in the next 10 days.
+const ALL_DAYS = Math.max(DAYS, 30 + 7);
 
 const NOW = new Date();
-const HORIZON = new Date(NOW.getTime() + DAYS * 86400e3);
+const LATER = new Date(NOW.getTime() + DAYS * 86400e3);        // where `events` stops and `later` starts
+const HORIZON = new Date(NOW.getTime() + ALL_DAYS * 86400e3);
 
 // Relevance for general (non-AI-default) sources: AI proper, plus the
 // data-infrastructure community — in Boston it is the same crowd.
@@ -109,12 +116,16 @@ async function pullCalendars() {
 // ---------- 2. Luma discover (best-effort; undocumented API) ----------
 // Two passes: the AI category feed (everything is in-scope) and the
 // unfiltered Boston city feed, keyword-screened for AI/data relevance.
+// Each feed comes in pages of about 22 events, by date, and is read until it passes the last day.
+// The cap only stops a feed that never ends: 37 quiet days in January 2027 took 4 pages, and a busy
+// fall has several times as many events. Until 2027-01 it was 8, which was for ten days.
+const MAX_PAGES = 40;
 async function pullDiscover() {
   for (const cfg of SOURCES.luma_discover) {
     const label = cfg.slug ? `luma:discover-${cfg.slug}` : "luma:discover-boston";
     let cursor = "", pages = 0;
     try {
-      while (pages++ < 8) {
+      for (;;) {
         const qs = new URLSearchParams({ latitude: cfg.latitude, longitude: cfg.longitude, pagination_limit: "25" });
         if (cfg.slug) qs.set("slug", cfg.slug);
         if (cursor) qs.set("pagination_cursor", cursor);
@@ -135,6 +146,7 @@ async function pullDiscover() {
         if (!data.has_more || !data.next_cursor) break;
         const last = (data.entries || []).map(x => (x.event || x).start_at).filter(Boolean).pop();
         if (last && new Date(last) > HORIZON) break;
+        if (++pages >= MAX_PAGES) { console.log(`${label}: stopped after ${MAX_PAGES} pages, at ${last}; later events may be missing`); break; }
         cursor = data.next_cursor;
       }
     } catch (err) { errors.push(`${label}: ${err.message} (best-effort source — page still builds)`); }
@@ -238,18 +250,21 @@ function matchAtlas(list) {
   }
   matchAtlas(clean);
 
+  const listed = clean.filter(e => new Date(e.start) <= LATER), later = clean.filter(e => new Date(e.start) > LATER);
   const out = {
     schema: 1,
     generated: NOW.toISOString(),
-    window_days: DAYS,
+    window_days: DAYS,   // what `total` and `events` cover
     source: "https://github.com/holzerjm/mass-ai-atlas",
     credits: "Luma discover approach builds on github.com/nkpng2k/startup-event-scraper (Apache-2.0)",
     errors,
-    total: clean.length,
-    events: clean,
+    total: listed.length,
+    events: listed,
+    later_days: ALL_DAYS,   // `later` goes on from there to this day
+    later,
   };
   fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
-  console.log(`events.json → ${clean.length} AI events in the next ${DAYS} days → ${OUT}`);
+  console.log(`events.json → ${listed.length} AI events in the next ${DAYS} days, and ${later.length} more by day ${ALL_DAYS} → ${OUT}`);
   const bySrc = {};
   for (const e of clean) bySrc[e.source] = (bySrc[e.source] || 0) + 1;
   console.log("by source:", JSON.stringify(bySrc));

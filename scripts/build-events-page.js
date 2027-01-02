@@ -93,16 +93,19 @@ const chromeJs = src.slice(scriptStart, scriptEnd + "</script>".length)
 // The page's own content is its <main> (class "wrap"), between the site header (banner) and the
 // atlas's footer (contentinfo). Until 2026-11 it was a <div>, so the page had no main landmark
 // and its content sat outside every landmark.
+// How many days ahead the page lists, counted from the moment someone opens it. The weekly refresh
+// fetches 7 more (ALL_DAYS in scripts/fetch-events.js), so this stays true until the next one.
+const DAYS = 30;
 const page = `<!doctype html>
 <!-- GENERATED FILE — do not edit by hand. Rebuild with: node scripts/build-events-page.js (see docs/events-guide.md) -->
 <html lang="en" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boston AI Events — the next 10 days</title>
-<meta name="description" content="AI community events across Greater Boston for the next 10 days — meetups, workshops, demo nights and hackathons. Refreshed every Monday by the Mass AI Atlas.">
+<title>Boston AI Events — the next ${DAYS} days</title>
+<meta name="description" content="AI community events across Greater Boston for the next ${DAYS} days — meetups, workshops, demo nights and hackathons. Refreshed every Monday by the Mass AI Atlas.">
 <link rel="canonical" href="https://the-open-accelerator.com/ecosystem/events/">
-<meta property="og:title" content="Boston AI Events — the next 10 days">
+<meta property="og:title" content="Boston AI Events — the next ${DAYS} days">
 <meta property="og:description" content="AI community events across Greater Boston, refreshed every Monday. A companion to the Mass AI Atlas by The Open Accelerator.">
 <meta property="og:url" content="https://the-open-accelerator.com/ecosystem/events/">
 <meta property="og:type" content="website">
@@ -139,7 +142,13 @@ ${bootstrap}
   .topnav a{color:var(--gold);text-decoration:none}
   .topnav a:hover{text-decoration:underline}
   .topnav .meta{color:var(--faint);margin-left:auto;font-size:12px}
-  .day{margin-top:34px}
+  .weeks{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .weeks a{color:var(--text);text-decoration:none;font-size:13.5px;border:1px solid var(--line);
+    border-radius:999px;background:var(--panel);padding:6px 13px}
+  .weeks a:hover{border-color:var(--gold);color:var(--gold)}
+  .weeks a span{color:var(--muted)}
+  .short{margin-top:22px;color:var(--muted);font-size:13.5px}
+  .day{margin-top:34px;scroll-margin-top:16px}
   .day h2{font-family:"Red Hat Display",sans-serif;font-weight:700;font-size:17px;
     display:flex;align-items:baseline;gap:10px}
   .day h2 .dow{color:var(--red)}
@@ -187,7 +196,7 @@ ${mobileNav}
   <p class="eyebrow">The Open Accelerator · Mass AI Atlas</p>
   <h1>Boston AI Events</h1>
   <p class="stand">Every AI community event we can find across Greater Boston for the next
-  10 days — meetups, workshops, demo nights, hackathons. Refreshed every Monday morning.</p>
+  ${DAYS} days — meetups, workshops, demo nights, hackathons. Refreshed every Monday morning.</p>
   <div class="topnav">
     <a href="../">🗺️ The Atlas</a>
     <a href="https://the-open-accelerator.com/calendar/">🗓️ TOA's own calendar</a>
@@ -238,11 +247,18 @@ const goneAt = e => Math.max(e.startD.getTime() + 3*3600e3, Date.parse(e.end) ||
   document.getElementById("genLine").textContent =
     "refreshed " + new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:TZ}).format(gen);
   const now = Date.now();
-  const upcoming = (data.events||[]).map(e=>({...e, startD:new Date(Date.parse(e.start))}))
-    .filter(e=>goneAt(e) > now)
+  // \`events\` is the next ten days and \`later\` the days after them; the last few wait until they
+  // are within this page's ${DAYS}.
+  const upcoming = [...(data.events||[]), ...(data.later||[])].map(e=>({...e, startD:new Date(Date.parse(e.start))}))
+    .filter(e=>goneAt(e) > now && e.startD.getTime() <= now + ${DAYS}*864e5)
     .sort((a,b)=>a.startD-b.startD);
+  // A feed that missed a refresh, or one from before Jan. 2027 with ten days in it, stops short of the
+  // ${DAYS} promised above, so say where. A day's grace, because Monday's refresh can run late.
+  const covers = gen.getTime() + (data.later_days || data.window_days || 10)*864e5;
+  const short = covers < now + ${DAYS - 1}*864e5
+    ? '<p class="short">For now this list goes up to ' + esc(fmtShort(new Date(covers))) + ". The next refresh adds the days after that.</p>" : "";
   if(!upcoming.length){
-    list.innerHTML = '<div class="empty">Quiet stretch — no AI events found for the coming days.<br>Know one we missed? Add it below. 👇</div>';
+    list.innerHTML = short + '<div class="empty">Quiet stretch — no AI events found' + (short ? "" : " for the next ${DAYS} days") + '.<br>Know one we missed? Add it below. 👇</div>';
     return;
   }
   const today = dayKey(new Date(now));
@@ -261,10 +277,22 @@ const goneAt = e => Math.max(e.startD.getTime() + 3*3600e3, Date.parse(e.end) ||
     if(!groups.has(k)) groups.set(k, {day: k === today ? new Date(now) : e.startD, evs: []});
     groups.get(k).evs.push(e);
   }
-  let html = "";
-  for(const [k, {day, evs}] of [...groups].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)){
+  // A month can be a hundred events in the fall, so the page starts with a link to each week, Monday
+  // to Sunday, and how many are in it. One that is over, kept for its three hours, can be from last
+  // Sunday; it counts as this week's.
+  const monday = k => { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+  const thisWeek = monday(today), nextWeek = monday(new Date(Date.parse(thisWeek + "T12:00:00Z") + 7*864e5).toISOString().slice(0, 10));
+  const days = [...groups].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0), weeks = new Map();
+  for(const [k, {evs}] of days){
+    const w = monday(k) < thisWeek ? thisWeek : monday(k);
+    if(!weeks.has(w)) weeks.set(w, {first: k, n: 0});
+    weeks.get(w).n += evs.length;
+  }
+  let html = short + (weeks.size < 2 ? "" : '<nav class="weeks" aria-label="Weeks">' + [...weeks].map(([w, {first, n}]) =>
+    \`<a href="#day-\${first}">\${w === thisWeek ? "This week" : w === nextWeek ? "Next week" : "Week of " + esc(fmtShort(new Date(w + "T12:00:00Z")))} <span>(\${n})</span></a>\`).join("") + "</nav>");
+  for(const [k, {day, evs}] of days){
     const {dow, rest} = fmtDay(day);
-    html += \`<section class="day"><h2><span class="dow">\${esc(dow)}</span> \${esc(rest)}\` +
+    html += \`<section class="day" id="day-\${k}"><h2><span class="dow">\${esc(dow)}</span> \${esc(rest)}\` +
       (k===today ? ' <span class="tonight">today</span>' : "") + \`</h2>\`;
     for(const e of evs){
       const who = [e.organizer, e.venue].filter(Boolean).map(esc).join(" · ");

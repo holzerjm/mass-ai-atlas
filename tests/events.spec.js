@@ -120,6 +120,95 @@ test("an event that runs past three hours stays on the events page and the atlas
   await expect(page.locator("#list .ev .time")).toHaveText(["10:00 PM", "11:00 PM", "until 5:00 PM", "until 1:00 AM"]);
 });
 
+// The page shows 30 days from the moment it is opened. Until Jan. 2027 it showed the feed's ten, counted
+// from Monday, so a Sunday visitor saw the next four. The days after those ten are in the feed's `later`
+// list, which the Monday refresh fills for 37 days, and the last few wait until they are within 30.
+test("the events page shows the next 30 days, with a link to each week", async ({ page }) => {
+  const h = 3600e3, day = 24*h;
+  let now = Date.parse("2027-01-13T17:00:00Z");   // noon on Wednesday in Boston
+  await page.clock.setFixedTime(new Date(now));
+  const event = (title, start) => ({ title: `Test fixture: ${title}`, start: new Date(start).toISOString(), end: null,
+    url: "https://example.com/fixture-month", venue: "Boston, MA", organizer: "Fixture", source: "fixture" });
+  let feed = {
+    events: [event("tonight", now + 6*h), event("Sunday night", Date.parse("2027-01-18T04:30:00Z")), event("Monday, just after midnight", Date.parse("2027-01-18T05:30:00Z"))],
+    later: [event("Tuesday", now + 13*day), event("Tuesday, later", now + 13*day + h), event("on day 30", now + 30*day - h), event("past day 30", now + 30*day + h)],
+  };
+  await page.route("**/events.json*", route => route.fulfill({ status: 200, contentType: "application/json",
+    body: JSON.stringify({ schema: 1, generated: new Date(now - 48*h).toISOString(), window_days: 10, later_days: 37, ...feed }) }));
+  await page.goto("./events/");
+  await expect(page.locator("#list .ev .title")).toHaveText(["tonight", "Sunday night", "Monday, just after midnight", "Tuesday",
+    "Tuesday, later", "on day 30"].map(t => `Test fixture: ${t}`));
+  await expect(page.locator(".stand")).toContainText(/next\s+30 days/);
+  await expect(page).toHaveTitle(/the next 30 days$/);
+
+  // Monday to Sunday, in Boston: an event late on Sunday is this week's, and one an hour later is next week's
+  const weeks = page.getByRole("navigation", { name: "Weeks" }).getByRole("link");
+  await expect(weeks).toHaveText(["This week (2)", "Next week (1)", "Week of Jan 25 (2)", "Week of Feb 8 (1)"]);
+  await weeks.nth(2).click();
+  await expect(page.locator("#list .day", { hasText: "Tuesday, later" })).toBeInViewport();
+  await expect(page.locator("#list .day h2", { hasText: "January 26" })).toBeInViewport();
+
+  // Half past midnight on Monday: one from Sunday night, kept for its three hours, counts as this week's
+  now = Date.parse("2027-01-18T05:30:00Z");
+  await page.clock.setFixedTime(new Date(now));
+  await page.goto("./events/");
+  await expect(weeks).toHaveText(["This week (2)", "Next week (2)", "Week of Feb 8 (2)"]);
+  await expect(page.locator("#list .ev .title").last()).toHaveText("Test fixture: past day 30");
+
+  await expect(page.locator("#list .short")).toHaveCount(0);
+
+  // nothing to jump to in a single week
+  feed = { events: [event("tonight", now + 18*h)], later: [] };
+  await page.goto("./events/");
+  await expect(page.locator("#list .ev")).toHaveCount(1);
+  await expect(page.locator("#list .weeks")).toHaveCount(0);
+});
+
+// The heading promises 30 days. The feed from before Jan. 2027 has ten and no later list, and one that
+// missed its Monday refresh runs out early, so the page then says how far the list goes.
+test("the events page says where its list stops, when the feed falls short of 30 days", async ({ page }) => {
+  const day = 24*3600e3, now = Date.parse("2027-01-13T17:00:00Z");   // noon on Wednesday in Boston
+  await page.clock.setFixedTime(new Date(now));
+  let feed;
+  await page.route("**/events.json*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(feed) }));
+  const short = page.locator("#list .short"), empty = page.locator("#list .empty");
+  const event = { title: "Test fixture: tomorrow", start: new Date(now + day).toISOString(), end: null, url: "https://example.com/fixture-short",
+    venue: "Boston, MA", organizer: "Fixture", source: "fixture" };
+  const generated = days => new Date(now - days*day).toISOString();
+
+  feed = { schema: 1, generated: generated(2), window_days: 10, events: [event] };
+  await page.goto("./events/");
+  await expect(short).toHaveText("For now this list goes up to Jan 21. The next refresh adds the days after that.");
+  await expect(page.locator("#list .ev")).toHaveCount(1);
+
+  feed = { ...feed, generated: generated(9), events: [], later_days: 37, later: [] };   // one Monday missed
+  await page.goto("./events/");
+  await expect(short).toContainText("goes up to Feb 10.");
+  await expect(empty).toContainText("no AI events found.");
+
+  feed = { ...feed, generated: generated(7.5) };   // this Monday's refresh is a few hours late
+  await page.goto("./events/");
+  await expect(empty).toContainText("no AI events found for the next 30 days.");
+  await expect(short).toHaveCount(0);
+});
+
+// A host keeps its tag in the atlas for an event in the next seven days. By Sunday those run past the
+// feed's ten, into its later list.
+test("late in the week, the atlas still names a host's event of the next seven days", async ({ page }) => {
+  const now = Date.parse("2027-01-17T17:00:00Z"), h = 3600e3;   // noon on Sunday; the feed is Monday's
+  await page.clock.setFixedTime(new Date(now));
+  const [soon, after] = DATA;
+  const event = (title, start, by) => ({ title: `Test fixture: ${title}`, start: new Date(start).toISOString(), end: null,
+    url: "https://example.com/fixture-later", venue: "Boston, MA", organizer: by.name, source: "fixture", atlasId: by.id });
+  await page.route("**/events.json*", route => route.fulfill({ status: 200, contentType: "application/json",
+    body: JSON.stringify({ schema: 1, generated: "2027-01-11T12:00:00.000Z", window_days: 10, events: [], later_days: 37,
+      later: [event("in six days", now + 6*24*h, soon), event("in eight days", now + 8*24*h, after)] }) }));
+  await page.goto("./#directory");
+  await waitForApp(page);
+  await expect(page.locator("#cards .event-tag")).toHaveCount(1);
+  await expect(page.locator("#cards .event-tag")).toHaveAttribute("title", "Test fixture: in six days");
+});
+
 // The weekly refresh keeps an event that is under way when it runs, so the pages above have it to
 // show. Until Dec. 2026 it kept only events that had not started, so a conference under way on a
 // Monday morning left every page when that week's feed shipped. This runs the real script on a
@@ -146,6 +235,40 @@ test("the weekly refresh keeps an event that is under way and leaves out one tha
       { env: { ...process.env, TZ: "Asia/Tokyo" } });
     const found = JSON.parse(fs.readFileSync(out, "utf8")).events.filter(e => e.source === `luma:${cal.slug}`);
     expect(found.map(e => e.title)).toEqual(["Conference, day two of three", "Talk, an hour ago", "Meetup on Thursday"]);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// The Monday Slack post counts and lists the feed's `events`, and says they are in the next 10 days, so
+// what comes after those has its own list. Luma gives its Boston feed in pages of about 22, by date.
+// Until Jan. 2027 the script stopped after 8, enough for ten days and not for a busy month.
+test("the weekly refresh keeps the later weeks apart, and reads Luma's feed to the end of them", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-"));
+  const out = path.join(dir, "events.json");
+  const offline = path.join(dir, "offline.js");
+  // one AI event every 12 hours, one to a page, for longer than the script should read
+  fs.writeFileSync(offline, `const now = Date.parse("2027-01-11T12:00:00Z"), Real = Date;
+    globalThis.Date = class extends Real { constructor(...a){ super(...(a.length ? a : [now])); } };
+    const all = Array.from({ length: 200 }, (_, i) => ({ name: "AI talk " + i, url: "talk-" + i, start_at: new Real(now + (i + 1) * 12 * 3600e3).toISOString() }));
+    let asked = 0;
+    globalThis.fetch = async url => {
+      const q = new URL(url), at = +(q.searchParams.get("pagination_cursor") || 0), slow = q.searchParams.has("slug") ? 1 : 3;
+      if(!q.pathname.includes("discover")) return { ok: false, status: 404, text: async () => "" };
+      asked++;
+      return { ok: true, status: 200, text: async () => JSON.stringify({ entries: all.slice(at, at + slow).map(event => ({ event })), has_more: true, next_cursor: String(at + slow) }) };
+    };
+    process.on("exit", () => console.log("asked " + asked));`);
+  try {
+    const log = execFileSync(process.execPath, ["-r", offline, path.join(ROOT, "scripts", "fetch-events.js"), "--out", out],
+      { env: { ...process.env, TZ: "Asia/Tokyo" }, encoding: "utf8" });
+    const feed = JSON.parse(fs.readFileSync(out, "utf8"));
+    const talks = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => `AI talk ${from + i}`);
+    expect([feed.window_days, feed.total, feed.later_days]).toEqual([10, 20, 37]);
+    expect(feed.events.map(e => e.title)).toEqual(talks(0, 19));     // up to the tenth day, to the minute
+    expect(feed.later.map(e => e.title)).toEqual(talks(20, 73));     // and on to the 37th
+    // the feed with one event to a page would take 75 pages, so that one stops, and the log says so
+    expect(log).toContain("luma:discover-ai: stopped after 40 pages");
+    expect(log).not.toContain("luma:discover-boston: stopped");
+    expect(log).toContain("asked 65");
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

@@ -295,7 +295,8 @@ function lineIndex(text){
   return out;
 }
 // The weekly events feed is optional: deployed next to this page as events.json, and
-// absent in a local checkout (where the page simply shows no events). It covers ten days, so days
+// absent in a local checkout (where the page simply shows no events). Its `events` list, the one read
+// here, covers ten days (`later`, for the events page, goes on from there), so days
 // later it still lists events that are over. One is upcoming here until it ends, or until three
 // hours after it starts if that is later or the feed gives no end, as on the events page
 // (scripts/build-events-page.js). Until 2026-12 a card kept the rest under "Upcoming events", and a
