@@ -239,6 +239,9 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | several words must all match | a short query turning into "any of these words". Each word may match anywhere in the entry |
 | | a city finds every entry in it | a search that reads the address alone again. An address often names only a neighborhood or a campus, so until 2026-11 "Cambridge" missed the MIT-IBM lab and "Boston" the Kempner Institute. Each town that some address leaves out must find every entry in it, on its own and beside a need |
 | | "statewide" finds every marked entry | the search going by the entry's own words alone. Until 2026-11 "statewide" found 2 of the 10 entries so marked. It, "state-wide", "across the state" and "anywhere in Massachusetts" must each find every marked entry, and beside a need every marked entry that offers it |
+| | a region or a county finds every entry in its towns, by each of its names | a region going back to being words. Until 2027-01 "western massachusetts" found 2 of the 11 entries there, and "cape cod" a company whose name starts with "Code". Nothing from elsewhere may come with it, unless its own text names the region |
+| | one word of a region's name doesn't bring in the region | "boston" finding everything in Greater Boston, or "south boston" the South Shore |
+| | every town is in one county, and every region is made of real towns | a town left out of the counties in `index.html`, or a misspelled one: they must name the same towns as `scripts/towns.js`. Also a town dropped from a region, by a town and a count written out in the test for each region, so change those when you change a list. Skipped in a copy that empties the lists |
 | | word starts, and short words whole | matching inside words. "robot" must find robotics, and "bu" must not match "built" |
 | | a sentence finds the closest entries | a founder's sentence finding nothing, as every sentence did until 2026-11, or a list that doesn't say it is only the closest. The count must say so, the sort must read "Best match", and each card must show what it matched on |
 | | no match, then Clear filters | a dead end. Clear filters must empty the search and bring every entry back |
@@ -324,7 +327,7 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | a checklist row says whether applications are open, and gives the first move | a checklist that names organizations and not what to do or by when. Real entries get known values, so a deadline passing can't change the result |
 | | a step that points to the Directory is a row of the checklist | a step with no named organizations vanishing from the checklist. Its link must be the step's own |
 | | Save all puts the checklist's organizations in the shortlist | opening a checklist saving something nobody asked for, or Save all swapping the checklist for a flat list |
-| | a checklist's link names its pathway, opens over that pathway, and leaves the address when closed | a link that lists organizations and goes stale when the pathway changes, or an address that reopens a checklist someone closed |
+| | a checklist's link names its pathway, opens over that pathway, and leaves the address when closed | a link that lists organizations and goes stale when the pathway changes, or an address that reopens a checklist someone closed. The share button must copy the pathway's page |
 | | the button puts the checklist in the address | a reload losing the open checklist |
 | | an unknown `?checklist=` | a stale or mistyped link opening an empty dialog, or staying in the address |
 | | printed, a checklist keeps its steps, has a box beside each row, and says where it came from | the printout losing its headings or tick boxes, or a sheet of paper with no way back to the page |
@@ -457,6 +460,7 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | a pathway's page opens the Founder Journey at it, its checklist, and the Directory it counts | a button that lands on the stage's first pathway, or a Directory link that opens a list of another length |
 | | an organization's page stays put, and opens the atlas and its connections | a page that leaves before anyone can read it, or a button or link on it that goes nowhere |
 | | a copied link goes to the organization's panel, and Back doesn't return to the page in between | Copy link losing its `#atlas`, which is all that tells a shared link from an address a search engine lists |
+| | a checklist's copied link goes to the checklist, and Back doesn't return to the page in between | every checklist previewing under the atlas's own name again, as it did until 2027-01. The link is the pathway's page, and `#checklist` is what sends a reader on |
 | | the list of every organization links to each one, and both footers link to the list | the list going back to being linked only from a `<noscript>`, as it was until 2026-12 |
 | | the list of pathways links to each one, by stage, and both footers and the list of organizations link to it | the pathway pages having no way in. In the atlas a pathway opens from a button, which a search engine doesn't press |
 | | the sitemap has every page once, and each names itself | a new page left out of the sitemap, or one whose canonical address is another page's |

@@ -371,6 +371,7 @@ test.describe("a pathway as a checklist", () => {
 
   // The link names the pathway and not its organizations, so it stays right when the pathway
   // changes. Like an open entry, an open checklist is in the address, and leaves it when closed.
+  // The share button copies the pathway's own page, which tests/share-pages.spec.js follows.
   test("a checklist's link names its pathway, opens over that pathway, and leaves the address when closed", async ({ page, baseURL }) => {
     const p = PATHS[PATHS.length - 1];
     await page.addInitScript(() => {
@@ -383,8 +384,16 @@ test.describe("a pathway as a checklist", () => {
     await expect(page.locator("#slTitle")).toHaveText(p.title);
     await expect(pick(page, p.id)).toHaveAttribute("aria-pressed", "true");
     expect(new URL(page.url()).searchParams.get("checklist")).toBe(p.id);
+    // the live site is in a folder, /ecosystem/, and these tests serve the atlas without one
+    expect(await page.evaluate(async () => {
+      const here = location.href;
+      history.replaceState(history.state, "", "/ecosystem/" + location.search);
+      document.querySelector("#slShare").click();
+      history.replaceState(history.state, "", here);
+      return new URL(window.__copied).pathname;
+    })).toBe(`/ecosystem/e/pathways/${p.id}/`);
     await page.locator("#slShare").click();
-    expect(await page.evaluate(() => window.__copied)).toBe(link);
+    expect(await page.evaluate(() => window.__copied)).toBe(new URL(`./e/pathways/${p.id}/#checklist`, baseURL).href);
     await close(page);
     await expect(page.locator("#shortlistModal")).toBeHidden();
     expect(new URL(page.url()).searchParams.get("checklist")).toBeNull();

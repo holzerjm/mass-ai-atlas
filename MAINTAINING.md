@@ -524,7 +524,8 @@ again, with each entry's first move and application status, in a dialog a founde
 or share. It holds nothing of its own, so there is nothing more to maintain: change the
 pathway or an entry, and the checklist follows. The link names the pathway, not the
 organizations, so it stays right when a step's list changes, and it breaks with the `id` as a
-pathway link does.
+pathway link does. **Copy share link** copies `e/pathways/build-compute/#checklist` instead: the
+pathway's page, so Slack shows the pathway's name, which sends the reader on to the checklist.
 
 Pathways are optional. If you copied this template for another region, write your own, or set
 the file to `[]` and the Journey shows its stages alone. No pathway pages are built then, so take

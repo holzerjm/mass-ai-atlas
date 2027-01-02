@@ -19,7 +19,8 @@ That is the whole setup. **Do not open `index.html` from `file://`** — the pag
 `data/*.yml`, which browsers block on `file://`. Serve a directory, open the directory URL.
 
 A `404` for `events.json` in the console is expected locally. That file is produced by the
-events pipeline at deploy time and is not in git; the page handles its absence.
+events pipeline at deploy time and is not in git; the page handles its absence. The pages under
+`e/`, which copied links open, are also built at deploy time, so they return a `404` here too.
 
 ```bash
 node scripts/validate.js    # the data rules

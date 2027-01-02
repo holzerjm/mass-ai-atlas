@@ -226,6 +226,37 @@ test("a copied link goes to the organization's panel, and Back doesn't return to
   await expect(page).toHaveURL(/\/credits\/$/);
 });
 
+// A checklist's link used to open the atlas itself, so Slack showed the atlas's name for all of them.
+test("a checklist's copied link goes to the checklist, and Back doesn't return to the page in between", async ({ page, context, baseURL, browserName }) => {
+  test.skip(!PATHS.length, "this atlas has no pathways");
+  await context.grantPermissions(browserName === "webkit" ? ["clipboard-read"] : ["clipboard-read", "clipboard-write"], { origin: new URL(baseURL).origin });
+  await servePages(page, out);
+  await page.goto(`./?checklist=${longest.id}#journey`);
+  await waitForApp(page);
+  await page.getByRole("button", { name: "Copy share link" }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(`e/pathways/${longest.id}/#checklist`, baseURL).href);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  // what an app that previews links reads: the page itself, which names the pathway
+  expect(meta(built("e", "pathways", longest.id, "index.html"), "og:title")).toContain(longest.title);
+
+  await page.goto("./credits/");
+  await page.goto(copied);
+  await waitForApp(page);
+  await expect(page.locator("#slTitle")).toHaveText(longest.title);
+  expect(new URL(page.url()).searchParams.get("checklist")).toBe(longest.id);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/credits\/$/);
+
+  // and in a tab that already shows the pathway's page, where only the hash changes
+  const plain = copied.replace("#checklist", "");
+  await page.goto(plain);
+  await page.goto(copied);
+  await waitForApp(page);
+  await expect(page.locator("#slTitle")).toHaveText(longest.title);
+  await page.goBack();
+  await expect(page).toHaveURL(plain);
+});
+
 test("the list of every organization links to each one, and both footers link to the list", async ({ page, baseURL }) => {
   const html = built("e", "index.html");
   for(const d of DATA) expect(html, d.id).toContain(`<a href="${d.id}/">`);

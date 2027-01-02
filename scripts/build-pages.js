@@ -271,6 +271,9 @@ function pathwayPage(p) {
     description: p.lead,
     ogTitle: `${p.title} · A founder pathway · Mass AI Atlas`,
     url, up: atlas,
+    // As on an organization's page: a checklist's share link goes straight on to the checklist. In a
+    // tab that already shows this page only the hash changes, and nothing loads, so listen for that.
+    first: `<script>(onhashchange=()=>{if(location.hash==="#checklist")location.replace(${json(`${atlas}?checklist=${p.id}#journey`)})})();</script>\n`,
     ld: { "@context": "https://schema.org", "@graph": [
       { "@type": "WebPage", "@id": url, url, name: p.title, description: p.lead,
         isPartOf: { "@type": "WebSite", name: "Mass AI Atlas", url: BASE } },
