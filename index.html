@@ -1341,7 +1341,8 @@ let eventHosts = {};
 fetch("events.json").then(r => r.ok ? r.json() : null).then(j => {
   if(!j || !j.events) return;
   const now = Date.now(), horizon = now + 7*864e5;
-  for(const e of j.events){
+  // `events` covers only some days from Monday's refresh, so late in the week these seven reach into `later`
+  for(const e of [...j.events, ...(j.later || [])]){
     const t = Date.parse(e.start), gone = Math.max(t + 3*3600e3, Date.parse(e.end) || 0);
     if(!e.atlasId || isNaN(t) || gone <= now || t > horizon) continue;
     if(!eventHosts[e.atlasId] || t < Date.parse(eventHosts[e.atlasId].start)) eventHosts[e.atlasId] = e;

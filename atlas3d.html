@@ -295,8 +295,9 @@ function lineIndex(text){
   return out;
 }
 // The weekly events feed is optional: deployed next to this page as events.json, and
-// absent in a local checkout (where the page simply shows no events). It covers ten days, so days
-// later it still lists events that are over. One is upcoming here until it ends, or until three
+// absent in a local checkout (where the page simply shows no events). Its `events` list, the one read
+// here, covers the days the Monday Slack post does (`later`, for the events page, goes on from there), so
+// days later it still lists events that are over. One is upcoming here until it ends, or until three
 // hours after it starts if that is later or the feed gives no end, as on the events page
 // (scripts/build-events-page.js). Until 2026-12 a card kept the rest under "Upcoming events", and a
 // host kept its points for them, until the next feed; later that month, an event's end was still
@@ -381,9 +382,9 @@ function scoreEntry(d, ctx){
   const ev = ctx.events[d.id] || [];
   const hosted = ev.filter(e => e.atlasId === d.id).length, named = ev.length - hosted;
   if(hosted) add(true, Math.min(10, 5 * hosted), "Hosting events this month",
-    `The weekly events feed lists ${hosted} upcoming event${hosted > 1 ? "s" : ""} it hosts.`, ev.find(e => e.atlasId === d.id).url);
+    `The weekly events feed lists ${hosted} upcoming event${hosted > 1 ? "s" : ""} it hosts in its first days.`, ev.find(e => e.atlasId === d.id).url);
   else if(named) add(true, 0, "Active this month (inferred)",
-    `Its name appears in ${named} upcoming event${named > 1 ? "s" : ""} in the weekly feed. This is a name match, not a confirmation.`, ev[0].url);
+    `Its name appears in ${named} upcoming event${named > 1 ? "s" : ""} in the weekly feed's first days. This is a name match, not a confirmation.`, ev[0].url);
 
   const score = Math.max(0, Math.min(100, 100 + s.reduce((a,x) => a + x.pts, 0)));
   return { score, signals:s, tier: score >= 80 ? "hi" : score >= 60 ? "mid" : "lo", age };

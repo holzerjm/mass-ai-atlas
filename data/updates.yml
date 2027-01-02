@@ -15,6 +15,11 @@
   text: Type a region, such as Western Mass, MetroWest or the Merrimack Valley, into the Directory's search to find every organization there. A county works too. Add what you need, as in “mentors in Central Mass”.
   try: '#directory'
 
+- date: 2027-01-02
+  title: A month of events
+  text: From Monday, January 4, the events page lists AI events across Greater Boston for the next 30 days instead of 10, with a link to each week.
+  try: 'events/'
+
 - date: 2027-01-01
   title: A page for every pathway
   text: Each pathway in the Founder Journey now has its own page to read and share, with its steps in order and the organizations that fit each one. An organization's own page now says which pathways it is in.

@@ -8,6 +8,13 @@ const path = require("path");
 const REPO = path.join(__dirname, "..");
 const src = fs.readFileSync(REPO + "/index.html", "utf8");
 
+// How many days ahead the page lists, and the Monday Slack post: `days` in events-sources.json, the one
+// place to change them (docs/events-guide.md). Both are checked here, because this runs on every pull request.
+const { slack, page: DAYS } = JSON.parse(fs.readFileSync(REPO + "/events-sources.json", "utf8")).days || {};
+for (const [name, n] of [["slack", slack], ["page", DAYS]])
+  if (!Number.isInteger(n) || n < 1 || n > 90) throw new Error(`events-sources.json: days.${name} must be a whole number from 1 to 90, not ${JSON.stringify(n)}`);
+if (DAYS < slack) throw new Error(`events-sources.json: days.page (${DAYS}) can't be less than days.slack (${slack}), because the Slack post sends people to the page for the full list`);
+
 // The contribution links below must point at whichever repository this copy IS,
 // not at the one it was copied from. index.html's `const GH_REPO` is the single
 // place that decides; read it rather than hardcoding, so that setting GH_REPO
@@ -99,10 +106,10 @@ const page = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boston AI Events — the next 10 days</title>
-<meta name="description" content="AI community events across Greater Boston for the next 10 days — meetups, workshops, demo nights and hackathons. Refreshed every Monday by the Mass AI Atlas.">
+<title>Boston AI Events — the next ${DAYS} days</title>
+<meta name="description" content="AI community events across Greater Boston for the next ${DAYS} days — meetups, workshops, demo nights and hackathons. Refreshed every Monday by the Mass AI Atlas.">
 <link rel="canonical" href="https://the-open-accelerator.com/ecosystem/events/">
-<meta property="og:title" content="Boston AI Events — the next 10 days">
+<meta property="og:title" content="Boston AI Events — the next ${DAYS} days">
 <meta property="og:description" content="AI community events across Greater Boston, refreshed every Monday. A companion to the Mass AI Atlas by The Open Accelerator.">
 <meta property="og:url" content="https://the-open-accelerator.com/ecosystem/events/">
 <meta property="og:type" content="website">
@@ -139,7 +146,13 @@ ${bootstrap}
   .topnav a{color:var(--gold);text-decoration:none}
   .topnav a:hover{text-decoration:underline}
   .topnav .meta{color:var(--faint);margin-left:auto;font-size:12px}
-  .day{margin-top:34px}
+  .weeks{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .weeks a{color:var(--text);text-decoration:none;font-size:13.5px;border:1px solid var(--line);
+    border-radius:999px;background:var(--panel);padding:6px 13px}
+  .weeks a:hover{border-color:var(--gold);color:var(--gold)}
+  .weeks a span{color:var(--muted)}
+  .short{margin-top:22px;color:var(--muted);font-size:13.5px}
+  .day{margin-top:34px;scroll-margin-top:16px}
   .day h2{font-family:"Red Hat Display",sans-serif;font-weight:700;font-size:17px;
     display:flex;align-items:baseline;gap:10px}
   .day h2 .dow{color:var(--red)}
@@ -187,7 +200,7 @@ ${mobileNav}
   <p class="eyebrow">The Open Accelerator · Mass AI Atlas</p>
   <h1>Boston AI Events</h1>
   <p class="stand">Every AI community event we can find across Greater Boston for the next
-  10 days — meetups, workshops, demo nights, hackathons. Refreshed every Monday morning.</p>
+  ${DAYS} days — meetups, workshops, demo nights, hackathons. Refreshed every Monday morning.</p>
   <div class="topnav">
     <a href="../">🗺️ The Atlas</a>
     <a href="https://the-open-accelerator.com/calendar/">🗓️ TOA's own calendar</a>
@@ -238,11 +251,20 @@ const goneAt = e => Math.max(e.startD.getTime() + 3*3600e3, Date.parse(e.end) ||
   document.getElementById("genLine").textContent =
     "refreshed " + new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:TZ}).format(gen);
   const now = Date.now();
-  const upcoming = (data.events||[]).map(e=>({...e, startD:new Date(Date.parse(e.start))}))
-    .filter(e=>goneAt(e) > now)
+  // \`events\` is the first days of the feed and \`later\` the weeks after them. The last day shown is a
+  // whole one, in Boston: it has the same events in the morning as in the evening.
+  const lastDay = dayKey(new Date(now + ${DAYS}*864e5));
+  const upcoming = [...(data.events||[]), ...(data.later||[])].map(e=>({...e, startD:new Date(Date.parse(e.start))}))
+    .filter(e=>goneAt(e) > now && dayKey(e.startD) <= lastDay)
     .sort((a,b)=>a.startD-b.startD);
+  // A feed that missed a refresh, lost a source halfway, or is from before Jan. 2027, when it had ten days,
+  // falls short of the days promised above, so say where. Its own last day ends at the hour it was made,
+  // 7 AM, before most of that day's events, so the last whole day is the one before.
+  const whole = new Date(gen.getTime() + ((data.later_days ?? data.window_days ?? 10) - 1)*864e5);
+  const short = dayKey(whole) >= lastDay ? "" : '<p class="short">' +
+    (dayKey(whole) < dayKey(new Date(now)) ? "Some events" : "Events after " + esc(fmtShort(whole))) + " may be missing until the next refresh.</p>";
   if(!upcoming.length){
-    list.innerHTML = '<div class="empty">Quiet stretch — no AI events found for the coming days.<br>Know one we missed? Add it below. 👇</div>';
+    list.innerHTML = short + '<div class="empty">Quiet stretch — no AI events found' + (short ? "" : " for the next ${DAYS} days") + '.<br>Know one we missed? Add it below. 👇</div>';
     return;
   }
   const today = dayKey(new Date(now));
@@ -261,10 +283,22 @@ const goneAt = e => Math.max(e.startD.getTime() + 3*3600e3, Date.parse(e.end) ||
     if(!groups.has(k)) groups.set(k, {day: k === today ? new Date(now) : e.startD, evs: []});
     groups.get(k).evs.push(e);
   }
-  let html = "";
-  for(const [k, {day, evs}] of [...groups].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)){
+  // A month can be a hundred events in the fall, so the page starts with a link to each week, Monday
+  // to Sunday, and how many are in it. One that is over, kept for its three hours, can be from last
+  // Sunday; it counts as this week's.
+  const monday = k => { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+  const thisWeek = monday(today), nextWeek = monday(new Date(Date.parse(thisWeek + "T12:00:00Z") + 7*864e5).toISOString().slice(0, 10));
+  const days = [...groups].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0), weeks = new Map();
+  for(const [k, {evs}] of days){
+    const w = monday(k) < thisWeek ? thisWeek : monday(k);
+    if(!weeks.has(w)) weeks.set(w, {first: k, n: 0});
+    weeks.get(w).n += evs.length;
+  }
+  let html = short + (weeks.size < 2 ? "" : '<nav class="weeks" aria-label="Weeks">' + [...weeks].map(([w, {first, n}]) =>
+    \`<a href="#day-\${first}">\${w === thisWeek ? "This week" : w === nextWeek ? "Next week" : "Week of " + esc(fmtShort(new Date(w + "T12:00:00Z")))} <span>(\${n})</span></a>\`).join("") + "</nav>");
+  for(const [k, {day, evs}] of days){
     const {dow, rest} = fmtDay(day);
-    html += \`<section class="day"><h2><span class="dow">\${esc(dow)}</span> \${esc(rest)}\` +
+    html += \`<section class="day" id="day-\${k}"><h2><span class="dow">\${esc(dow)}</span> \${esc(rest)}\` +
       (k===today ? ' <span class="tonight">today</span>' : "") + \`</h2>\`;
     for(const e of evs){
       const who = [e.organizer, e.venue].filter(Boolean).map(esc).join(" · ");
@@ -277,6 +311,19 @@ const goneAt = e => Math.max(e.startD.getTime() + 3*3600e3, Date.parse(e.end) ||
     html += \`</section>\`;
   }
   list.innerHTML = html;
+  // The browser looks for a week's day, and for the place a reader had reached, before the list is there.
+  // So a week's link opened in a new tab, or sent to someone, goes to its day from here, and a reload or
+  // Back goes to where the reader was, which may be far from the week they once clicked. That place is
+  // kept for each visit in the tab's history, so one visit's doesn't move another. A browser without the
+  // Navigation API, such as Safari before 26.2, keeps one for the whole tab.
+  const nav = performance.getEntriesByType("navigation")[0];
+  const visit = () => "events-y " + (window.navigation?.currentEntry?.key || "");
+  let was = null;
+  try { if(nav && nav.type !== "navigate") was = sessionStorage.getItem(visit()); } catch(e){}
+  const at = location.hash.startsWith("#day-") && document.getElementById(location.hash.slice(1));
+  if(Number(was)) window.scrollTo(0, Number(was));
+  else if(at && was === null && !window.scrollY) at.scrollIntoView();
+  addEventListener("pagehide", () => { try { sessionStorage.setItem(visit(), window.scrollY); } catch(e){} });
   list.addEventListener("click", ev=>{
     if(ev.target.closest("a")) return;                       // inner links win
     const card = ev.target.closest(".ev");

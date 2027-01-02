@@ -1,4 +1,4 @@
-# Weekly events refresh — builds events.json (Boston AI events, next 10 days),
+# Weekly events refresh — builds events.json (Boston AI events for the weeks ahead),
 # ships it to /ecosystem/events.json, and posts the list to the TOA Scouts
 # Slack. Target: Monday 7am Eastern, year-round.
 #
@@ -168,13 +168,17 @@ jobs:
             if(shown<j.events.length) out.push("_… and "+(j.events.length-shown)+" more on the page_");
             if(!out.length) out.push("_Quiet stretch — no AI events found for the coming days. Know of one? Reply here or use ➕ on the page._");
             console.log(out.join("\n"));')
-          COUNT=$(node -e 'console.log(require("./events.json").total)')
+          # Both the counts and the days come from the file, so the words can't say one number of days over
+          # another's count. The days are set in events-sources.json. The page's count is left out when the
+          # page shows no more days than this list, and when one of Luma's feeds wasn't read that far.
+          SOON=$(node -e 'const j=require("./events.json"); console.log(j.total+(j.total===1?" event":" events")+" in the next "+j.window_days+" days")')
+          PAGE=$(node -e 'const j=require("./events.json"); console.log(j.page_days>j.window_days && Number.isInteger(j.page_total) ? ", "+j.page_total+" in the next "+j.page_days : "")')
           WEEK=$(date -d "$MONDAY" "+%B %-d")   # the Monday this post belongs to, even on a Tue/Wed fallback
-          RESP=$(jq -n --arg list "$LIST" --arg count "$COUNT" --arg week "$WEEK" '
-            {text: ("🗓️ Boston AI events, week of " + $week + " — " + $count + " in the next 10 days"),
+          RESP=$(jq -n --arg list "$LIST" --arg soon "$SOON" --arg page "$PAGE" --arg week "$WEEK" '
+            {text: ("🗓️ Boston AI events, week of " + $week + " — " + $soon + $page),
              blocks: [
                {type:"header", text:{type:"plain_text", text:("🗓️ This week in Boston AI · " + $week), emoji:true}},
-               {type:"section", text:{type:"mrkdwn", text:("*" + $count + " events in the next 10 days* — full list at <https://the-open-accelerator.com/ecosystem/events/|the-open-accelerator.com/ecosystem/events>")}},
+               {type:"section", text:{type:"mrkdwn", text:("*" + $soon + "*" + $page + " — full list at <https://the-open-accelerator.com/ecosystem/events/|the-open-accelerator.com/ecosystem/events>")}},
                {type:"section", text:{type:"mrkdwn", text:$list}},
                {type:"context", elements:[{type:"mrkdwn", text:"Spot a missing event? Reply here or use the ➕ on the events page. Refreshed every Monday 7am."}]}
              ]}' \
