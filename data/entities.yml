@@ -4525,11 +4525,12 @@
   url: https://www.diu.mil
   desc: The Pentagon's commercial-technology front door, with an East Coast office in Cambridge — open solicitations and prototype contracts awarded in months, heavily weighted toward AI and autonomy.
   why: Dual-use AI founders can land a DoD prototype contract in months rather than years — non-dilutive revenue and a path to production.
-  firstMove: Fill out its company interest form to be told when new solicitations are posted; any individual or commercial entity may respond to one.
+  firstMove: Submit a solution to a call on its open solicitations page, or fill out its company interest form to be told of new ones.
   tags: [defense]
   stages: [4, 5]
   offers: [customers]
-  applyNote: New calls posted often; check back
+  applyBy: '2027-01-22'
+  applyNote: Drone interceptors; swarm code by Jan 11
   applyUrl: https://www.diu.mil/work-with-us/open-solicitations
   added: 2026-08
   lastVerified: 2026-12
