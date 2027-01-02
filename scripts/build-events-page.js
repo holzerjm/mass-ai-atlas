@@ -314,7 +314,8 @@ const goneAt = e => Math.max(e.startD.getTime() + 3*3600e3, Date.parse(e.end) ||
   // The browser looks for a week's day, and for the place a reader had reached, before the list is there.
   // So a week's link opened in a new tab, or sent to someone, goes to its day from here, and a reload or
   // Back goes to where the reader was, which may be far from the week they once clicked. That place is
-  // kept for each visit in the tab's history, so one visit's doesn't move another.
+  // kept for each visit in the tab's history, so one visit's doesn't move another. A browser without the
+  // Navigation API, such as Safari before 26.2, keeps one for the whole tab.
   const nav = performance.getEntriesByType("navigation")[0];
   const visit = () => "events-y " + (window.navigation?.currentEntry?.key || "");
   let was = null;
