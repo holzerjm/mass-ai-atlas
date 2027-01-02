@@ -172,6 +172,7 @@ test.describe("atlas-ai.txt", () => {
   // link itself (checklistUrl), so the two must agree on the form, and the link must name a pathway.
   test("gives each pathway the link that opens it as a checklist, as the page makes it", async ({ page }) => {
     await page.goto("./");
+    await waitForApp(page);
     const made = await page.evaluate(() => checklistUrl("some-pathway"));
     const form = made.slice(made.indexOf("?"));
     expect(form).toBe("?checklist=some-pathway#journey");
