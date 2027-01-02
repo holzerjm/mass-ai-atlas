@@ -1779,3 +1779,36 @@ test("the Directory's category chips work by keyboard and say which categories s
   await expect(pressed).toHaveCount(cats);
   await expect(page.locator("#cards .card")).toHaveCount(DATA.length);
 });
+
+// The tile provider sends a credit with its tiles, as HTML. Until Jan. 2027 the map showed that text as it
+// came, so whoever could change it could run code on this site's address: the map's own credit was under a
+// name the plugin ignores. 3D Lenses does show the provider's credit, cleaned by MapLibre, but MapLibre
+// 5.24.0 let some of it through (CVE-2026-85061). Nothing here asks the provider for anything.
+const TILE_CREDIT = 'Fixture credit <details open onload="1" ontoggle="window.creditRan = true">x</details><img src="x:" onload="1" onerror="window.creditRan = true">';
+for(const [name, url, credit] of [["map", "./", ".leaflet-control-attribution"], ["3D page's map", "./atlas3d.html", ".maplibregl-ctrl-attrib-inner"]])
+  for(const theme of ["dark", "light"])
+    test(`a script in the tile provider's credit doesn't run on the ${name}, in ${theme} theme`, async ({ page }) => {
+      const headers = { "access-control-allow-origin": "*" };
+      await page.addInitScript(t => localStorage.setItem("toa-atlas-theme", t), theme);
+      await page.route("https://tiles.openfreemap.org/**", route => {
+        const { pathname } = new URL(route.request().url());
+        if(pathname === "/planet") return route.fulfill({ headers, json: { tilejson: "3.0.0", tiles: ["https://tiles.openfreemap.org/{z}/{x}/{y}.pbf"], minzoom: 0, maxzoom: 14, attribution: TILE_CREDIT } });
+        if(pathname.startsWith("/styles/")) return route.fulfill({ headers, path: path.join(ROOT, "map-style-dark.json"), contentType: "application/json" });
+        return route.abort();
+      });
+      await page.goto(url);
+      if(url === "./"){
+        // until the map has loaded, so the credit that comes with the tiles has had its turn
+        await page.waitForFunction(() => mapTiles?.getMaplibreMap()?.getSource("openmaptiles")?.attribution?.includes("Fixture credit"), null, { timeout: 30_000 });
+        await page.waitForFunction(() => mapTiles.getMaplibreMap().loaded(), null, { timeout: 30_000 });
+      } else await expect(page.locator(credit)).toContainText("Fixture credit", { timeout: 30_000 });
+      // the same two elements, added after the credit's: once both have had their event, so has any of its own
+      await page.evaluate(() => new Promise(done => {
+        const d = document.createElement("details"), img = document.createElement("img"); let left = 2;
+        d.ontoggle = img.onerror = () => { if(!--left) done(); };
+        document.body.append(d, img); d.open = true; img.src = "x:";
+      }));
+      expect(await page.evaluate(() => window.creditRan)).toBeUndefined();
+      await expect(page.locator(`${credit} :is([onload], [onerror], [ontoggle])`)).toHaveCount(0);
+      if(url === "./") await expect(page.locator(credit)).toHaveText(/OpenFreeMap © OpenMapTiles Data from OpenStreetMap$/);
+    });

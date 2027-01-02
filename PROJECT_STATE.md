@@ -87,8 +87,8 @@ data/*.schema.yml           JSON Schema (draft-07) for each data file
   (fiord's palette), so the two themes have label parity; fiord's ferry-route labels are
   kept. The style file deploys alongside `index.html`/`data/` (deploy.yml + sync script
   include it). Sprites/fonts/tiles load from OpenFreeMap; if it ever degrades, VersaTiles
-  is a one-line style-URL fallback. The previous CARTO raster tiles (retired-track,
-  key-watermarked as of 2026-08-25) are fully removed.
+  is the fallback: change the style URLs and the credit in `makeBasemap`. The previous
+  CARTO raster tiles (retired-track, key-watermarked as of 2026-08-25) are fully removed.
   *Consequence:* opening `index.html` from `file://` shows a broken TOA logo — expected,
   noted in the README.
 - **Brand:** dark theme, Red Hat red (`#EE0000` / `#ff5c45`) for primary actions, Red Hat
