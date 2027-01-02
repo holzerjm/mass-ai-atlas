@@ -76,7 +76,7 @@ test("a region or a county finds every entry in its towns, by each of its names"
     const places = [...Object.keys(COUNTY_TOWNS).map(c => ({ names: [foldText(c) + " county"], counties: [c] })), ...SEARCH_REGIONS];
     return places.flatMap(({ names, counties, towns }) => names.map(name => {
       const r = searchEntries(name), ids = r.list.map(d => d.id).join();
-      const other = [`the ${name}`, `the ${name} area`, `${name} region`, `${name}, MA`].filter(q => searchEntries(q).list.map(d => d.id).join() !== ids);
+      const other = [`the ${name}`, `the ${name} area`, `${name} region`, `${name}, MA`, name.replace(/ mass$/, " MA")].filter(q => searchEntries(q).list.map(d => d.id).join() !== ids);
       return { name, other, towns: [...(counties || []).map(c => COUNTY_TOWNS[c]), towns].filter(Boolean).join(", ").split(", "), ids: r.list.map(d => d.id), exact: r.exact, read: r.read };
     }));
   });
@@ -101,6 +101,9 @@ test("a region or a county finds every entry in its towns, by each of its names"
   for(const d of has(one)) expect(names, `"mentors in ${one.name}" finds ${d.name}`).toContain(d.name);
   for(const d of DATA.filter(d => names.includes(d.name) && !one.towns.includes(d.town))) expect(says(d, one.name), `"mentors in ${one.name}" finds ${d.name}, in ${d.town}`).toBe(true);
   await expect(page.locator("#dirCount")).not.toContainText("closest");
+  // "mass" after a region is the state, unless it begins a name of its own
+  await search(page, "boston area mass robotics");
+  expect((await shownIds(page))[0]).toMatch(/^MassRobotics/);
 });
 
 // A part of a region's name isn't the region: "boston" would be everything in Greater Boston, and
@@ -242,6 +245,11 @@ test("a slip in a word still finds it, and the page says what it searched for", 
     expect(await shownIds(page), `"${typed}" finds what "${meant}" does`).toEqual(names);
     await expect(count).toContainText(`showing “${meant}” for “${typed}”`);
   }
+  // in a region's name, where the corrected word has to join the one before it
+  expect(await page.evaluate(() => {
+    const ids = q => searchEntries(q).list.map(d => d.id).join();
+    return [ids("western massachusets") === ids("western massachusetts"), searchEntries("western massachusets").read];
+  })).toEqual([true, [["massachusets", "massachusetts"]]]);
   for(const word of ["police", "mental", "tumor", "inventors", "Acton", "Bolton", "masks", "country", "store", "inland", "spore"]){
     expect(await page.evaluate(w => searchEntries(w).read, word), `"${word}" is a word of its own`).toEqual([]);
   }
