@@ -35,7 +35,8 @@ Every entry and view is linkable — `?entry=csail` opens straight to an organiz
 `#galaxy` to a view (there's a 🔗 Copy link button in each entry's drawer). Filters are
 linkable too: `?need=compute&stage=3` opens the map and the Directory with them set, and
 `?added=3` shows what was added in the last three months. So are pathways:
-`?checklist=build-compute#journey` opens one as a checklist.
+`?checklist=build-compute#journey` opens one as a checklist, and each also has a page of its
+own, such as `e/pathways/build-compute/`.
 
 > **Building on this as a template?** Start with [HACKATHON.md](HACKATHON.md): setup, the
 > architecture on one page, where to extend it, and what to change because it is still
@@ -141,7 +142,7 @@ scripts/export-ai.js              export a compact text file for a founder's own
 scripts/issue-to-entry.js         the suggestion bot's form parser / entry builder
 scripts/fetch-events.js           events aggregator — feeds /ecosystem/events/ weekly
 scripts/build-events-page.js      assembles events/index.html (generated — see docs/)
-scripts/build-pages.js            a page per organization, a list of them all and a sitemap, at deploy
+scripts/build-pages.js            a page per organization and per pathway, a list of each, and a sitemap, at deploy
 scripts/record-demo.js            re-records docs/demo.gif, the tour at the top of this page
 scripts/share-card.js             redraws share/, the picture a link to the atlas shows in Slack or LinkedIn
 scripts/trigger-weekly-events.sh  server-side cron that starts the weekly refresh (GitHub cron is late)

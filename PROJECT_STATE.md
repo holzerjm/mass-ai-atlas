@@ -30,7 +30,7 @@ detail. The design brief was: *same domain, far more engaging and useful.*
 |------|--------------|
 | 🗺️ **Map** | Leaflet dark-tile map, one pin per org, colour-coded by category; searchable; rows of category toggles and "I need…" and stage filters above it. The wheel scrolls the page; ⌘ or Ctrl + wheel zooms |
 | ✨ **Galaxy** | Canvas force-directed graph — category hubs plus entity nodes, edges from `links` (179 cited edges across 129 entries as of 2026-11-04). Degree-weighted nodes, hover traces an org's constellation, hub hover lights its category, a row of category toggles above it, and a search box that centers + locks any org's neighborhood. Drag/zoom/click. It opens fitted to its canvas, phones included; on a touch screen the first tap traces a node and the second opens it; the keyboard reaches every node through a tree of organizations by category, and the search's results take the arrow keys |
-| 🧭 **Founder Journey** | 5 stages (Spark → Validate → Build → Fund → Scale); each shows hand-written pathways, curated tips, and every entry whose `stages` includes that number. A pathway opens as a checklist in the shortlist's dialog (`?checklist=<pathway id>`): its steps as headings, each organization's first move and application status, a Print button that draws a box beside each row, and a link that names the pathway |
+| 🧭 **Founder Journey** | 5 stages (Spark → Validate → Build → Fund → Scale); each shows hand-written pathways, curated tips, and every entry whose `stages` includes that number. A pathway opens as a checklist in the shortlist's dialog (`?checklist=<pathway id>`): its steps as headings, each organization's first move and application status, a Print button that draws a box beside each row, and a link that names the pathway. Each pathway also has a page of its own, `e/pathways/<id>/` |
 | 📇 **Directory** | Card grid, word-by-word search that reads each entry's town as well as its address and finds the entries marked statewide, forgives a one-letter slip and says what it searched for instead, category chips, need and stage filters, an "Added" filter for what joined this month or in the last 3 or 6, sort. The map and the Directory share one set of filters, kept in the address (`?need=`, `?stage=`, `?open=`, `?added=`, `?cat=`, `?sort=`) |
 
 A detail **drawer** is shared by all views: description, "your first move" where the entry
@@ -264,7 +264,7 @@ opens a **draft PR** with a review checklist. It never publishes (merge does tha
 `.github/workflows/deploy.yml` fires on pushes touching `index.html`, `atlas-data.js`, `data/`,
 `map-style-dark.json`, `events/`, `credits/`, `updates/`, or one of the scripts that build what it uploads
 (the exporters, the page builders and `load-data.js`, `today.js`) (plus manual `workflow_dispatch` runs): it re-validates
-`data/`, rebuilds the exports, organization pages, sitemap and events page, rsyncs them with the page,
+`data/`, rebuilds the exports, organization and pathway pages, sitemap and events page, rsyncs them with the page,
 loader, map style, data files, credits page and updates page to the origin server, and posts a summary (new/updated entry
 names, count, links) to the TOA Slack, or a failure alert, which also covers a run that is
 cancelled or hits its time limit. A run that fails before its
@@ -307,7 +307,8 @@ recovery is one manual `workflow_dispatch` of `deploy.yml`.
 `https://the-open-accelerator.com/ecosystem/`, so that URL stays canonical even if a
 GitHub Pages copy exists. Each organization also has a page of its own at `e/<id>/`, built at
 deploy, and `e/` lists them all. Each names itself as canonical, so a search engine can list it.
-A copied link adds `#atlas`, and only that sends a visitor on to the organization's panel.
+A copied link adds `#atlas`, and only that sends a visitor on to the organization's panel. Each
+founder pathway has one too, at `e/pathways/<id>/`, and `e/pathways/` lists them.
 
 ---
 

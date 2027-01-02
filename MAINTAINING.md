@@ -488,16 +488,16 @@ trust:
   with `more` when too many do. Don't pick 3 funds out of 46. If you can't say what puts an
   organization in a step, it doesn't belong there.
 - **The order of the steps is the advice.** `lead` says why they come in that order, and each
-  step's `why` says why it comes where it does. Inside a step the page puts what is open now first,
+  step's `why` says why it comes where it does. Inside a step the Journey puts what is open now first,
   by closing date, then what opens later, then the rest by name, so nobody's position is a judgment.
-- **Facts stay in the entry.** The page shows each organization's own `why`, its `firstMove`
+- **Facts stay in the entry.** The Journey shows each organization's own `why`, its `firstMove`
   where it has one, its application status, and the month it was verified. A step's `why`
   doesn't repeat them, so a correction happens in one place. A step's `do` says what kind of
   thing to do; how to do it at one organization is that entry's `firstMove`.
 - **Say what it costs.** Write what a founder gets and what they give up, without selling.
 - **Nobody pays or partners their way in, and nobody is kept out.** Sponsoring TOA buys
   nothing here. TOA and the sponsors face the same test as everyone else: an organization is
-  in a step because it fits the step, its card states the catch, and the page sorts it the
+  in a step because it fits the step, its card states the catch, and the Journey sorts it the
   same way.
 
 `node scripts/validate.js` stops on an entry that doesn't exist, and warns when an entry isn't
@@ -505,6 +505,15 @@ listed at its pathway's stage. To remove an entry, take it out of any pathway fi
 
 A link can open a pathway directly: `?pathway=build-compute#journey`. Changing an `id` breaks
 links people have shared, so keep it once a pathway is live.
+
+Each pathway has a page of its own, `e/pathways/build-compute/`, so a search engine can list it
+and a shared link to it shows the pathway's name. `scripts/build-pages.js` builds it at each deploy
+from `data/pathways.yml` and `data/entities.yml`, so there is nothing more to maintain. It shows the steps, and each
+organization's `why` and `firstMove`, in order of name. It shows no application status, because a
+page built once would still say "open" after a deadline; it sends the reader to the checklist for that.
+So write a step that is true in both places: "check which are open now", not "check the status
+shown here". An organization's page lists the pathways it is in. The folder is why no organization
+can have the id `pathways`.
 
 Each pathway also opens as a checklist, from the button under its steps or by a link:
 `?checklist=build-compute#journey`. The checklist is the pathway's steps and organizations
@@ -515,7 +524,8 @@ organizations, so it stays right when a step's list changes, and it breaks with 
 pathway link does.
 
 Pathways are optional. If you copied this template for another region, write your own, or set
-the file to `[]` and the Journey shows its stages alone.
+the file to `[]` and the Journey shows its stages alone. No pathway pages are built then, so take
+the link to them out of the footer too ([docs/your-region.md](docs/your-region.md)).
 
 ---
 

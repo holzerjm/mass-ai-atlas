@@ -1,6 +1,6 @@
-/* The organization pages (scripts/build-pages.js). The deploy builds them into site-pages/, which
-   is not in git, so a test that needs them builds them into a temporary folder and serves them at
-   e/, where the live site has them. */
+/* The organization and pathway pages (scripts/build-pages.js). The deploy builds them into
+   site-pages/, which is not in git, so a test that needs them builds them into a temporary folder
+   and serves them at e/, where the live site has them. */
 const fs = require("fs");
 const os = require("os");
 const path = require("path");

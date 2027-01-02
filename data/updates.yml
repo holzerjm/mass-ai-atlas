@@ -10,6 +10,11 @@
 #
 # A copy of this template should replace this list, or set it to [].
 
+- date: 2027-01-01
+  title: A page for every pathway
+  text: Each pathway in the Founder Journey now has its own page to read and share, with its steps in order and the organizations that fit each one. An organization's own page now says which pathways it is in.
+  try: 'e/pathways/'
+
 - date: 2026-12-31
   title: See the day applications open
   text: Where an organization gives the day its applications open, its entry now shows that day. When the day comes, the entry counts as open by itself, and “Open to apply now” finds it.

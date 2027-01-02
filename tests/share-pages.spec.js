@@ -1,9 +1,11 @@
-/* The pages search engines and link previews read (scripts/build-pages.js), and the preview tags
-   on the atlas's own pages. tests/helpers/pages.js builds and serves the pages. */
+/* The pages search engines and link previews read (scripts/build-pages.js), one for each
+   organization and each founder pathway, and the preview tags on the atlas's own pages.
+   tests/helpers/pages.js builds and serves the pages. */
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { execFileSync } = require("child_process");
+const yaml = require("js-yaml");
+const { spawnSync } = require("child_process");
 const AxeBuilder = require("@axe-core/playwright").default;
 const { test, expect, ROOT, ATLAS, DATA, byId, waitForApp } = require("./helpers/atlas");
 const { buildPages, servePages } = require("./helpers/pages");
@@ -14,6 +16,12 @@ const LIVE_PAGES = fs.readdirSync(ROOT, { withFileTypes: true })
   .filter((f) => !f.name.startsWith(".") && !["node_modules", "playwright-report", "e"].includes(f.name))
   .map((f) => (f.isDirectory() ? `${f.name}/index.html` : f.name))
   .filter((f) => f.endsWith(".html") && fs.existsSync(path.join(ROOT, f)));
+
+// The Founder Journey's pathways, as tests/pathways.spec.js reads them. A copy may have none.
+const PATHS = yaml.load(fs.readFileSync(path.join(ROOT, "data", "pathways.yml"), "utf8"), { schema: yaml.CORE_SCHEMA }) || [];
+// The pathway with the most organizations.
+const longest = [...PATHS].sort((a, b) => b.steps.flatMap((s) => s.entries || []).length - a.steps.flatMap((s) => s.entries || []).length)[0];
+const byName = (ids) => (ids || []).map((id) => byId[id]).sort((a, b) => a.name.localeCompare(b.name));
 
 let out;
 test.beforeAll(() => {
@@ -87,14 +95,100 @@ test("an address names its town once, the title names it with the state, and an 
 
 test("no page repeats the panel's application line, which goes by today's date", () => {
   // the builder reads these fields only to say where to look
-  const uses = inTree("scripts/build-pages.js").match(/d\.apply\w+/g);
-  expect(uses).toEqual(["d.applyBy", "d.applyNote", "d.applyUrl"]);
+  const uses = inTree("scripts/build-pages.js").match(/\.apply\w+/g);
+  expect(uses).toEqual([".applyBy", ".applyNote", ".applyUrl"]);
   for(const d of DATA.filter((x) => x.applyBy || x.applyNote || x.applyUrl)){
     const html = unescape(built("e", d.id, "index.html"));
     // the panel's own wording for them, and its link: an entry's text may say "applications" itself
     expect(html, d.id).not.toMatch(/Applications open —|Applications closed ·|Takes pitches —/);
     if(d.applyUrl && d.applyUrl !== d.url) expect(html, d.id).not.toContain(`href="${d.applyUrl}"`);
   }
+  // nor a pathway's, whose steps must not send a reader to a status that isn't on the page
+  for(const p of PATHS){
+    const html = unescape(built("e", "pathways", p.id, "index.html"));
+    expect(html, p.id).not.toMatch(/⏳|⏸|📅|📨/);   // the marks the Journey puts before a status
+    expect(html, p.id).not.toMatch(/(?:status|date)s? shown here/i);
+    const applies = p.steps.flatMap((s) => s.entries || []).some((id) => byId[id].applyBy || byId[id].applyNote || byId[id].applyUrl);
+    expect(html.includes("the checklist says so"), p.id).toBe(applies);
+  }
+});
+
+test("every pathway has a page that names itself, with its steps in order and each organization's own words", () => {
+  for(const p of PATHS){
+    const html = built("e", "pathways", p.id, "index.html");
+    const url = `${BASE}e/pathways/${p.id}/`;
+    expect(canonical(html), p.id).toBe(url);
+    expect(meta(html, "og:url"), p.id).toBe(url);
+    expect(html, p.id).not.toMatch(/http-equiv="?refresh|noindex/i);
+    expect(html, p.id).not.toMatch(/undefined|\[object|NaN/);
+    expect(unescape(html.match(/<title>([^<]*)<\/title>/)[1]).startsWith(`${p.title}: `), p.id).toBe(true);
+    expect(meta(html, "og:title"), p.id).toContain(p.title);
+    expect(meta(html, "description"), p.id).toBe(p.lead);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    expect(ld["@graph"][1].itemListElement.map((x) => x.item), p.id).toEqual([BASE, `${BASE}e/pathways/`, url]);
+
+    const steps = html.match(/<ol class="steps" role="list">([\s\S]*?)<\/ol>/)[1].split(/(?=<li><h2>)/).slice(1).map(unescape);
+    expect(steps.length, p.id).toBe(p.steps.length);
+    p.steps.forEach((s, i) => {
+      const at = `${p.id}, step ${i + 1}`;
+      expect(steps[i].startsWith(`<li><h2>${s.do}</h2>\n<p>${s.why}</p>`), at).toBe(true);
+      const orgs = steps[i].split("<li><h3>").slice(1), want = byName(s.entries);
+      expect(orgs.map((o) => o.match(/^<a href="\.\.\/\.\.\/([^"]+)\/">([^<]*)<\/a>/).slice(1)), at).toEqual(want.map((d) => [d.id, d.name]));
+      want.forEach((d, n) => {
+        for(const text of [d.why || d.desc, d.firstMove, d.town].filter(Boolean)) expect(orgs[n].includes(text), `${at}, ${d.id}: ${text}`).toBe(true);
+        expect(orgs[n].includes("First move:"), `${at}, ${d.id}`).toBe(!!d.firstMove);
+      });
+      expect(/class="more"/.test(steps[i]), at).toBe(!!s.more);
+      if(s.more){
+        const [, q, n] = steps[i].match(/class="more"><a href="\.\.\/\.\.\/\.\.\/\?([^"#]+)#directory">See all (\d+) /);
+        expect(Object.fromEntries(new URLSearchParams(q)), at).toEqual({ ...s.more, stage: String(p.stage) });
+        expect(+n, at).toBe(DATA.filter((d) => (d.stages || []).includes(p.stage) && (!s.more.cat || d.cat === s.more.cat)
+          && (!s.more.need || (d.offers || []).includes(s.more.need))).length);
+      }
+    });
+    // one folder deeper than an organization's page, and a link one folder off is a real page too
+    for(const link of ['class="home" href="../../../"', '<a href="../">every founder pathway</a>', '<a href="../../">every organization']) expect(html, p.id).toContain(link);
+    // the other pathways of its stage, and no others
+    const also = [...html.slice(html.indexOf("</ol>")).matchAll(/<li><a href="\.\.\/([^"]+)\/">/g)].map((m) => m[1]);
+    expect(also, p.id).toEqual(PATHS.filter((o) => o.stage === p.stage && o !== p).map((o) => o.id));
+  }
+});
+
+test("an organization's page links to the pathways that list it, and to no others", () => {
+  for(const d of DATA){
+    const html = built("e", d.id, "index.html");
+    const linked = [...html.matchAll(/<a href="\.\.\/pathways\/([^"]+)\/">/g)].map((m) => m[1]);
+    expect(linked, d.id).toEqual(PATHS.filter((p) => p.steps.some((s) => (s.entries || []).includes(d.id))).map((p) => p.id));
+  }
+});
+
+test("a pathway's page opens the Founder Journey at it, its checklist, and the Directory it counts", async ({ page }) => {
+  test.skip(!PATHS.length, "this copy of the atlas has no pathways");
+  // not its stage's first, which the Journey shows when a link names none
+  const p = PATHS.find((x) => x.steps.some((s) => s.more) && PATHS.find((o) => o.stage === x.stage) !== x) || longest;
+  await servePages(page, out);
+  const main = page.locator("main");
+  await page.goto(`./e/pathways/${p.id}/`);
+  await expect(page.locator("h1")).toHaveText(p.title);
+  await main.getByRole("link", { name: "Open in the atlas" }).click();
+  await waitForApp(page);
+  await expect(page.locator(`.pw-pick[data-pathway="${p.id}"]`)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".pw-lead")).toBeVisible();
+
+  await page.goto(`./e/pathways/${p.id}/`);
+  await main.getByRole("link", { name: "Open as a checklist" }).click();
+  await waitForApp(page);
+  await expect(page.locator("#slTitle")).toHaveText(p.title);
+  await expect(page.locator("#slBody .sl-step").first()).toBeVisible();
+
+  const more = p.steps.find((s) => s.more);
+  if(!more) return;
+  await page.goto(`./e/pathways/${p.id}/`);
+  const link = main.locator(".more a").first();
+  const count = +(await link.textContent()).match(/\d+/)[0];
+  await link.click();
+  await waitForApp(page);
+  await expect(page.locator("#view-directory .card")).toHaveCount(count);
 });
 
 test("an organization's page stays put, and opens the atlas and its connections", async ({ page }) => {
@@ -144,23 +238,38 @@ test("the list of every organization links to each one, and both footers link to
   expect(await page.locator("footer.footer a", { hasText: "list of every organization" }).evaluate((a) => a.href)).toBe(want);
 });
 
+test("the list of pathways links to each one, by stage, and both footers and the list of organizations link to it", async ({ page, baseURL }) => {
+  test.skip(!PATHS.length, "this copy of the atlas has no pathways");
+  const html = built("e", "pathways", "index.html");
+  const listed = [...html.matchAll(/<li><a href="([^"]+)\/">([^<]*)<\/a><br>([^<]*)<\/li>/g)].map((m) => m.slice(1).map(unescape));
+  expect(listed).toEqual(ATLAS.STAGES.flatMap((s) => PATHS.filter((p) => p.stage === s.n)).map((p) => [p.id, p.title, p.lead]));
+  expect(html).toContain('href="../../#journey"');
+  expect(built("e", "index.html")).toContain('<a href="pathways/">');
+  const want = new URL("e/pathways/", baseURL).href;
+  for(const from of ["./", "./events/"]){
+    await page.goto(from);
+    expect(await page.locator("footer.footer a", { hasText: "founder pathways" }).evaluate((a) => a.href), from).toBe(want);
+  }
+});
+
 test("the sitemap has every page once, and each names itself", () => {
   const locs = [...built("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   expect(new Set(locs).size).toBe(locs.length);
-  expect(locs.length).toBe(LIVE_PAGES.length + 1 + DATA.length);
+  expect(locs.length).toBe(LIVE_PAGES.length + 1 + DATA.length + (PATHS.length && 1 + PATHS.length));
   for(const p of LIVE_PAGES){
     const url = BASE + p.replace(/index\.html$/, "");
     expect(locs).toContain(url);
     expect(canonical(inTree(p)), p).toBe(url);
   }
   for(const loc of locs.filter((l) => l.startsWith(`${BASE}e/`))){
-    expect(fs.existsSync(path.join(out, loc.slice(BASE.length), "index.html")), loc).toBe(true);
+    expect(canonical(built(loc.slice(BASE.length), "index.html")), loc).toBe(loc);
   }
 });
 
 test("every page names the same preview picture, and it is there at the size the tags give", () => {
   const pages = { ...Object.fromEntries(LIVE_PAGES.map((p) => [p, inTree(p)])),
-    "e/": built("e", "index.html"), [`e/${full.id}/`]: built("e", full.id, "index.html") };
+    "e/": built("e", "index.html"), [`e/${full.id}/`]: built("e", full.id, "index.html"),
+    ...(longest && { "e/pathways/": built("e", "pathways", "index.html"), [`e/pathways/${longest.id}/`]: built("e", "pathways", longest.id, "index.html") }) };
   const image = meta(pages["index.html"], "og:image");
   for(const [name, html] of Object.entries(pages)){
     expect(meta(html, "og:image"), name).toBe(image);
@@ -178,28 +287,70 @@ test("every page names the same preview picture, and it is there at the size the
   expect(file.length, "some chat apps skip a picture over 300 KB").toBeLessThan(300_000);
 });
 
-test("text from the data can't break out of a page", () => {
-  // the loader's own check lets quotes and ampersands through, so build once with a name that
-  // uses them, in a copy of the tree
+// A copy of the tree whose data a test has changed: `change` gets its data folder, and `script`
+// then runs in it. build-pages.js writes its pages to the copy's out/, which `read` gets.
+function inCopy(change, script, read){
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-tree-"));
   try{
     for(const p of ["scripts", "data", "share", "atlas-data.js"]) fs.cpSync(path.join(ROOT, p), path.join(copy, p), { recursive: true });
     fs.symlinkSync(fs.realpathSync(path.join(ROOT, "node_modules")), path.join(copy, "node_modules"));
-    const file = path.join(copy, "data", "entities.yml");
+    change(path.join(copy, "data"));
+    const run = spawnSync("node", [path.join(copy, "scripts", script), path.join(copy, "out")], { encoding: "utf8" });
+    return read(path.join(copy, "out"), run.stdout + run.stderr, run.status);
+  }finally{ fs.rmSync(copy, { recursive: true, force: true }); }
+}
+
+test("text from the data can't break out of a page", () => {
+  // the loader's own check lets quotes and ampersands through, so build once with a name and a
+  // pathway that use them
+  inCopy((data) => {
+    const file = path.join(data, "entities.yml");
     const lines = fs.readFileSync(file, "utf8").split("\n");
     const at = lines.findIndex((l) => l.trim() === `- id: ${full.id}` || l.trim() === `id: ${full.id}`);
     const name = lines.findIndex((l, i) => i > at && /^\s+name:/.test(l));
     lines[name] = lines[name].replace(/name:.*/, `name: 'A "quoted" & O''Brien name'`);
     fs.writeFileSync(file, lines.join("\n"));
-    execFileSync("node", [path.join(copy, "scripts", "build-pages.js"), path.join(copy, "out")], { stdio: "pipe" });
-    const html = fs.readFileSync(path.join(copy, "out", "e", full.id, "index.html"), "utf8");
+    fs.writeFileSync(path.join(data, "pathways.yml"), yaml.dump([{ id: "test", stage: ATLAS.STAGES[0].n, title: 'A "quoted" & odd one', lead: "It's \"R&D\".",
+      steps: [{ do: 'Say "hi" & wave', why: "It's free.", entries: [full.id, "no-such-entry"] }, { do: "Nothing left", why: "Why.", entries: ["no-such-entry"] }] },
+      { id: "emptied", stage: ATLAS.STAGES[0].n, title: "No steps left", lead: "Lead.", steps: [{ do: "Nothing left", why: "Why.", entries: ["no-such-entry"] }] }]));
+  }, "build-pages.js", (pages) => {
+    const html = fs.readFileSync(path.join(pages, "e", full.id, "index.html"), "utf8");
     expect(html).toContain("<h1>A &quot;quoted&quot; &amp; O&#39;Brien name</h1>");
     expect(meta(html, "og:title")).toContain(`A "quoted" & O'Brien name`);
-  }finally{ fs.rmSync(copy, { recursive: true, force: true }); }
+    const way = fs.readFileSync(path.join(pages, "e", "pathways", "test", "index.html"), "utf8");
+    expect(way).toContain("<h1>A &quot;quoted&quot; &amp; odd one</h1>");
+    expect(meta(way, "description")).toBe(`It's "R&D".`);
+    expect(way).toContain("<h2>Say &quot;hi&quot; &amp; wave</h2>");
+    expect(way).toContain("A &quot;quoted&quot; &amp; O&#39;Brien name</a></h3>");
+    // an id the data no longer has is left out, and so is a step with nothing else, as in the Journey
+    expect(way).not.toMatch(/no-such-entry|Nothing left|undefined/);
+    // and a pathway with no step left gets no page, and no link from anywhere
+    expect(fs.readdirSync(path.join(pages, "e", "pathways")).sort()).toEqual(["index.html", "test"]);
+    for(const p of ["sitemap.xml", "e/pathways/index.html", "e/pathways/test/index.html"]) expect(fs.readFileSync(path.join(pages, p), "utf8"), p).not.toMatch(/emptied|No steps left/);
+  });
+});
+
+test("a copy of the atlas with no pathways gets no pages for them, and no link to them from the pages it has", () => {
+  inCopy((data) => fs.writeFileSync(path.join(data, "pathways.yml"), "[]\n"), "build-pages.js", (pages, said, status) => {
+    expect(status, said).toBe(0);
+    expect(fs.existsSync(path.join(pages, "e", "pathways"))).toBe(false);
+    for(const p of ["sitemap.xml", "e/index.html", `e/${full.id}/index.html`]) expect(fs.readFileSync(path.join(pages, p), "utf8"), p).not.toMatch(/["/]pathways\/|founder pathways/i);
+  });
+});
+
+test("the validator keeps the address of the pathway pages free", () => {
+  inCopy((data) => {
+    const file = path.join(data, "entities.yml");
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(`- id: ${DATA[0].id}\n`, "- id: pathways\n"));
+  }, "validate.js", (_, said, status) => {
+    expect(said).toContain('[pathways] the id "pathways" is taken');
+    expect(status).toBe(1);
+  });
 });
 
 for(const theme of ["dark", "light"]){
-  for(const [name, url] of [["an organization's page", `./e/${full.id}/`], ["the list of every organization", "./e/"]]){
+  for(const [name, url] of [["an organization's page", `./e/${full.id}/`], ["the list of every organization", "./e/"],
+    ...(longest ? [["a pathway's page", `./e/pathways/${longest.id}/`], ["the list of pathways", "./e/pathways/"]] : [])]){
     test(`${name} passes axe and fits a phone (${theme} theme)`, async ({ page }) => {
       await page.addInitScript((t) => { try{ localStorage.setItem("toa-atlas-theme", t); }catch(e){} }, theme);
       await page.setViewportSize({ width: 390, height: 844 });

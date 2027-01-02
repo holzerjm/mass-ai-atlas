@@ -70,7 +70,8 @@ const withRepoLink = withSuggestForm.replace(REPO_LINK, `<a id="footGhLink" href
 // Point them up a level. tests/credits.spec.js, tests/updates.spec.js, tests/kpis.spec.js
 // and tests/share-pages.spec.js check that both footers reach those pages.
 const footer = withRepoLink.replace('href="credits/"', 'href="../credits/"').replace('href="updates/"', 'href="../updates/"')
-  .replace('href="kpis/"', 'href="../kpis/"').replace('href="e/"', 'href="../e/"');
+  .replace('href="kpis/"', 'href="../kpis/"').replace('href="e/pathways/"', 'href="../e/pathways/"')
+  .replace('href="e/"', 'href="../e/"');
 const footerCss = between("/* ---------- FOOTER ---------- */", ".footer a{color:var(--gold);text-decoration:none}");
 // The footer band has to stay dark in both themes: its partner marks are white artwork (the
 // reverse Red Hat wordmark, and IBM's logo inverted by `.partners img.ibm`). index.html keeps it
