@@ -417,7 +417,7 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | the monthly health check has second chances, and a gate that lets only one run post | a month with no report, or a late run that posts the report twice. On Dec. 2, 2026 one did: it was due the day before, and someone had run the check by hand in the meantime. The gate must read this workflow's own runs, leave its own run out, and go ahead when run by hand or when it can't tell |
 | | the deploy also runs on the 1st, after the health check, so the KPI page moves to the new month | a month with no merge leaving the KPI page on last month's figures and forecast. The deploy must still run on a merge and by hand, skip a copy made from the template, build and upload `kpis/`, and post to Slack on a scheduled run only when it fails, saying it was the monthly run |
 | `updates.spec.js` | every update, newest first | the page drifting from `data/updates.yml`, or a date out of order |
-| | every Try it link lands inside the atlas | a `try` link pointing at something that isn't there. A pathway link must open that pathway, and a checklist link must open that checklist. A link to `e/` goes to a page the deploy builds, so the test builds those first |
+| | every Try it link lands inside the atlas | a `try` link pointing at something that isn't there. A pathway link must open that pathway, and a checklist link must open that checklist. A link to `e/` goes to a page the deploy builds, so the test builds those first. It opens each address once, with empty pictures and fonts in place of those on other sites: `page.goto` waits for them, so one that stalls used to hold the test until its time ran out. It leaves a page only once the page's own files have arrived, so that a missing one still fails the test |
 | | a Try it link on the page opens what it says | the page building the wrong address from a `try` value |
 | | new organizations by month, and where the record starts | the first month in `added` being counted as new. That month is when the field began, so 116 "new" organizations would be false |
 | | a new organization's link opens its entry | a name on the page leading nowhere |
@@ -527,9 +527,10 @@ record of what shared links and counts promise.
 
 Tests read the page's own globals by name (`DATA`, `markers`, `openDrawer`)
 through `page.evaluate` — top-level `let`/`const` in `index.html`
-are reachable that way. The Node side reads `data/*.yml` through the same shared
-loader the page uses (`atlas-data.js`), exactly as
-`validate.js` does.
+are reachable that way, once `waitForApp(page)` has returned. `page.goto` alone
+isn't enough: the app's script runs when its data has arrived, which can be later.
+The Node side reads `data/*.yml` through the same shared loader the page uses
+(`atlas-data.js`), exactly as `validate.js` does.
 
 ---
 

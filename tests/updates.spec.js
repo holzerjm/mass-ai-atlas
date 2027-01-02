@@ -16,6 +16,20 @@ const openUpdates = async page => {
   await expect(page.locator("#months .month").first()).toBeVisible();
 };
 
+// Gives a page empty pictures and fonts in place of those on other sites. `page.goto` waits for
+// them, so one that stalls holds it until the test runs out of time. On 2027-01-02 the credits page
+// never finished loading in CI's WebKit, in three tries; the log didn't say which file it waited for.
+// Scripts from other sites stay real, because the pages need them: a stalled one still holds the test.
+async function stubPicturesAndFonts(page, baseURL){
+  await page.route(url => url.protocol === "https:" && url.origin !== new URL(baseURL).origin, route => {
+    const req = route.request();
+    if(req.resourceType() === "image")
+      return route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg"/>' });
+    if(new URL(req.url()).hostname === "fonts.googleapis.com") return route.fulfill({ contentType: "text/css", body: "" });
+    return route.fallback();
+  });
+}
+
 test("the updates page shows every update, newest first", async ({ page }) => {
   test.skip(!UPDATES.length, "this copy of the atlas has no updates");
   await openUpdates(page);
@@ -27,17 +41,32 @@ test("the updates page shows every update, newest first", async ({ page }) => {
 });
 
 test("every Try it link lands inside the atlas", async ({ page, baseURL }) => {
+  const links = [...new Set(UPDATES.map(u => u.try).filter(Boolean))];   // several updates open the same place
+  test.setTimeout(30_000 + links.length * 3_000);   // the list grows as updates link to new places
+  const own = new Set();   // the page's requests for this repo's files that are still open
+  page.on("request", req => { if(req.url().startsWith(baseURL)) own.add(req); });
+  for(const done of ["requestfinished", "requestfailed"]) page.on(done, req => own.delete(req));
   const out = buildPages();   // a link to e/ goes to a page the deploy builds
   try{
     await servePages(page, out);
-    for(const u of UPDATES.filter(x => x.try)){
+    await stubPicturesAndFonts(page, baseURL);
+    for(const link of links){
       await page.goto("about:blank");   // a hash-only link is otherwise a same-page move with no response
-      const res = await page.goto(new URL(u.try, baseURL).href);
-      expect(res.ok(), u.try).toBe(true);
-      const params = new URLSearchParams(u.try.split("#")[0].split("?")[1] || "");
+      own.clear();
+      const res = await page.goto(new URL(link, baseURL).href);
+      expect(res.ok(), link).toBe(true);
+      const params = new URLSearchParams(link.split("#")[0].split("?")[1] || "");
       const pathway = params.get("pathway") || params.get("checklist");
       if(pathway) await expect(page.locator(`.pw-pick[data-pathway="${pathway}"]`)).toHaveAttribute("aria-pressed", "true");
       if(params.get("checklist")) await expect(page.locator("#slBody .sl-step").first()).toBeVisible();
+      // Stay until the page has its own files, so the error guard sees a missing one or an uncaught error.
+      // It counts twice with a pause between, because a page may ask for a file once it has used another.
+      if(/^[?#]/.test(link)) await waitForApp(page);
+      await expect.poll(async () => {
+        const before = own.size;
+        await page.evaluate(() => new Promise(done => setTimeout(done, 50)));
+        return before + own.size;
+      }, { message: `${link} is still waiting for its own files` }).toBe(0);
     }
   }finally{ fs.rmSync(out, { recursive: true, force: true }); }
 });
