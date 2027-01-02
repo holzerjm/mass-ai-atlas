@@ -41,6 +41,14 @@ day), drops anything past the last day it needs, strips any HTML from titles,
 and — a nice touch — links each event to its host's **atlas entry** when the
 organizer matches one ("→ on the atlas").
 
+An event's **host** is the Luma calendar it is on. When someone runs an event from
+their own calendar, which Luma calls "Personal", the page and the Slack post give
+no host. An event on a calendar we follow shows that calendar as its host, or the
+organizer if that is an organization on the atlas.
+
+The **place** includes the city, or is only the city when the address is for those
+who sign up. An event that is only on a calendar we follow may show no place.
+
 ## How many days ahead
 
 Two numbers decide it, both in [`events-sources.json`](../events-sources.json) under `days`:

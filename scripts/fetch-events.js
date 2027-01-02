@@ -103,13 +103,37 @@ const push = (e, source, ai) => {
   events.push({ ...e, source, ai });
 };
 
+// Where an event is, with its city unless the place's name has it, as "The Langham, Boston" does. In a place
+// that starts with a number the city counts only after a comma: 100 Cambridge St may be in Boston. A web
+// address is no place: a calendar's feed gives one when the address is only on the event's own page.
+function where(place, city) {
+  city = String(city || "").replace(/, Massachusetts$/, ", MA");
+  if (!place || /^https?:/i.test(place)) return city;
+  const town = city.split(",")[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return !town || new RegExp((/^\d/.test(place) ? ", " : "\\b") + town + "\\b", "i").test(place) ? place : `${place}, ${city}`;
+}
+
 // ---------- 1. Luma calendar ICS feeds ----------
+// These feeds name a person as the organizer of nearly every event. Until Jan. 2027 the page showed that
+// person as the host, and the event had no link to its host on the atlas. The host is now the calendar,
+// unless the organizer is an organization on the atlas ("Red Hat" is, as "Red Hat (Boston)"), or its name
+// has the whole name of the calendar or of an organization in it, as "The Open Accelerator & SundAI Club"
+// does. Not when that name is a single word, which may be a person's first name too.
+const words = (s) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+const ON_ATLAS = require("./load-data").loadData().DATA.map(d => d.name);
+function hostOn(cal, organizer) {
+  const o = words(organizer);
+  const named = [cal.name, ...ON_ATLAS].some(n =>
+    o === words(n) || o === words(n.replace(/\s*\(.*/, "")) || (/\S \S/.test(words(n)) && o.includes(words(n))));
+  return named ? organizer : cal.name;
+}
 async function pullCalendars() {
   for (const cal of SOURCES.luma_calendars) {
     try {
       const ics = await get(`https://api.luma.com/ics/get?entity=calendar&id=${cal.id}`, "text/calendar");
       for (const e of parseICS(ics))
-        push(e, `luma:${cal.slug}`, cal.ai_default || relevant(e.title + " " + e.desc));
+        push({ ...e, organizer: hostOn(cal, e.organizer), venue: where(e.venue) },
+          `luma:${cal.slug}`, cal.ai_default || relevant(e.title + " " + e.desc));
     } catch (err) { errors.push(`calendar ${cal.slug}: ${err.message}`); }
   }
 }
@@ -146,16 +170,18 @@ async function pullDiscover() {
         const data = await getPage(`https://api.luma.com/discover/get-paginated-events?${qs}`);
         for (const it of data.entries || []) {
           const ev = it.event || it;
-          const organizer = (it.calendar && it.calendar.name) || ((ev.hosts || [])[0] || {}).name || "";
+          // a person's own calendar is called "Personal": the event then has no host, and not that person's name
+          const cal = it.calendar || {}, organizer = cal.is_personal || cal.name === "Personal" ? "" : cal.name || "";
+          const geo = ev.geo_address_info || {};
           push({
             title: ev.name || "",
             start: ev.start_at ? new Date(ev.start_at) : null,
             end: ev.end_at ? new Date(ev.end_at) : null,
             url: ev.url ? `https://luma.com/${ev.url}` : "",
-            venue: (ev.geo_address_info && (ev.geo_address_info.address || ev.geo_address_info.city_state)) || "",
+            venue: where(geo.address, geo.city_state),
             organizer,
             desc: "",
-          }, label, cfg.ai_default || relevant((ev.name || "") + " " + organizer));
+          }, label, cfg.ai_default || relevant((ev.name || "") + " " + (cal.name || "")));
         }
         if (!data.has_more || !data.next_cursor) break;
         const last = (data.entries || []).map(x => (x.event || x).start_at).filter(Boolean).pop();
@@ -188,12 +214,13 @@ async function pullTinkerers() {
         const items = ld["@type"] === "ItemList" ? (ld.itemListElement || []).map(x => x.item || x) : (ld["@type"] === "Event" ? [ld] : []);
         for (const ev of items) {
           if (!ev || ev["@type"] !== "Event") continue;
+          const loc = ev.location || {}, address = loc.address || {};
           push({
             title: ev.name || "",
             start: ev.startDate ? new Date(ev.startDate) : null,
             end: ev.endDate ? new Date(ev.endDate) : null,
             url: ev.url || "",
-            venue: (ev.location && (ev.location.name || (ev.location.address && ev.location.address.streetAddress))) || "",
+            venue: where(loc.name || address.streetAddress, address.addressLocality),
             organizer: "AI Tinkerers Boston", desc: "",
           }, "aitinkerers", true);
         }
@@ -251,19 +278,28 @@ function matchAtlas(list) {
   // AI filter + dedupe (by url, then by title+day). Startup Boston gives its calendar's own page as the
   // link of every event it lists for someone else, so that link doesn't make two events the same one.
   const calendarPages = new Set(SOURCES.luma_calendars.map(c => "luma/" + c.slug));
-  const seen = new Set();
+  // Of two copies of one event, the one from Luma's Boston feeds stays: it nearly always has a place, and
+  // a calendar's own feed often has none. Before, it was the one whose source had answered first. The other
+  // copy fills in a host or a place that the one that stays doesn't have, if both start at the same moment:
+  // two events can share a link, or a title and a day.
+  const discovered = (e) => e.source.startsWith("luma:discover");
+  const seen = new Map();
   const clean = [];
-  for (const e of events.sort((a, b) => a.start - b.start)) {
+  for (const e of events.sort((a, b) => a.start - b.start || discovered(b) - discovered(a))) {
     if (!e.ai) continue;
     const day = e.start.toISOString().slice(0, 10);
     const k1 = e.url.replace(/^https:\/\/(lu\.ma|luma\.com)/, "luma").replace(/\/$/, "");
     const k2 = e.title.toLowerCase().replace(/\s+/g, " ") + "|" + day;
-    if ((seen.has(k1) && !calendarPages.has(k1)) || seen.has(k2)) continue;
-    seen.add(k1); seen.add(k2);
     for (const f of ["title", "venue", "organizer"])
       e[f] = String(e[f] || "").replace(/[<>]/g, "").slice(0, 200);   // never HTML
-    clean.push({ title: e.title, start: e.start.toISOString(), end: e.end ? e.end.toISOString() : null,
-      url: e.url, venue: e.venue, organizer: e.organizer, source: e.source, atlasId: undefined });
+    const kept = (!calendarPages.has(k1) && seen.get(k1)) || seen.get(k2);
+    if (kept) {
+      if (kept.start === e.start.toISOString()) { kept.organizer ||= e.organizer; kept.venue ||= e.venue; }
+      continue;
+    }
+    const event = { title: e.title, start: e.start.toISOString(), end: e.end ? e.end.toISOString() : null,
+      url: e.url, venue: e.venue, organizer: e.organizer, source: e.source, atlasId: undefined };
+    seen.set(k1, event); seen.set(k2, event); clean.push(event);
   }
   matchAtlas(clean);
 

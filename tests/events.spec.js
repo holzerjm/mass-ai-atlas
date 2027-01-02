@@ -345,7 +345,8 @@ test("the weekly refresh keeps an event that is under way and leaves out one tha
 
 // The real script, on a made-up Luma: both its Boston feeds list one AI event every 12 hours, for longer
 // than the script should read. `ai` and `boston` say how many come at a time, and `status` what each request gets.
-function refresh({ ai = 3, boston = 3, status = () => 200, calendar = "", days = DAYS } = {}){
+// `listed` is a list to give in both feeds instead, in one page.
+function refresh({ ai = 3, boston = 3, status = () => 200, calendar = "", listed = null, days = DAYS } = {}){
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-")), out = path.join(dir, "events.json"), offline = path.join(dir, "offline.js");
   fs.writeFileSync(offline, `const now = Date.parse("2027-01-11T12:00:00Z"), Real = Date, wait = setTimeout;
     globalThis.Date = class extends Real { constructor(...a){ super(...(a.length ? a : [now])); } };
@@ -360,6 +361,8 @@ function refresh({ ai = 3, boston = 3, status = () => 200, calendar = "", days =
       const at = +(q.searchParams.get("pagination_cursor") || 0), page = at / size + 1, key = feed + page;
       asked[feed]++; tries[key] = (tries[key] || 0) + 1;
       const code = status(feed, page, tries[key]);
+      const listed = ${JSON.stringify(listed)};
+      if(listed) return { ok: true, status: 200, text: async () => JSON.stringify({ entries: listed, has_more: false }) };
       if(code === "stalls") return { ok: true, status: 200, text: () => new Promise((_, no) => signal.addEventListener("abort", () => no(new Error("stalled")))) };
       return { ok: code === 200, status: code, text: async () => JSON.stringify({ entries: all.slice(at, at + size).map(event => ({ event })), has_more: true, next_cursor: String(at + size) }) };
     };
@@ -430,6 +433,71 @@ test("two events that link to their calendar's own page are both kept", () => {
   expect([...feed.events, ...feed.later].map(e => e.title)).toEqual(["AI breakfast", "AI dinner", "AI lunch"]);
 });
 
+// Luma calls a person's own calendar "Personal", and names a person as the organizer of nearly every event
+// on the calendars the script follows. Until Jan. 2027 the page and the Slack post gave both as the host.
+test("an event's host is an organization or left out, never \"Personal\" or a person", () => {
+  const at = { city: "Cambridge", city_state: "Cambridge, MA" };
+  const entry = (name, url, calendar, geo = at) => ({ hosts: [{ name: "Fixture Person" }], calendar, event: { name, url, start_at: "2027-01-13T23:00:00Z", geo_address_info: geo } });
+  const own = refresh({ listed: [
+    entry("A person's", "person", { name: "Personal", is_personal: true }), entry("An older answer", "older", { name: "Personal" }),
+    entry("A renamed one", "renamed", { name: "Fixture Person's Calendar", is_personal: true }),
+    entry("No calendar", "none", null), entry("A group's", "group", { name: "MassRobotics", is_personal: false }),
+  ] });
+  expect(own.feed.events.map(e => [e.title, e.organizer, e.atlasId])).toEqual([
+    ["A person's", "", undefined], ["An older answer", "", undefined], ["A renamed one", "", undefined], ["No calendar", "", undefined],
+    ["A group's", "MassRobotics", "massrobotics"]]);
+
+  // the made-up feed is every calendar's, so each event comes three times and the first calendar's stays
+  const cal = JSON.parse(fs.readFileSync(path.join(ROOT, "events-sources.json"), "utf8")).luma_calendars[0];
+  const vevent = (title, slug, organizer, place) => `BEGIN:VEVENT\nSUMMARY:${title}\nDTSTART:20270113T230000Z\nORGANIZER;CN="${organizer}":MAILTO:fixture@example.com\nLOCATION:${place}\nDESCRIPTION:https://luma.com/${slug}\nEND:VEVENT`;
+  const ics = ["BEGIN:VCALENDAR", vevent("AI talk", "ai-talk", "Fixture Person", "https://luma.com/event/evt-fixture"),
+    vevent("AI lunch", "ai-lunch", `${cal.name} & Friends`, "1 Broadway\\, Cambridge\\, MA 02142\\, USA"),
+    vevent("AI dinner", "ai-dinner", "MassRobotics", "Boston"), vevent("AI night", "ai-night", "Red Hat", "Boston"),
+    vevent("AI party", "ai-party", "Merlin Example", "Boston"), vevent("AI walk", "ai-walk", "Ann Example\\, Red Hat AI", "Boston"), "END:VCALENDAR"].join("\n");
+  const followed = refresh({ listed: [], calendar: ics }).feed.events;
+  expect(followed.map(e => [e.title, e.organizer, e.venue])).toEqual([
+    ["AI talk", cal.name, ""], ["AI lunch", `${cal.name} & Friends`, "1 Broadway, Cambridge, MA 02142, USA"],
+    ["AI dinner", "MassRobotics", "Boston"], ["AI night", "Red Hat", "Boston"],   // run by others on the atlas
+    ["AI party", cal.name, "Boston"], ["AI walk", cal.name, "Boston"]]);   // by people: part of an organization's name isn't enough
+  expect(followed.map(e => e.atlasId)).toEqual(["startupboston", "startupboston", "massrobotics", "redhat-bos", "startupboston", "startupboston"]);
+
+  // in Luma's Boston feeds too: that copy stays, because it says where the event is
+  const both = refresh({ calendar: ics, listed: [entry("AI talk", "ai-talk", { name: cal.name }, { address: "CIC", ...at })] }).feed.events;
+  expect(both.map(e => [e.title, e.organizer, e.venue])).toContainEqual(["AI talk", cal.name, "CIC, Cambridge, MA"]);
+  expect(both).toHaveLength(6);
+
+  // and when that copy is on a person's own calendar, it takes the host, and the link, from the other
+  const filled = refresh({ calendar: ics, listed: [entry("AI talk", "ai-talk", { name: "Personal", is_personal: true }, { address: "CIC", ...at })] }).feed.events;
+  expect(filled.filter(e => e.title === "AI talk").map(e => [e.organizer, e.venue, e.atlasId])).toEqual([[cal.name, "CIC, Cambridge, MA", "startupboston"]]);
+
+  // but never from an event that only shares its link, here one on the next day
+  const shared = refresh({ status: () => 404, calendar: ["BEGIN:VCALENDAR", vevent("AI talk", "one-link", "Fixture Person", "https://luma.com/event/evt-fixture"),
+    vevent("AI talk, part two", "one-link", "Fixture Person", "9 Elm St\\, Lowell").replace("20270113", "20270114"), "END:VCALENDAR"].join("\n") }).feed.events;
+  expect(shared.map(e => [e.title, e.venue])).toEqual([["AI talk", ""]]);
+});
+
+// Luma gives the street and the city apart, and until Jan. 2027 only the street was kept: "100 Main St",
+// which every town has.
+test("an event's place has its city, once", () => {
+  const places = [
+    [{ address: "100 Main St", city_state: "Cambridge, MA" }, "100 Main St, Cambridge, MA"],
+    [{ address: "Food Hall", city_state: "Boston, Massachusetts" }, "Food Hall, Boston, MA"],
+    [{ address: "The Langham, Boston", city_state: "Boston, MA" }, "The Langham, Boston"],
+    [{ address: "Boston Public Library", city_state: "Boston, MA" }, "Boston Public Library"],
+    [{ address: "100 Cambridge St", city_state: "Cambridge, MA" }, "100 Cambridge St, Cambridge, MA"],
+    [{ address: "1 Boston Wharf Rd", city_state: "Boston, MA" }, "1 Boston Wharf Rd, Boston, MA"],
+    [{ address: "100 Main St, Waltham", city_state: "Waltham, MA" }, "100 Main St, Waltham"],
+    [{ address: "https://example.com/map", city_state: "Boston, MA" }, "Boston, MA"],
+    [{ address: "Town Hall", city_state: 5 }, "Town Hall, 5"],   // never seen, and must not cost the rest of the feed
+    [{ address: "CambridgeSide", city_state: "Cambridge, MA" }, "CambridgeSide, Cambridge, MA"],
+    [{ city_state: "Framingham, MA" }, "Framingham, MA"],   // the address is only for those who sign up
+    [{ address: "Somewhere" }, "Somewhere"],
+    [null, ""],
+  ];
+  const { feed } = refresh({ listed: places.map(([geo], i) => ({ event: { name: `Talk ${i}`, url: `talk-${i}`, start_at: "2027-01-13T23:00:00Z", geo_address_info: geo } })) });
+  expect(feed.events.map(e => e.venue)).toEqual(places.map(([, shown]) => shown));
+});
+
 // Both numbers of days are set in events-sources.json and nowhere else.
 test("the days in events-sources.json reach the refresh and the page, and a slip in them is refused", () => {
   const other = { slack: 14, page: 45 };
@@ -464,7 +532,8 @@ test("an AI Tinkerers event keeps its Boston time, in winter and in summer", () 
       event("The day the clocks go forward", "forward", "Sunday, March 14, 2027"),
     ].join("\n"),
     [`${site}/`]: `<script type="application/ld+json">${JSON.stringify({ "@type": "Event", name: "Winter, on the home page too",
-      url: `${site}/p/both`, startDate: "2026-12-07T18:30:00-05:00", endDate: "2026-12-07T21:00:00-05:00" })}</script>`,
+      url: `${site}/p/both`, startDate: "2026-12-07T18:30:00-05:00", endDate: "2026-12-07T21:00:00-05:00",
+      location: { "@type": "Place", name: "Private venue", address: { "@type": "PostalAddress", addressLocality: "Boston" } } })}</script>`,
   };
   const offline = path.join(dir, "offline.js");
   fs.writeFileSync(offline, `const pages = ${JSON.stringify(pages)}, now = Date.parse("2026-10-20T12:00:00Z"), Real = Date;
@@ -481,6 +550,7 @@ test("an AI Tinkerers event keeps its Boston time, in winter and in summer", () 
       ["Winter, on the home page too", "2026-12-07T23:30:00.000Z", "2026-12-08T02:00:00.000Z"],
       ["The day the clocks go forward", "2027-03-14T22:30:00.000Z", null],
     ]);
+    expect(found.find(e => e.end).venue).toBe("Private venue, Boston");
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
