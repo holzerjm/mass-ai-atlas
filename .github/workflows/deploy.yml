@@ -56,13 +56,13 @@ on:
   # with no merge the page would keep last month's. A scheduled run deploys main as it stands.
   # That rebuilds them, and the other files built from the date: atlas-ai.txt's open deadlines,
   # the What's new feed's finished months, atlas.json's timestamp. Everything else it uploads is
-  # already live. It runs after the monthly health check (13:17 UTC), so the page and that check's
-  # KPI message count the same day. Off the hour, as GitHub can drop a run set for the start of
-  # one; the 2nd is a second chance, and a second deploy of the same main changes only those
-  # date-built files.
+  # already live. It is set for half an hour after the monthly health check (13:17 UTC), so the page
+  # and that check's KPI message usually count the same day. These are the times a run is due: GitHub
+  # starts it hours later, sometimes the next day (see monthly-health.yml). The 2nd is a second
+  # chance, and a second deploy of the same main changes only those date-built files.
   schedule:
     - cron: "47 13 1 * *"   # the 1st, 13:47 UTC: 8:47am EST, 9:47am EDT
-    - cron: "47 13 2 * *"   # the 2nd, in case GitHub dropped the 1st
+    - cron: "47 13 2 * *"   # the 2nd, in case the 1st failed or never ran
   workflow_dispatch:
 
 # One deploy at a time. Without this, two quick merges start two runs that upload
@@ -165,6 +165,11 @@ jobs:
           BEFORE_SHA: ${{ github.event.before }}
         run: |
           [ -z "$SLACK_WEBHOOK_URL" ] && { echo "SLACK_WEBHOOK_URL not set — skipping"; exit 0; }
+          # Without --fail-with-body, curl calls a message that Slack refused a success. Without
+          # --max-time, it waits for an answer that never comes until the whole job is cancelled.
+          # -w ends Slack's answer with a new line, or the ::error:: below would not start one, and
+          # GitHub shows it on the run's page only then.
+          send() { curl -sS -w '\n' --max-time 30 --fail-with-body -X POST -H 'Content-type: application/json' -d @"$1" "$SLACK_WEBHOOK_URL"; }
 
           COUNT=$(node -e 'console.log(require("./scripts/load-data").loadData().DATA.length)')
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
@@ -222,8 +227,11 @@ jobs:
              + (if $delta != "" then [{type:"section", text:{type:"mrkdwn", text:$delta}}] else [] end)
              + [{type:"context", elements:[{type:"mrkdwn",
                  text:("<" + $commit + "|`" + $sha + "`> · <" + $run + "|deploy log> · via GitHub Actions")}]}])
-            }' \
-          | curl -sS -X POST -H 'Content-type: application/json' -d @- "$SLACK_WEBHOOK_URL"
+            }' > slack.json && send slack.json && exit 0
+          # Slack refused it, as it does when one section passes 3,000 characters, or didn't answer
+          # "May not": without an answer there is no telling whether Slack posted the first one.
+          printf '{"text": "🗺️ Mass AI Atlas updated. The summary may not have been posted — <%s|see the deploy log>"}' "$RUN_URL" > slack-line.json
+          send slack-line.json || { echo "::error::Slack took neither this message nor the line sent in its place."; exit 1; }
 
       # cancelled() as well as failure(): GitHub cancels a job that hits
       # timeout-minutes, and one stopped by hand, so failure() alone would post
@@ -239,6 +247,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           [ -z "$SLACK_WEBHOOK_URL" ] && { echo "SLACK_WEBHOOK_URL not set — skipping"; exit 0; }
+          send() { curl -sS -w '\n' --max-time 30 --fail-with-body -X POST -H 'Content-type: application/json' -d @"$1" "$SLACK_WEBHOOK_URL"; }
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           WORKFLOW_URL="${{ github.server_url }}/${{ github.repository }}/actions/workflows/deploy.yml"
           SUBJECT=$(git log -1 --pretty=%s 2>/dev/null || echo "unknown commit")
@@ -271,5 +280,8 @@ jobs:
                {type:"header", text:{type:"plain_text", text:"🚨 Atlas deploy failed", emoji:true}},
                {type:"section", text:{type:"mrkdwn",
                  text:("`" + $subject + "`\n" + $why + $state + " <" + $run + "|View the failed run> to see what broke" + $next + ".")}}
-             ]}' \
-          | curl -sS -X POST -H 'Content-type: application/json' -d @- "$SLACK_WEBHOOK_URL"
+             ]}' > slack.json && send slack.json && exit 0
+          # An alert nobody gets is the worst case, so a refused one goes out again as one plain line
+          # This can repeat an alert that Slack posted without answering in time. Two beat none.
+          printf '{"text": "🚨 Mass AI Atlas deploy FAILED — <%s|see the failed run>"}' "$RUN_URL" > slack-line.json
+          send slack-line.json || { echo "::error::Slack took neither this message nor the line sent in its place."; exit 1; }

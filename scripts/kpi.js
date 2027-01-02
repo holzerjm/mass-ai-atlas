@@ -720,7 +720,7 @@ module.exports = {
   milesFromCityHall, geography, towns, freshness, rechecks, monthEnds, review, isOutside, UNLISTED,
   githubClient, fetchReview, renderText, renderSlack, parseArgs, RING_MILES, CORE_TOWNS, SCHEMA,
   compute, repoSlug,   // scripts/build-kpis.js runs the same computation for the KPI page
-  PER_WEEK, perMonth,  // the rota's pace: scripts/stale.js --week and monthly-health.yml read it
+  PER_WEEK, perMonth,  // the rota's pace: scripts/stale.js --week and scripts/health-slack.js read it
 };
 
 if (require.main === module) main();

@@ -121,7 +121,8 @@ jobs:
           if node scripts/health-slack.js linkcheck.txt rota.txt > health-slack.json && send health-slack.json; then exit 0; fi
           # It couldn't be put together, or Slack refused it: say so in one line
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          printf '{"text": "🩺 The atlas health report could not be posted this month — <%s|see the run log>"}' "$RUN_URL" > health-fallback.json
+          # "May not", here and below: without an answer there is no telling whether Slack posted it.
+          printf '{"text": "🩺 The atlas health report may not have been posted this month — <%s|see the run log>"}' "$RUN_URL" > health-fallback.json
           send health-fallback.json
 
       # The KPIs come after the health report above has been posted, and each step
@@ -151,13 +152,18 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           [ -z "$SLACK_WEBHOOK_URL" ] && { echo "SLACK_WEBHOOK_URL not set — skipping"; exit 0; }
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          # as above, and -w starts a new line after Slack's answer, which an ::error:: needs to be seen
+          send() { curl -sS -w '\n' --max-time 30 --fail-with-body -X POST -H 'Content-type: application/json' -d @"$1" "$SLACK_WEBHOOK_URL"; }
           # Say so out loud rather than leave a month with no figures unexplained
           if ! node scripts/kpi.js --from kpi.json --slack > kpi-slack.json; then
-            RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             jq -n --arg run "$RUN_URL" \
               '{text: ("📊 Atlas KPIs could not be counted this month — <" + $run + "|see the run log>")}' > kpi-slack.json
           fi
-          curl -sS -X POST -H 'Content-type: application/json' -d @kpi-slack.json "$SLACK_WEBHOOK_URL"
+          if send kpi-slack.json; then exit 0; fi
+          # Slack refused it, or didn't answer: one line in its place, as for the report above
+          printf '{"text": "📊 The atlas KPIs may not have been posted this month — <%s|see them in the run>"}' "$RUN_URL" > kpi-line.json
+          send kpi-line.json || { echo "::error::Slack took neither this message nor the line sent in its place."; exit 1; }
 
       # The digest is for people rather than maintainers: last month's new organizations, its
       # What's new lines, and the deadlines in the next 30 days. It comes last, and like the KPIs
@@ -179,9 +185,13 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           [ -z "$SLACK_WEBHOOK_URL" ] && { echo "SLACK_WEBHOOK_URL not set — skipping"; exit 0; }
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          # as above, and -w starts a new line after Slack's answer, which an ::error:: needs to be seen
+          send() { curl -sS -w '\n' --max-time 30 --fail-with-body -X POST -H 'Content-type: application/json' -d @"$1" "$SLACK_WEBHOOK_URL"; }
           if ! node scripts/digest.js --slack > digest-slack.json; then
-            RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             jq -n --arg run "$RUN_URL" \
               '{text: ("🗞️ The atlas digest could not be made this month — <" + $run + "|see the run log>")}' > digest-slack.json
           fi
-          curl -sS -X POST -H 'Content-type: application/json' -d @digest-slack.json "$SLACK_WEBHOOK_URL"
+          if send digest-slack.json; then exit 0; fi
+          printf '{"text": "🗞️ The atlas digest may not have been posted this month — <%s|see it in the run>"}' "$RUN_URL" > digest-line.json
+          send digest-line.json || { echo "::error::Slack took neither this message nor the line sent in its place."; exit 1; }

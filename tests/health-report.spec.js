@@ -170,7 +170,7 @@ test("a report that Slack refuses is replaced by one line, and if that is refuse
     fs.symlinkSync(path.join(ROOT, "scripts"), path.join(dir, "scripts"));
     fs.writeFileSync(path.join(dir, "linkcheck.txt"), report(many(2, "broken", "HTTP 404")) + "\n");
     fs.writeFileSync(path.join(dir, "rota.txt"), ROTA);
-    const oneLine = expect.stringMatching(/could not be posted this month — <https:\/\/github\.com\/o\/r\/actions\/runs\/7\|see the run log>$/);
+    const oneLine = expect.stringMatching(/may not have been posted this month — <https:\/\/github\.com\/o\/r\/actions\/runs\/7\|see the run log>$/);
     expect(await run(200)).toEqual({ got: [expect.stringContaining("2 broken")], failed: false });
     expect(await run(400, 200)).toEqual({ got: [expect.stringContaining("2 broken"), oneLine], failed: false });
     expect(await run(400, 404)).toEqual({ got: [expect.stringContaining("2 broken"), oneLine], failed: true });
