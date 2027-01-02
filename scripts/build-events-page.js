@@ -313,14 +313,16 @@ const goneAt = e => Math.max(e.startD.getTime() + 3*3600e3, Date.parse(e.end) ||
   list.innerHTML = html;
   // The browser looks for a week's day, and for the place a reader had reached, before the list is there.
   // So a week's link opened in a new tab, or sent to someone, goes to its day from here, and a reload or
-  // Back goes to where the reader was, which may be far from the week they once clicked.
+  // Back goes to where the reader was, which may be far from the week they once clicked. That place is
+  // kept for each visit in the tab's history, so one visit's doesn't move another.
   const nav = performance.getEntriesByType("navigation")[0];
+  const visit = () => "events-y " + (window.navigation?.currentEntry?.key || "");
   let was = null;
-  try { if(nav && nav.type !== "navigate") was = sessionStorage.getItem("events-y"); } catch(e){}
+  try { if(nav && nav.type !== "navigate") was = sessionStorage.getItem(visit()); } catch(e){}
   const at = location.hash.startsWith("#day-") && document.getElementById(location.hash.slice(1));
-  if(was !== null) window.scrollTo(0, Number(was));
-  else if(at && !window.scrollY) at.scrollIntoView();
-  addEventListener("pagehide", () => { try { sessionStorage.setItem("events-y", window.scrollY); } catch(e){} });
+  if(Number(was)) window.scrollTo(0, Number(was));
+  else if(at && was === null && !window.scrollY) at.scrollIntoView();
+  addEventListener("pagehide", () => { try { sessionStorage.setItem(visit(), window.scrollY); } catch(e){} });
   list.addEventListener("click", ev=>{
     if(ev.target.closest("a")) return;                       // inner links win
     const card = ev.target.closest(".ev");

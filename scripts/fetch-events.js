@@ -180,9 +180,9 @@ async function pullTinkerers() {
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
     const res = await fetch(base + "/", { signal: ctl.signal, headers: { "User-Agent": browserUA } });
+    const html = res.ok ? await res.text() : "";
     clearTimeout(t);
     if (res.ok) {
-      const html = await res.text();
       for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
         let ld; try { ld = JSON.parse(m[1]); } catch { continue; }
         const items = ld["@type"] === "ItemList" ? (ld.itemListElement || []).map(x => x.item || x) : (ld["@type"] === "Event" ? [ld] : []);

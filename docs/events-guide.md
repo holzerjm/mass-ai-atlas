@@ -156,8 +156,9 @@ node scripts/fetch-events.js          # writes events.json locally, prints a per
   the 7am firing will post a second time).
 - **The page says "Events after … may be missing until the next refresh."** A Monday
   refresh was missed, `page` was raised since the last one, or one of Luma's two Boston feeds
-  failed or stopped partway, even after two more tries; the run's log shows that. If it failed
-  in the first days, the page says "Some events may be missing" and names no day. The next Monday refresh mends it. To mend it
+  failed or stopped partway, even after two more tries; the run's log shows that. Once that
+  day has passed, or if the feed failed at its first page, the page says "Some events may be
+  missing" and names no day. The next Monday refresh mends it. To mend it
   sooner, run it again with *force* ticked, because a plain run skips once the week's refresh is done;
   that posts to Slack a second time. The Slack post leaves out the page's count when its own refresh
   fell short. In January 2027 a file from before this change, with ten days in it, shows it too.

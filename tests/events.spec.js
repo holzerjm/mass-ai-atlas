@@ -246,10 +246,12 @@ test("a reload of the events page keeps the reader's place", async ({ page }) =>
   const events = Array.from({ length: 80 }, (_, i) => ({ title: `Test fixture: ${i}`, start: new Date(now + (i + 1)*8*h).toISOString(), end: null,
     url: `https://example.com/fixture-${i}`, venue: "Boston, MA", organizer: "Fixture", source: "fixture" }));
   await servePage(page);
+  const later = () => new Promise(done => setTimeout(done, 250));   // the live file takes about 0.1 s
+  let arrives = later, status = 200;
   await page.route("**/events.json*", async route => {
-    await new Promise(done => setTimeout(done, 250));   // the live file takes about 0.1 s
-    await route.fulfill({ status: 200, contentType: "application/json",
-      body: JSON.stringify({ schema: 1, generated: new Date(now).toISOString(), window_days: SLACK_DAYS, events: [], later_days: FETCH_DAYS, later: events }) });
+    await arrives();
+    await route.fulfill({ status, contentType: "application/json",
+      body: status === 200 ? JSON.stringify({ schema: 1, generated: new Date(now).toISOString(), window_days: SLACK_DAYS, events: [], later_days: FETCH_DAYS, later: events }) : "" });
   });
   const listed = () => expect(page.locator("#list .ev").first()).toBeVisible(), y = () => page.evaluate(() => Math.round(scrollY));
   for(const [width, height] of [[390, 600], [1280, 720]]){
@@ -270,6 +272,28 @@ test("a reload of the events page keeps the reader's place", async ({ page }) =>
     await listed();
     expect(page.url()).toContain("#day-");
     await expect.poll(y, `reload from the top at ${width} px`).toBe(0);
+
+    // from the top again, scrolling on before the list is there
+    let release;
+    const held = new Promise(done => { release = done; });
+    arrives = () => held;
+    await page.reload();
+    await page.evaluate(() => scrollTo(0, 60));
+    release();
+    await listed();
+    expect(await y(), `scrolled while loading at ${width} px`).toBe(60);
+    arrives = later;
+
+    // a new visit in the same tab, whose list never comes, has no place of its own to go back to
+    await page.evaluate(() => scrollTo(0, 2000));
+    await page.goto("about:blank");
+    status = 503;
+    await page.goto("./events/");
+    await expect(page.locator("#list .empty")).toBeVisible();
+    status = 200;
+    await page.reload();
+    await listed();
+    expect(await y(), `a new visit at ${width} px`).toBe(0);
   }
 });
 
@@ -312,7 +336,7 @@ test("the weekly refresh keeps an event that is under way and leaves out one tha
     globalThis.Date = class extends Real { constructor(...a){ super(...(a.length ? a : [now])); } };
     globalThis.fetch = async url => ({ ok: url in pages, status: url in pages ? 200 : 404, text: async () => pages[url] });`);
   try {
-    execFileSync(process.execPath, ["-r", offline, path.join(ROOT, "scripts", "fetch-events.js"), "--out", out],
+    execFileSync(process.execPath, ["-r", offline, path.join(ROOT, "scripts", "fetch-events.js"), "--out", out, "--days", "10"],
       { env: { ...process.env, TZ: "Asia/Tokyo" } });
     const found = JSON.parse(fs.readFileSync(out, "utf8")).events.filter(e => e.source === `luma:${cal.slug}`);
     expect(found.map(e => e.title)).toEqual(["Conference, day two of three", "Talk, an hour ago", "Meetup on Thursday"]);
