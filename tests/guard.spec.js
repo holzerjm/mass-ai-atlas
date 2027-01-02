@@ -57,7 +57,7 @@ test("the tolerance matches only that wording on that host", () => {
                    WEBKIT("https://tiles.openfreemap.org/planet/20261101_001001_pt/14/4955/6060.pbf")])
     expect(isTileFetchError(m), m).toBe(true);
   for (const m of [WEBKIT("https://the-open-accelerator.com/ecosystem/data/entities.yml"),
-                   WEBKIT("https://cdn.jsdelivr.net/npm/js-yaml@4.3.2/dist/js-yaml.min.js"),
+                   WEBKIT("https://cdn.jsdelivr.net/npm/js-yaml@4.3.3/dist/js-yaml.min.js"),
                    WEBKIT("https://tiles.openfreemap.org.example.com/fonts/x.pbf"),
                    "NetworkError when attempting to fetch resource.",
                    "Load failed",

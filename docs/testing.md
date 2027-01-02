@@ -329,6 +329,11 @@ was not: until 2026-11 its scan could land inside a fade, and the scans now wait
 | | an unknown `?checklist=` | a stale or mistyped link opening an empty dialog, or staying in the address |
 | | printed, a checklist keeps its steps, has a box beside each row, and says where it came from | the printout losing its headings or tick boxes, or a sheet of paper with no way back to the page |
 | | a chosen pathway goes into the link | a shared pathway opening at the wrong one, or a link that keeps a pathway after a new stage is chosen or the Journey is left |
+| | a link to a pathway opens at it, clear of the tabs, on four screens | the pathway someone came for being out of sight. The pathways start more than a screen down on a phone or a laptop, so until 2027-01 those showed the atlas's heading and not the pathway |
+| | a link to a pathway is still at it once the fonts are in | the heading above getting shorter with its own font, which took the question under the tabs on a phone. It runs with the browser's scroll anchoring on and off, and is skipped when no font can be fetched |
+| | once the fonts are in, the page leaves a reader who has moved on where they are | the same check pulling someone back up the page |
+| | a link to a pathway leaves the page alone on a reload, on Back, and once the reader has scrolled | the page taking a reader away from where they were |
+| | the Journey opens at its top when the link names no pathway, or one that's gone | every link to the Journey skipping its stages |
 | | a link to a pathway that doesn't exist | a stale link breaking the Journey |
 | | a pathway can be chosen by keyboard | the focus falling off the page when a pathway redraws |
 | | an organization in a step opens its drawer | a step's organizations taking only a click, or closing the drawer losing the reader's place |

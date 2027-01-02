@@ -10,8 +10,8 @@ const PATHS = yaml.load(fs.readFileSync(path.join(ROOT, "data", "pathways.yml"),
 const stageOf = p => PATHS.filter(x => x.stage === p.stage);
 const step = (page, n) => page.locator(`#stepper .step[data-n="${n}"]`);
 const pick = (page, id) => page.locator(`.pw-pick[data-pathway="${id}"]`);
-async function openJourney(page, url = "./#journey"){
-  await page.goto(url);
+async function openJourney(page, url = "./#journey", how){
+  await page.goto(url, how);
   await waitForApp(page);
   await expect(page.locator(".pw-pick").first()).toBeVisible();
 }
@@ -121,6 +121,113 @@ test.describe("pathways", () => {
     await expect(pick(page, p.id)).toHaveAttribute("aria-pressed", "true");
     await page.locator('.tab[data-view="directory"]').click();
     await expect(page).not.toHaveURL(/pathway=/);
+  });
+
+  // The pathways start more than a screen down on a phone or a laptop, so a link that leaves the
+  // page at its top shows nothing of the pathway there.
+  const below = page => page.locator("#pwAsk").evaluate(el =>   // the question above the choices, under the tabs
+    Math.round(el.getBoundingClientRect().top - document.querySelector(".nav").getBoundingClientRect().bottom));
+  const clear = (page, loc) => loc.evaluate(el => {   // all of it on screen, and none of it under the tabs
+    const box = el.getBoundingClientRect(), nav = document.querySelector(".nav").getBoundingClientRect();
+    return box.top >= nav.bottom && box.bottom <= innerHeight;
+  });
+  // The fonts change the height of the heading above, so the place to check is where the page ends up.
+  const settled = async page => { await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300); };
+  for(const [what, width, height] of [["a phone", 390, 664], ["a phone on its side", 844, 390], ["a laptop", 1280, 720], ["a big screen", 1920, 1080]]){
+    test(`a link to a pathway opens at it, clear of the tabs, on ${what}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      for(const p of [PATHS[0], PATHS.find(x => stageOf(x)[0] !== x) || PATHS.at(-1)]){
+        await openJourney(page, `./?pathway=${p.id}#journey`);
+        await settled(page);
+        // just under the tabs. On a big screen the question is in sight from the top of the page too.
+        expect(await below(page), `${p.id}: the question above the choices`).toBe(12);
+        expect(await clear(page, pick(page, p.id)), `${p.id}: its button`).toBe(true);
+        await page.goto("about:blank");   // so the next address is a visit, not a change of this one's end
+      }
+    });
+  }
+
+  async function holdFonts(page){
+    const fonts = { asked: 0 }, held = new Promise(r => { fonts.go = r; });
+    await page.route(/fonts\.gstatic\.com/, async route => { fonts.asked++; await held; await route.continue(); });
+    return fonts;
+  }
+  // Some browsers don't keep the reader's place when something above it changes height, so one test
+  // turns that off. The fonts come once the page has moved, which is when it matters.
+  for(const anchoring of ["auto", "none"]){
+    test(`a link to a pathway is still at it once the fonts are in, with overflow-anchor: ${anchoring}`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 664 });
+      const fonts = await holdFonts(page);
+      await page.addInitScript(a => addEventListener("DOMContentLoaded", () =>
+        document.documentElement.style.setProperty("overflow-anchor", a)), anchoring);
+      // not the load event, which waits for the fonts
+      await openJourney(page, `./?pathway=${PATHS[0].id}#journey`, { waitUntil: "domcontentloaded" });
+      await expect.poll(() => below(page)).toBe(12);
+      test.skip(!fonts.asked, "the page asked for no font, or Google Fonts can't be reached");
+      fonts.go();
+      await settled(page);
+      expect(await below(page), "below the tabs").toBe(12);
+    });
+  }
+
+  test("once the fonts are in, the page leaves a reader who has moved on where they are", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    const fonts = await holdFonts(page);
+    await page.addInitScript(() => addEventListener("DOMContentLoaded", () =>
+      document.documentElement.style.setProperty("overflow-anchor", "none")));
+    await openJourney(page, `./?pathway=${PATHS[0].id}#journey`, { waitUntil: "domcontentloaded" });
+    await expect.poll(() => below(page)).toBe(12);
+    test.skip(!fonts.asked, "the page asked for no font, or Google Fonts can't be reached");
+    await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
+    fonts.go();
+    await settled(page);
+    expect(await page.evaluate(() => Math.round(scrollY))).toBe(1500);
+  });
+
+  test("a link to a pathway leaves the page alone on a reload, on Back, and once the reader has scrolled", async ({ page, browserName }) => {
+    const y = () => page.evaluate(() => Math.round(scrollY));
+    const top = () => page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    const link = `./?pathway=${PATHS[0].id}#journey`;
+    await openJourney(page, link);
+    await expect.poll(y).toBeGreaterThan(200);
+    if(browserName === "chromium"){   // WebKit often brings back an older place by itself: see back.spec.js
+      await top();
+      await page.reload();
+      await waitForApp(page);
+      await expect(pick(page, PATHS[0].id)).toBeVisible();
+      await page.waitForTimeout(300);
+      expect(await y(), "after a reload at the top").toBe(0);
+      await page.goto("./credits/");
+      await page.goBack();
+      await waitForApp(page);
+      await expect(pick(page, PATHS[0].id)).toBeVisible();
+      await page.waitForTimeout(300);
+      expect(await y(), "after Back to the top").toBe(0);
+    }
+
+    // the file is slow, and the reader has started down the page by themselves
+    let go;
+    const held = new Promise(r => { go = r; });
+    await page.route("**/data/pathways.yml", async route => { await held; await route.continue(); });
+    await page.goto("about:blank");
+    await page.goto(link);
+    await waitForApp(page);
+    await page.evaluate(() => window.scrollTo({ top: 120, behavior: "instant" }));
+    go();
+    await expect(pick(page, PATHS[0].id)).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(await y(), "after the reader has scrolled").toBe(120);
+  });
+
+  test("the Journey opens at its top when the link names no pathway, or one that's gone", async ({ page }) => {
+    for(const url of ["./#journey", "./?pathway=no-such-route#journey"]){
+      await page.goto(url);   // not openJourney(): the first stage of a copy can have no pathway
+      await waitForApp(page);
+      await page.waitForFunction(() => PATHWAYS.length > 0);
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => scrollY), url).toBe(0);
+      await page.goto("about:blank");
+    }
   });
 
   test("a link to a pathway that doesn't exist opens the Journey as usual", async ({ page }) => {

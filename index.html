@@ -1098,7 +1098,7 @@ browse the <a href="e/">full organization index</a> or use the open dataset
      and unpkg sometimes failed to deliver it in time, which left L.maplibreGL undefined -->
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/js-yaml@4.3.2/dist/js-yaml.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-yaml@4.3.3/dist/js-yaml.min.js"></script>
 <!-- Ajv 8.17.1 is the newest browser build on a CDN (npm uses 8.20.0); its advisory
      GHSA-2g4f-4pwh-qvx6 needs the $data option, which atlas-data.js doesn't enable -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ajv/8.17.1/ajv7.min.js"></script>
@@ -3160,6 +3160,23 @@ fetch("data/pathways.yml")
     const linked = PATHWAYS.find(p=>p.id===jrPathway);
     if(linked){ jrStage = linked.stage; renderStepper(); } else jrPathway = "";
     renderJourney();
+    // A link to a pathway opens at it. The pathways start more than a screen down on a phone or a
+    // laptop, so until 2027-01 those showed the atlas's heading and not the pathway someone had come
+    // for. Only on arriving by a link: a reload and a step back do what they did, and someone who
+    // has started down the page stays where they are.
+    const came = performance.getEntriesByType("navigation")[0]?.type;
+    if(linked && currentView === "journey" && !scrollY && came !== "reload" && came !== "back_forward"){
+      const openAt = ()=>{
+        const top = document.querySelector(".pw")?.getBoundingClientRect().top;
+        if(top !== undefined) window.scrollTo({top: scrollY + top - document.querySelector(".nav").offsetHeight - 12, behavior:"instant"});
+      };
+      openAt();
+      // The heading above gets shorter when its font comes in. Chromium and Firefox move the page
+      // with it. Where that doesn't happen, the page is still at `at`, and this does it. It isn't
+      // bringOnScreen(), whose held jump undid the browser's move when the font came in just then.
+      const at = scrollY;
+      document.fonts?.ready.then(()=>{ if(scrollY === at) openAt(); });
+    }
     if(PATHWAYS.some(p=>p.id===pendingChecklist)) setTimeout(()=>{   // as a shared shortlist opens
       const asked = pendingChecklist; pendingChecklist = "";
       if(asked) onArrival(()=>openChecklist(asked));                 // Back can have called it off

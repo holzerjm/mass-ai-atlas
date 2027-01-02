@@ -173,7 +173,7 @@ test("a pathway's page opens the Founder Journey at it, its checklist, and the D
   await main.getByRole("link", { name: "Open in the atlas" }).click();
   await waitForApp(page);
   await expect(page.locator(`.pw-pick[data-pathway="${p.id}"]`)).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".pw-lead")).toBeVisible();
+  await expect(page.locator(".pw-lead")).toBeInViewport();
 
   await page.goto(`./e/pathways/${p.id}/`);
   await main.getByRole("link", { name: "Open as a checklist" }).click();
