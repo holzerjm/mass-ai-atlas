@@ -24,7 +24,7 @@
 <!-- Apply saved theme before render to avoid a flash. Page defaults to dark (its native design); light only if the user chose it. -->
 <script>(function(){try{if(localStorage.getItem('toa-atlas-theme')==='light'){document.documentElement.classList.remove('dark');}}catch(e){}})();</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.2/maplibre-gl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <style>
 :root{
@@ -1093,7 +1093,7 @@ browse the <a href="e/">full organization index</a> or use the open dataset
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.2/maplibre-gl.min.js"></script>
 <!-- cdnjs doesn't host the maplibre-gl-leaflet plugin; jsDelivr serves the same npm file,
      and unpkg sometimes failed to deliver it in time, which left L.maplibreGL undefined -->
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
@@ -2390,7 +2390,7 @@ function listOnScreen(inp, res){
 // OpenFreeMap vector basemap via maplibre-gl-leaflet — keyless, unlimited,
 // commercial use permitted. Leaflet stays the map engine; only the base layer
 // renders through MapLibre GL. Fallback style host if OpenFreeMap ever
-// degrades: swap the style URLs for VersaTiles (colorful/eclipse).
+// degrades: swap the style URLs for VersaTiles (colorful/eclipse), and the credit in makeBasemap below.
 const MAP_STYLES = {
   // dark = our own graft of OpenFreeMap fiord + positron's highway shields,
   // airport and river labels (see map-style-dark.json; sprites/fonts/tiles
@@ -2399,9 +2399,12 @@ const MAP_STYLES = {
   light: "https://tiles.openfreemap.org/styles/positron"
 };
 const currentTheme = () => document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+// The credit is written here, in the words OpenFreeMap asks for, and not taken from what it sends with the
+// tiles: Leaflet puts a credit on the page as HTML, without cleaning it. The plugin reads ours only from
+// attributionControl, and ignores an `attribution`.
 const makeBasemap = () => L.maplibreGL({
   style: MAP_STYLES[currentTheme()],
-  attribution:'&copy; <a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  attributionControl:{ customAttribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }
 });
 function setMapTiles(){ if(!map) return; if(mapTiles) map.removeLayer(mapTiles); mapTiles = makeBasemap().addTo(map); }
 (function initMap(){

@@ -76,7 +76,7 @@ build artifact in between.
 | `scripts/` | validate, exports, link check, freshness rota, the events pipeline |
 | `tests/` | more than 350 Playwright tests over the four views, deep links, search, filters, the Galaxy on phones, keyboard use, the shortlist, events, credits, and accessibility in both themes |
 
-Map stack: Leaflet 1.9.4 with a MapLibre GL 5.24.0 vector basemap from OpenFreeMap (keyless),
+Map stack: Leaflet 1.9.4 with a MapLibre GL 5.24.2 vector basemap from OpenFreeMap (keyless),
 markercluster 1.5.3. All from CDNs — there is nothing to bundle.
 
 ## Where to cut into it

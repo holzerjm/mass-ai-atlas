@@ -61,13 +61,13 @@ mapTiles = L.tileLayer(TILE_URLS[currentTheme()], {
 In `<head>`:
 
 ```html
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.2/maplibre-gl.min.css">
 ```
 
 With the other scripts, **after** Leaflet and **before** your app code:
 
 ```html
-<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.2/maplibre-gl.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 ```
 
@@ -85,7 +85,7 @@ const MAP_STYLES = {
 };
 const makeBasemap = () => L.maplibreGL({
   style: MAP_STYLES[currentTheme()],
-  attribution:'&copy; <a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  attributionControl:{ customAttribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }
 });
 mapTiles = makeBasemap().addTo(map);
 ```
@@ -133,7 +133,10 @@ in the tile pane by default.
 ### Step 5 — attribution (required)
 
 OpenStreetMap's license requires attribution; OpenFreeMap asks for credit too.
-Use the attribution string in Step 2 verbatim. Remove the CARTO credit.
+Use the credit in Step 2 verbatim. Remove the CARTO credit. Keep it under
+`attributionControl`: the plugin ignores a plain `attribution` and shows the text
+the tile provider sends instead, which Leaflet puts on the page as HTML without
+cleaning it.
 
 ## 4. Verification checklist (what actually bit us)
 
@@ -159,7 +162,8 @@ Run the page locally and check, in **both themes**:
 - **No key, no quota, nothing to rotate.** Any CARTO key the page used can be
   left to lapse once every page is migrated.
 - **Fallback host** if OpenFreeMap ever degrades: VersaTiles
-  (`colorful`/`eclipse` styles) — swapping means changing only the style URLs.
+  (`colorful`/`eclipse` styles) — swapping means changing the style URLs and the
+  credit in `makeBasemap`, which names the host the tiles come from.
   Self-hosting OpenFreeMap tiles is also supported by the project.
 - Styles are Positron/Fiord derivatives (BSD/CC0-licensed OpenMapTiles styles);
   data is © OpenStreetMap contributors (ODbL) — hence the attribution line.
