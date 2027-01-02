@@ -54,6 +54,7 @@ real work is the research behind each entry, and the care to keep it current.
 |---|---|
 | `data/entities.schema.yml` | The `lat` and `lng` limits form a box around Massachusetts that catches typed-in mistakes. Set your region's box. |
 | `scripts/towns.js` | The cities and towns an entry's `town` may name. Put in your region's, or empty the list to make `town` optional free text. |
+| `index.html`, `COUNTY_TOWNS` and `SEARCH_REGIONS` | The counties and region names the search knows, such as "western mass", with the towns in each. Put in your own, or set them to `{}` and `[]`. |
 | `scripts/kpi.js`, `CORE_TOWNS` and `CITY_HALL` | The KPI summary reports the share of entries outside Boston and Cambridge, and beyond 25 miles of Boston City Hall. Name your own center. |
 | `index.html` and `atlas3d.html`, `ATLAS_ZONE`, and `scripts/today.js`, `ZONE` | The time zone a deadline's last day ends in. All three say `America/New_York`. The 3D page shows event days in it too. |
 | `scripts/build-events-page.js`, `TZ`, and `.github/workflows/weekly-events.yml` | The time zone the events page and the weekly Slack post show days and times in, and the one the Monday 7 AM refresh goes by. Both files say `America/New_York`. After changing `TZ`, run the script and commit the `events/index.html` it writes. |

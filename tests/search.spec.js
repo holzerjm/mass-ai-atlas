@@ -70,6 +70,86 @@ test("a city finds every entry in it, whatever its address calls the place", asy
   await expect(page.locator("#dirCount")).not.toContainText("closest");
 });
 
+// Until 2027-01 "western massachusetts" found 2 of the 11 entries there, the two whose text says so.
+test("a region or a county finds every entry in its towns, by each of its names", async ({ page }) => {
+  const found = await page.evaluate(() => {
+    const places = [...Object.keys(COUNTY_TOWNS).map(c => ({ names: [foldText(c) + " county"], counties: [c] })), ...SEARCH_REGIONS];
+    return places.flatMap(({ names, counties, towns }) => names.map(name => {
+      const r = searchEntries(name), ids = r.list.map(d => d.id).join();
+      const other = [`the ${name}`, `the ${name} area`, `${name} region`, `${name}, MA`, name.replace(/ mass$/, " MA")].filter(q => searchEntries(q).list.map(d => d.id).join() !== ids);
+      return { name, other, towns: [...(counties || []).map(c => COUNTY_TOWNS[c]), towns].filter(Boolean).join(", ").split(", "), ids: r.list.map(d => d.id), exact: r.exact, read: r.read };
+    }));
+  });
+  test.skip(!found.length, "this atlas names no regions");
+  const says = (d, name) => ` ${[d.name, d.loc, d.desc, d.why, ...d.tags].join(" ").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ")} `.includes(` ${name}`);
+  for(const { name, other, towns, ids, exact, read } of found){
+    const there = DATA.filter(d => towns.includes(d.town));
+    for(const d of there) expect(ids, `"${name}" finds ${d.name}, in ${d.town}`).toContain(d.id);
+    // and nothing from elsewhere, unless its own text names the region by one of its names
+    const same = found.filter(f => f.towns.join() === towns.join()).map(f => f.name);
+    for(const id of ids.filter(id => !towns.includes(byId[id].town))) expect(same.some(n => says(byId[id], n)), `"${name}" finds ${byId[id].name}, in ${byId[id].town}`).toBe(true);
+    if(there.length) expect(exact, `"${name}" finds entries there, not the closest ones`).toBe(true);
+    expect(read, `"${name}" is read as it was typed`).toEqual([]);
+    expect(other, `and finds the same with more of the place's name around it`).toEqual([]);
+  }
+  // beside another word, through the box itself: everything there that offers it, and nothing from elsewhere
+  const has = f => DATA.filter(d => f.towns.includes(d.town) && d.offers.includes("mentorship"));
+  const one = found.find(f => has(f).length > 1 && has(f).length < 20);
+  if(!one) return;   // a small atlas may have none
+  await search(page, `mentors in ${one.name}`);
+  const names = await shownIds(page);
+  for(const d of has(one)) expect(names, `"mentors in ${one.name}" finds ${d.name}`).toContain(d.name);
+  for(const d of DATA.filter(d => names.includes(d.name) && !one.towns.includes(d.town))) expect(says(d, one.name), `"mentors in ${one.name}" finds ${d.name}, in ${d.town}`).toBe(true);
+  await expect(page.locator("#dirCount")).not.toContainText("closest");
+  // "mass" after a region is the state, unless it begins a name of its own
+  await search(page, "boston area mass robotics");
+  expect((await shownIds(page))[0]).toMatch(/^MassRobotics/);
+});
+
+// A part of a region's name isn't the region: "boston" would be everything in Greater Boston, and
+// "south boston" the South Shore.
+test("one word of a region's name doesn't bring in the region", async ({ page }) => {
+  const { codes, parts } = await page.evaluate(() => {
+    const names = SEARCH_REGIONS.flatMap(r => r.names);
+    const parts = [...new Set(names.filter(n => n.includes(" ")).flatMap(n => n.split(" ")))].filter(w => w.length > 2 && !names.includes(w));
+    return { codes: parts.map(w => [w, DATA.filter(d => termWeight(d, { forms: [w] }) && !["name", "vocab", "place", "cat", "text"].some(f => hasForm(searchDoc(d)[f], w)) && !searchDoc(d).called[2].split(" ").includes(w)).map(d => d.id)]).filter(([, ids]) => ids.length), parts };
+  });
+  test.skip(!parts.length, "this atlas names no regions of two words");
+  expect(codes).toEqual([]);
+});
+
+// The lists in index.html against the validator's: a town left out would never be found by region.
+test("every town is in one county, and every region is made of real towns", async ({ page }) => {
+  const { TOWNS } = require("../scripts/towns.js");
+  const { counties, regions } = await page.evaluate(() => ({ counties: COUNTY_TOWNS, regions: SEARCH_REGIONS }));
+  test.skip(!Object.keys(counties).length || !TOWNS.length, "this atlas lists no towns");
+  expect(Object.values(counties).flatMap(t => t.split(", ")).sort()).toEqual([...TOWNS].sort());
+  for(const r of regions){
+    expect((r.counties || []).filter(c => !counties[c]), r.names[0]).toEqual([]);
+    const towns = [...(r.counties || []).map(c => counties[c]), r.towns].filter(Boolean).join(", ").split(", ");
+    expect(towns.filter(t => !TOWNS.includes(t)), r.names[0]).toEqual([]);
+    expect(towns.filter((t, i) => towns.indexOf(t) !== i), `${r.names[0]}: a town twice`).toEqual([]);
+  }
+  const names = regions.flatMap(r => r.names);
+  expect(names.filter((n, i) => names.indexOf(n) !== i), "a name given to two regions").toEqual([]);
+
+  // Written out, because every check above reads the lists it is checking: a town in each of this
+  // atlas's regions, and how many the region has. Change one here when you change its list.
+  if(!TOWNS.includes("Pittsfield")) return;   // another region's atlas
+  const known = { "western mass": ["Pittsfield", 101], berkshires: ["North Adams", 32], "pioneer valley": ["Northampton", 69],
+    "central mass": ["Worcester", 60], "north central mass": ["Fitchburg", 26], "blackstone valley": ["Uxbridge", 11],
+    metrowest: ["Framingham", 23], "greater boston": ["Cambridge", 101], "merrimack valley": ["Lowell", 23], "north shore": ["Salem", 19],
+    "cape ann": ["Gloucester", 4], "northeastern mass": ["Lowell", 42], "south shore": ["Quincy", 25], "south coast": ["New Bedford", 16],
+    "southeastern mass": ["Brockton", 44], "cape cod": ["Falmouth", 15], "marthas vineyard": ["Edgartown", 6], "the islands": ["Nantucket", 8],
+    "cape and islands": ["Falmouth", 23], "berkshire county": ["Pittsfield", 32], "worcester county": ["Worcester", 60], "middlesex county": ["Cambridge", 54] };
+  const inEach = await page.evaluate(known => Object.fromEntries(Object.entries(known).map(([name, [town]]) => {
+    const towns = [...regionsOf].filter(([, codes]) => codes.includes((searchSame.get(name) || [])[0])).map(([t]) => t);
+    return [name, [towns.includes(town) ? town : "", towns.length]];
+  })), known);
+  expect(inEach).toEqual(known);
+  expect(regions.length, "a region with no town named here").toBe(Object.keys(known).filter(n => !n.endsWith(" county")).length);
+});
+
 // An entry marked statewide seldom uses the word itself: until 2026-11 "statewide" found 2 of the
 // 10 so marked. The search reads the mark, and knows a few other ways a founder says it.
 test("\"statewide\" finds every entry that serves the whole state, however a founder says it", async ({ page }) => {
@@ -165,7 +245,12 @@ test("a slip in a word still finds it, and the page says what it searched for", 
     expect(await shownIds(page), `"${typed}" finds what "${meant}" does`).toEqual(names);
     await expect(count).toContainText(`showing “${meant}” for “${typed}”`);
   }
-  for(const word of ["police", "mental", "tumor", "inventors", "Acton", "Bolton"]){
+  // in a region's name, where the corrected word has to join the one before it
+  expect(await page.evaluate(() => {
+    const ids = q => searchEntries(q).list.map(d => d.id).join();
+    return [ids("western massachusets") === ids("western massachusetts"), searchEntries("western massachusets").read];
+  })).toEqual([true, [["massachusets", "massachusetts"]]]);
+  for(const word of ["police", "mental", "tumor", "inventors", "Acton", "Bolton", "masks", "country", "store", "inland", "spore"]){
     expect(await page.evaluate(w => searchEntries(w).read, word), `"${word}" is a word of its own`).toEqual([]);
   }
 });

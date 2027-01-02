@@ -1524,6 +1524,152 @@ const searchSame = new Map(SEARCH_SAME.flatMap(group => group.map(w => [w, group
   ["first customer", "pilot"], ["venture capitalist", "vc"], ["entrepreneurship", "entrepreneur"], ["inventor", "invent"],
   ["advice", "mentor"]]
   .forEach(([typed, ...means]) => searchSame.set(typed, means.flatMap(w => searchSame.get(w) || [w])));
+// Region and county names. An address gives only a town, so until 2027-01 "western massachusetts"
+// found 2 of the 11 entries there, the two whose text happens to say so, and "cape cod" found a
+// company whose name starts with "Code". An entry is in every region its town is in. The counties
+// are the Census Bureau's, as in scripts/towns.js. A region with no official edge follows the list
+// named beside it. tests/search.spec.js checks that every town is in a county, that the towns are
+// real, and how many each region has.
+const COUNTY_TOWNS = {
+  Barnstable: "Barnstable, Bourne, Brewster, Chatham, Dennis, Eastham, Falmouth, Harwich, Mashpee, Orleans, " +
+    "Provincetown, Sandwich, Truro, Wellfleet, Yarmouth",
+  Berkshire: "Adams, Alford, Becket, Cheshire, Clarksburg, Dalton, Egremont, Florida, Great Barrington, " +
+    "Hancock, Hinsdale, Lanesborough, Lee, Lenox, Monterey, Mount Washington, New Ashford, New " +
+    "Marlborough, North Adams, Otis, Peru, Pittsfield, Richmond, Sandisfield, Savoy, Sheffield, " +
+    "Stockbridge, Tyringham, Washington, West Stockbridge, Williamstown, Windsor",
+  Bristol: "Acushnet, Attleboro, Berkley, Dartmouth, Dighton, Easton, Fairhaven, Fall River, Freetown, " +
+    "Mansfield, New Bedford, North Attleborough, Norton, Raynham, Rehoboth, Seekonk, Somerset, " +
+    "Swansea, Taunton, Westport",
+  Dukes: "Aquinnah, Chilmark, Edgartown, Gosnold, Oak Bluffs, Tisbury, West Tisbury",
+  Essex: "Amesbury, Andover, Beverly, Boxford, Danvers, Essex, Georgetown, Gloucester, Groveland, " +
+    "Hamilton, Haverhill, Ipswich, Lawrence, Lynn, Lynnfield, Manchester-by-the-Sea, Marblehead, " +
+    "Merrimac, Methuen, Middleton, Nahant, Newbury, Newburyport, North Andover, Peabody, Rockport, " +
+    "Rowley, Salem, Salisbury, Saugus, Swampscott, Topsfield, Wenham, West Newbury",
+  Franklin: "Ashfield, Bernardston, Buckland, Charlemont, Colrain, Conway, Deerfield, Erving, Gill, " +
+    "Greenfield, Hawley, Heath, Leverett, Leyden, Monroe, Montague, New Salem, Northfield, Orange, " +
+    "Rowe, Shelburne, Shutesbury, Sunderland, Warwick, Wendell, Whately",
+  Hampden: "Agawam, Blandford, Brimfield, Chester, Chicopee, East Longmeadow, Granville, Hampden, Holland, " +
+    "Holyoke, Longmeadow, Ludlow, Monson, Montgomery, Palmer, Russell, Southwick, Springfield, " +
+    "Tolland, Wales, West Springfield, Westfield, Wilbraham",
+  Hampshire: "Amherst, Belchertown, Chesterfield, Cummington, Easthampton, Goshen, Granby, Hadley, Hatfield, " +
+    "Huntington, Middlefield, Northampton, Pelham, Plainfield, South Hadley, Southampton, Ware, " +
+    "Westhampton, Williamsburg, Worthington",
+  Middlesex: "Acton, Arlington, Ashby, Ashland, Ayer, Bedford, Belmont, Billerica, Boxborough, Burlington, " +
+    "Cambridge, Carlisle, Chelmsford, Concord, Dracut, Dunstable, Everett, Framingham, Groton, " +
+    "Holliston, Hopkinton, Hudson, Lexington, Lincoln, Littleton, Lowell, Malden, Marlborough, " +
+    "Maynard, Medford, Melrose, Natick, Newton, North Reading, Pepperell, Reading, Sherborn, Shirley, " +
+    "Somerville, Stoneham, Stow, Sudbury, Tewksbury, Townsend, Tyngsborough, Wakefield, Waltham, " +
+    "Watertown, Wayland, Westford, Weston, Wilmington, Winchester, Woburn",
+  Nantucket: "Nantucket",
+  Norfolk: "Avon, Bellingham, Braintree, Brookline, Canton, Cohasset, Dedham, Dover, Foxborough, Franklin, " +
+    "Holbrook, Medfield, Medway, Millis, Milton, Needham, Norfolk, Norwood, Plainville, Quincy, " +
+    "Randolph, Sharon, Stoughton, Walpole, Wellesley, Westwood, Weymouth, Wrentham",
+  Plymouth: "Abington, Bridgewater, Brockton, Carver, Duxbury, East Bridgewater, Halifax, Hanover, Hanson, " +
+    "Hingham, Hull, Kingston, Lakeville, Marion, Marshfield, Mattapoisett, Middleborough, Norwell, " +
+    "Pembroke, Plymouth, Plympton, Rochester, Rockland, Scituate, Wareham, West Bridgewater, Whitman",
+  Suffolk: "Boston, Chelsea, Revere, Winthrop",
+  Worcester: "Ashburnham, Athol, Auburn, Barre, Berlin, Blackstone, Bolton, Boylston, Brookfield, Charlton, " +
+    "Clinton, Douglas, Dudley, East Brookfield, Fitchburg, Gardner, Grafton, Hardwick, Harvard, " +
+    "Holden, Hopedale, Hubbardston, Lancaster, Leicester, Leominster, Lunenburg, Mendon, Milford, " +
+    "Millbury, Millville, New Braintree, North Brookfield, Northborough, Northbridge, Oakham, Oxford, " +
+    "Paxton, Petersham, Phillipston, Princeton, Royalston, Rutland, Shrewsbury, Southborough, " +
+    "Southbridge, Spencer, Sterling, Sturbridge, Sutton, Templeton, Upton, Uxbridge, Warren, Webster, " +
+    "West Boylston, West Brookfield, Westborough, Westminster, Winchendon, Worcester",
+};
+const SEARCH_REGIONS = [
+  // The four counties the state's budget brief on the region counts:
+  // budget.digital.mass.gov/govbudget/fy27/budbriefpdf/bb13_fy27_western_mass.pdf
+  { names: ["western massachusetts", "western mass", "western ma", "west mass", "west ma", "west massachusetts", "wmass"], counties: ["Berkshire", "Franklin", "Hampden", "Hampshire"] },
+  { names: ["berkshires"], counties: ["Berkshire"] },
+  // The Connecticut River's three counties, as people use the name. Its planning commission covers
+  // two.
+  { names: ["pioneer valley"], counties: ["Franklin", "Hampden", "Hampshire"] },
+  // What people usually mean by it. No agency publishes this exact list.
+  { names: ["central massachusetts", "central mass", "central ma"], counties: ["Worcester"] },
+  // The North Central Massachusetts Chamber of Commerce's: northcentralmass.com/overview
+  { names: ["north central massachusetts", "north central mass", "north central ma", "montachusett"],
+    towns: "Ashburnham, Ashby, Athol, Ayer, Barre, Clinton, Fitchburg, Gardner, Groton, Harvard, " +
+      "Hubbardston, Lancaster, Leominster, Lunenburg, Orange, Pepperell, Petersham, Phillipston, " +
+      "Princeton, Royalston, Shirley, Sterling, Templeton, Townsend, Westminster, Winchendon" },
+  // The Blackstone Valley Chamber of Commerce's: blackstonevalley.org
+  { names: ["blackstone valley"],
+    towns: "Blackstone, Douglas, Grafton, Hopedale, Mendon, Millbury, Millville, Northbridge, Sutton, " +
+      "Upton, Uxbridge" },
+  // The MetroWest Chamber of Commerce's, which holds the regional planners' ten:
+  // metrowest.org/our-service-area
+  { names: ["metrowest", "metro west", "metrowest boston", "boston metrowest", "boston metro west"],
+    towns: "Ashland, Bellingham, Dover, Framingham, Franklin, Holliston, Hopedale, Hopkinton, Hudson, " +
+      "Marlborough, Medfield, Medway, Milford, Millis, Natick, Northborough, Sherborn, " +
+      "Southborough, Sudbury, Wayland, Wellesley, Westborough, Weston" },
+  // The Metropolitan Area Planning Council's 101: mapc.org/resource-library/101-cities-towns. Lowell
+  // and Andover are out on purpose.
+  { names: ["greater boston", "greater boston area", "boston area", "boston region", "metro boston", "boston metro", "metropolitan boston"],
+    towns: "Acton, Arlington, Ashland, Bedford, Bellingham, Belmont, Beverly, Bolton, Boston, " +
+      "Boxborough, Braintree, Brookline, Burlington, Cambridge, Canton, Carlisle, Chelsea, " +
+      "Cohasset, Concord, Danvers, Dedham, Dover, Duxbury, Essex, Everett, Foxborough, Framingham, " +
+      "Franklin, Gloucester, Hamilton, Hanover, Hingham, Holbrook, Holliston, Hopkinton, Hudson, " +
+      "Hull, Ipswich, Lexington, Lincoln, Littleton, Lynn, Lynnfield, Malden, " +
+      "Manchester-by-the-Sea, Marblehead, Marlborough, Marshfield, Maynard, Medfield, Medford, " +
+      "Medway, Melrose, Middleton, Milford, Millis, Milton, Nahant, Natick, Needham, Newton, " +
+      "Norfolk, North Reading, Norwell, Norwood, Peabody, Pembroke, Quincy, Randolph, Reading, " +
+      "Revere, Rockland, Rockport, Salem, Saugus, Scituate, Sharon, Sherborn, Somerville, " +
+      "Southborough, Stoneham, Stoughton, Stow, Sudbury, Swampscott, Topsfield, Wakefield, Walpole, " +
+      "Waltham, Watertown, Wayland, Wellesley, Wenham, Weston, Westwood, Weymouth, Wilmington, " +
+      "Winchester, Winthrop, Woburn, Wrentham" },
+  // Two of the state's workforce areas, Merrimack Valley (15) and Greater Lowell (8), joined because
+  // people count Lowell in: mass.gov/doc/list-of-cities-and-towns-in-workforce-areas
+  { names: ["merrimack valley", "merrimac valley", "merrimack river valley"],
+    towns: "Amesbury, Andover, Billerica, Boxford, Chelmsford, Dracut, Dunstable, Georgetown, Groveland, " +
+      "Haverhill, Lawrence, Lowell, Merrimac, Methuen, Newbury, Newburyport, North Andover, Rowley, " +
+      "Salisbury, Tewksbury, Tyngsborough, West Newbury, Westford" },
+  // The state's North Shore workforce area: masshire-northshorewb.com/about
+  { names: ["north shore", "northshore"],
+    towns: "Beverly, Danvers, Essex, Gloucester, Hamilton, Ipswich, Lynn, Lynnfield, " +
+      "Manchester-by-the-Sea, Marblehead, Middleton, Nahant, Peabody, Rockport, Salem, Saugus, " +
+      "Swampscott, Topsfield, Wenham" },
+  // The state's four: mass.gov/info-details/cape-ann-community-wildfire-protection-plan
+  { names: ["cape ann"],
+    towns: "Essex, Gloucester, Manchester-by-the-Sea, Rockport" },
+  // The state's three workforce areas there, which are Essex County, Lowell and the seven around
+  // Lowell.
+  { names: ["northeastern massachusetts", "northeastern mass", "northeastern ma", "northeast massachusetts", "northeast mass", "northeast ma"], counties: ["Essex"],
+    towns: "Billerica, Chelmsford, Dracut, Dunstable, Lowell, Tewksbury, Tyngsborough, Westford" },
+  // The South Shore Chamber of Commerce's: southshorechamber.org/our-region-affiliates
+  { names: ["south shore"],
+    towns: "Abington, Braintree, Canton, Carver, Cohasset, Duxbury, Halifax, Hanover, Hanson, Hingham, " +
+      "Holbrook, Hull, Kingston, Marshfield, Milton, Norwell, Pembroke, Plymouth, Plympton, Quincy, " +
+      "Randolph, Rockland, Scituate, Weymouth, Whitman" },
+  // The One SouthCoast Chamber's, without its two in Rhode Island: onesouthcoast.com
+  { names: ["south coast", "southcoast"],
+    towns: "Acushnet, Dartmouth, Dighton, Fairhaven, Fall River, Freetown, Marion, Mattapoisett, New " +
+      "Bedford, Rehoboth, Rochester, Seekonk, Somerset, Swansea, Wareham, Westport" },
+  // The two planning agencies there: srpedd.org (27 towns) and oldcolonyplanning.org (17).
+  { names: ["southeastern massachusetts", "southeastern mass", "southeastern ma", "southeast massachusetts", "southeast mass", "southeast ma"],
+    towns: "Abington, Acushnet, Attleboro, Avon, Berkley, Bridgewater, Brockton, Carver, Dartmouth, " +
+      "Dighton, Duxbury, East Bridgewater, Easton, Fairhaven, Fall River, Freetown, Halifax, " +
+      "Hanover, Hanson, Kingston, Lakeville, Mansfield, Marion, Mattapoisett, Middleborough, New " +
+      "Bedford, North Attleborough, Norton, Pembroke, Plainville, Plymouth, Plympton, Raynham, " +
+      "Rehoboth, Rochester, Seekonk, Somerset, Stoughton, Swansea, Taunton, Wareham, West " +
+      "Bridgewater, Westport, Whitman" },
+  { names: ["cape cod", "the cape"], counties: ["Barnstable"] },
+  // Dukes County without Gosnold, which is the Elizabeth Islands.
+  { names: ["marthas vineyard", "the vineyard"],
+    towns: "Aquinnah, Chilmark, Edgartown, Oak Bluffs, Tisbury, West Tisbury" },
+  { names: ["the islands"], counties: ["Dukes", "Nantucket"] },
+  { names: ["cape and islands", "cape and the islands", "cape islands", "cape cod and islands", "cape cod and the islands", "cape cod islands", "cape cod the islands", "cape the islands"], counties: ["Barnstable", "Dukes", "Nantucket"] },
+];
+// A region is found by its whole name and no part of it: "south" in "south boston" isn't the South
+// Coast, and "boston" isn't Greater Boston. So an entry carries each name as one word behind a colon,
+// which nobody can type.
+const regionsOf = new Map();
+[...Object.entries(COUNTY_TOWNS).map(([county, towns]) => ({ names: [foldText(county) + " county"], towns })), ...SEARCH_REGIONS]
+  .forEach(({ names, counties, towns }) => {
+    // "western ma" can be typed, but in an entry's text it would also be "western manufacturers"
+    const code = ":" + names[0].replaceAll(" ", ""), forms = [code, ...names.filter(name => !name.endsWith(" ma"))];
+    names.forEach(name => searchSame.set(name, forms));
+    [...(counties || []).map(c => COUNTY_TOWNS[c]), towns].filter(Boolean).join(", ").split(", ")
+      .forEach(town => regionsOf.set(town, [...(regionsOf.get(town) || []), code]));
+  });
 const singular = w => w.length > 4 && w.endsWith("ies") ? w.slice(0, -3) + "y"
   : /..(ch|sh|ss|x)es$/.test(w) ? w.slice(0, -2)
   : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
@@ -1566,11 +1712,14 @@ function slips(a, b){
 // 100 everyday words as another; now about 1 in 100 are. The first letter has to
 // be right, and words under five letters are left alone. So are these, which are one slip from a
 // word here and mean something else. The page says what it read a word as.
-const SEARCH_REAL = new Set(("acton auction bolton cast commuter commuting companion corpus crop evacuation film " +
-  "finder flood guided hiking inventing inventory jones lighting liver margin maternal mayor mental organizer overnight paris perk " +
-  "pivot police processor redis server servo shoe smart sonos spacex speed sprint stimulation symbiotic tumor wafer").split(" "));
+const SEARCH_REAL = new Set(("acton auction bolton cast coat commuter commuting companion corpus country crop dude dune dupe " +
+  "evacuation film finder flood grater greeter guided hiking inland inventing inventory jones lighting " +
+  "liver margin mask maternal mayor mental organizer overnight paris perk pivot police processor redis " +
+  "server servo shoe smart snore sonos sore spacex speed spore sprint stimulation store symbiotic tumor " +
+  "wafer").split(" "));
 const respelled = new Map();
 function respell(w){
+  if(w === "massachusets") return "massachusetts";   // it starts a word the search knows, so isKnown() lets it by
   if(w.length < 5 || /[0-9]/.test(w) || inSet(SEARCH_REAL, w) || isKnown(w)) return w;
   if(!respelled.has(w)){
     const { words } = searchWords(), near = k => k.length > 4 && Math.abs(k.length - w.length) < 2 && slips(w, k) === 1;
@@ -1615,12 +1764,17 @@ function searchTerms(query){
   // "grants for startups" asks for grants
   const forWhom = words.findIndex((w, i) => w === "for" && i && !inSet(SEARCH_SKIP, words[i - 1]) && !inSet(SEARCH_SOFT, words[i - 1]));
   const isFor = (what, i) => ["startup", "founder"].includes(what) && forWhom >= 0 && forWhom < i;
+  const phraseAt = i => [5, 4, 3, 2, 1].find(n => i + n <= words.length && searchForms(words.slice(i, i + n).join(" "))) || 0;
   for(let i = 0; i < words.length; ){
-    const n = [3, 2, 1].find(n => i + n <= words.length && searchForms(words.slice(i, i + n).join(" ")));
+    const n = phraseAt(i);
+    // "the cape" is Cape Cod, but "the cape and islands" and "the cape ann coast" start a word later
+    if(words[i] === "the" && phraseAt(i + 1) >= Math.max(n, 1)){ i++; continue; }
     if(n){
       const phrase = words.slice(i, i + n).join(" "), forms = searchForms(phrase);
       add(phrase, forms, isFor(forms[0], i));
       i += n;
+      // "the western mass area", "worcester county, MA": the rest of the place, not more to look for
+      if(forms[0][0] === ":") while(["area", "region", "ma", "mass", "massachusetts"].includes(words[i]) && !joins(words[i], words[i + 1])) i++;
       continue;
     }
     const w = words[i], next = words[i + 1];
@@ -1651,12 +1805,13 @@ function searchTerms(query){
 // is the address and the town: an address often names only a neighborhood or a campus ("Kendall Sq",
 // "Seaport", "Allston"), so until 2026-11 "Cambridge" missed the MIT-IBM lab and "Boston" the Harvard
 // Innovation Labs. 15 entries named their city nowhere, and 5 more only in passing.
-const SEARCH_FIELDS = [["name", 4], ["vocab", 4], ["place", 3], ["cat", 2], ["text", .25]];
+const SEARCH_FIELDS = [["name", 4], ["vocab", 4], ["place", 3], ["region", 3], ["cat", 2], ["text", .25]];
 let searchDocs = null;
 function searchDoc(d){
   const pad = s => " " + foldText(s) + " ";
   searchDocs = searchDocs || Object.fromEntries(DATA.map(e => [e.id, {
-    name: pad(e.name), place: pad(e.loc + " " + (e.town||"")), cat: pad(cLabel(e.cat)), text: pad(e.desc + " " + (e.why||"")),
+    name: pad(e.name), place: pad(e.loc + " " + (e.town||"")), cat: pad(cLabel(e.cat)),
+    region: " " + (regionsOf.get(e.town) || []).join(" ") + " ", text: pad(e.desc + " " + (e.why||"")),
     called: [e.name.replace(/\(.*?\)/g, ""), e.name, e.id.replaceAll("-", " ")].map(foldText),
     // An entry marked statewide says so here, because its own text seldom uses the word:
     // until 2026-11 "statewide" found 2 of the 10 so marked.
@@ -3410,7 +3565,10 @@ function openChecklist(id){
 }
 function shareShortlist(btn){
   if(!navigator.clipboard) return;
-  const url = checklistId ? checklistUrl(checklistId) : location.origin + location.pathname + "?list=" + shortlistIds().join(",");
+  // A checklist's link is its pathway's own page, so an app that previews it shows the pathway's name.
+  // #checklist sends whoever clicks it on to the checklist, as #atlas does for an organization.
+  const url = checklistId ? new URL(`e/pathways/${checklistId}/#checklist`, location.origin + location.pathname).href
+                          : location.origin + location.pathname + "?list=" + shortlistIds().join(",");
   navigator.clipboard.writeText(url).then(()=>{
     if(!btn.dataset.label) btn.dataset.label = btn.textContent;
     btn.textContent = "✓ Copied"; setTimeout(()=>{ btn.textContent = btn.dataset.label; }, 1500);

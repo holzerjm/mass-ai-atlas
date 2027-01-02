@@ -10,6 +10,11 @@
 #
 # A copy of this template should replace this list, or set it to [].
 
+- date: 2027-01-02
+  title: Search by region
+  text: Type a region, such as Western Mass, MetroWest or the Merrimack Valley, into the Directory's search to find every organization there. A county works too. Add what you need, as in “mentors in Central Mass”.
+  try: '#directory'
+
 - date: 2027-01-01
   title: A page for every pathway
   text: Each pathway in the Founder Journey now has its own page to read and share, with its steps in order and the organizations that fit each one. An organization's own page now says which pathways it is in.
