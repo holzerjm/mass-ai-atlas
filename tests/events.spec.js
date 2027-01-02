@@ -6,6 +6,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
+const { SLACK_DAYS, PAGE_DAYS, FETCH_DAYS } = require("../scripts/events-days");
 
 test("the events page loads and lists upcoming events", async ({ page }) => {
   const feed = eventsFixture();
@@ -120,10 +121,11 @@ test("an event that runs past three hours stays on the events page and the atlas
   await expect(page.locator("#list .ev .time")).toHaveText(["10:00 PM", "11:00 PM", "until 5:00 PM", "until 1:00 AM"]);
 });
 
-// The page shows 30 days from the moment it is opened. Until Jan. 2027 it showed the feed's ten, counted
-// from Monday, so a Sunday visitor saw the next four. The days after those ten are in the feed's `later`
-// list, which the Monday refresh fills for 37 days, and the last few wait until they are within 30.
-test("the events page shows the next 30 days, with a link to each week", async ({ page }) => {
+// The page shows PAGE_DAYS days from the one it is opened on, 30 since Jan. 2027. Until then it showed the
+// feed's ten, counted from Monday, so a Sunday visitor saw the next four. The days after the feed's first
+// list are in its `later` list, and the last few wait until they are near enough. The last day is a whole
+// one: cut at the hour of the visit, it showed a morning visitor one of its three events.
+test("the events page lists every day it promises, with a link to each week", async ({ page }) => {
   const h = 3600e3, day = 24*h;
   let now = Date.parse("2027-01-13T17:00:00Z");   // noon on Wednesday in Boston
   await page.clock.setFixedTime(new Date(now));
@@ -131,42 +133,59 @@ test("the events page shows the next 30 days, with a link to each week", async (
     url: "https://example.com/fixture-month", venue: "Boston, MA", organizer: "Fixture", source: "fixture" });
   let feed = {
     events: [event("tonight", now + 6*h), event("Sunday night", Date.parse("2027-01-18T04:30:00Z")), event("Monday, just after midnight", Date.parse("2027-01-18T05:30:00Z"))],
-    later: [event("Tuesday", now + 13*day), event("Tuesday, later", now + 13*day + h), event("on day 30", now + 30*day - h), event("past day 30", now + 30*day + h)],
+    later: [event("Tuesday", now + 13*day), event("Tuesday, later", now + 13*day + h),
+      event("late on the last day", now + PAGE_DAYS*day + 11*h), event("the day after, just after midnight", now + PAGE_DAYS*day + 13*h)],
   };
   await page.route("**/events.json*", route => route.fulfill({ status: 200, contentType: "application/json",
-    body: JSON.stringify({ schema: 1, generated: new Date(now - 48*h).toISOString(), window_days: 10, later_days: 37, ...feed }) }));
+    body: JSON.stringify({ schema: 1, generated: new Date(now - 48*h).toISOString(), window_days: SLACK_DAYS, later_days: FETCH_DAYS, ...feed }) }));
   await page.goto("./events/");
-  await expect(page.locator("#list .ev .title")).toHaveText(["tonight", "Sunday night", "Monday, just after midnight", "Tuesday",
-    "Tuesday, later", "on day 30"].map(t => `Test fixture: ${t}`));
-  await expect(page.locator(".stand")).toContainText(/next\s+30 days/);
-  await expect(page).toHaveTitle(/the next 30 days$/);
+  const titles = page.locator("#list .ev .title");
+  await expect(titles).toHaveText(["tonight", "Sunday night", "Monday, just after midnight", "Tuesday",
+    "Tuesday, later", "late on the last day"].map(t => `Test fixture: ${t}`));
+  await expect(page.locator(".stand")).toContainText(new RegExp(`next\\s+${PAGE_DAYS} days`));
+  await expect(page).toHaveTitle(new RegExp(`the next ${PAGE_DAYS} days$`));
 
   // Monday to Sunday, in Boston: an event late on Sunday is this week's, and one an hour later is next week's
   const weeks = page.getByRole("navigation", { name: "Weeks" }).getByRole("link");
-  await expect(weeks).toHaveText(["This week (2)", "Next week (1)", "Week of Jan 25 (2)", "Week of Feb 8 (1)"]);
+  const labels = async () => (await weeks.allTextContents()).map(s => s.trim());
+  const counted = async () => (await labels()).reduce((n, s) => n + Number(s.match(/\((\d+)\)$/)[1]), 0);
+  expect((await labels()).slice(0, 3)).toEqual(["This week (2)", "Next week (1)", "Week of Jan 25 (2)"]);
+  expect(await counted()).toBe(await titles.count());
+  const tuesday = page.locator("#list .day h2", { hasText: "January 26" });
+  // a phone held sideways, so a day that is merely further down isn't on screen anyway
+  await page.setViewportSize({ width: 700, height: 360 });
+  const atTop = async () => { const box = await tuesday.boundingBox(); return box && box.y >= 0 && box.y < 60; };
+  expect(await atTop()).toBe(false);
   await weeks.nth(2).click();
-  await expect(page.locator("#list .day", { hasText: "Tuesday, later" })).toBeInViewport();
-  await expect(page.locator("#list .day h2", { hasText: "January 26" })).toBeInViewport();
+  await expect.poll(atTop).toBe(true);
+  const address = page.url();
+  expect(address).toMatch(/#day-2027-01-26$/);
 
   // Half past midnight on Monday: one from Sunday night, kept for its three hours, counts as this week's
   now = Date.parse("2027-01-18T05:30:00Z");
   await page.clock.setFixedTime(new Date(now));
   await page.goto("./events/");
-  await expect(weeks).toHaveText(["This week (2)", "Next week (2)", "Week of Feb 8 (2)"]);
-  await expect(page.locator("#list .ev .title").last()).toHaveText("Test fixture: past day 30");
-
+  await expect(titles.last()).toHaveText("Test fixture: the day after, just after midnight");
+  expect((await labels()).slice(0, 2)).toEqual(["This week (2)", "Next week (2)"]);
+  expect(await counted()).toBe(await titles.count());
   await expect(page.locator("#list .short")).toHaveCount(0);
+
+  // The week's address, sent to someone. The browser looks for the day before the list is there.
+  await page.goto("about:blank");
+  await page.goto(address);
+  await expect.poll(atTop).toBe(true);
 
   // nothing to jump to in a single week
   feed = { events: [event("tonight", now + 18*h)], later: [] };
   await page.goto("./events/");
-  await expect(page.locator("#list .ev")).toHaveCount(1);
+  await expect(titles).toHaveCount(1);
   await expect(page.locator("#list .weeks")).toHaveCount(0);
 });
 
-// The heading promises 30 days. The feed from before Jan. 2027 has ten and no later list, and one that
-// missed its Monday refresh runs out early, so the page then says how far the list goes.
-test("the events page says where its list stops, when the feed falls short of 30 days", async ({ page }) => {
+// The heading promises those days. A feed from before Jan. 2027 has ten and no later list, one that missed
+// its Monday refresh runs out early, and one that lost a source halfway says so in `later_days`. The page
+// then names the last whole day: a feed made at 7 AM ends at 7 AM, before most of that day's events.
+test("the events page says where its list may fall short of the days it promises", async ({ page }) => {
   const day = 24*3600e3, now = Date.parse("2027-01-13T17:00:00Z");   // noon on Wednesday in Boston
   await page.clock.setFixedTime(new Date(now));
   let feed;
@@ -175,20 +194,26 @@ test("the events page says where its list stops, when the feed falls short of 30
   const event = { title: "Test fixture: tomorrow", start: new Date(now + day).toISOString(), end: null, url: "https://example.com/fixture-short",
     venue: "Boston, MA", organizer: "Fixture", source: "fixture" };
   const generated = days => new Date(now - days*day).toISOString();
+  const named = days => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }).format(new Date(now + days*day));
+  const full = { schema: 1, window_days: SLACK_DAYS, events: [], later_days: FETCH_DAYS, later: [] };
 
-  feed = { schema: 1, generated: generated(2), window_days: 10, events: [event] };
+  feed = { schema: 1, generated: generated(2), window_days: 10, events: [event] };   // from before Jan. 2027
   await page.goto("./events/");
-  await expect(short).toHaveText("For now this list goes up to Jan 21. The next refresh adds the days after that.");
+  await expect(short).toHaveText("Events after Jan 20 may be missing until the next refresh.");
   await expect(page.locator("#list .ev")).toHaveCount(1);
 
-  feed = { ...feed, generated: generated(9), events: [], later_days: 37, later: [] };   // one Monday missed
+  feed = { ...full, generated: generated(0), later_days: 14 };   // a source failed after two weeks
   await page.goto("./events/");
-  await expect(short).toContainText("goes up to Feb 10.");
+  await expect(short).toContainText("Events after Jan 26 may");
   await expect(empty).toContainText("no AI events found.");
 
-  feed = { ...feed, generated: generated(7.5) };   // this Monday's refresh is a few hours late
+  feed = { ...full, generated: generated(8) };   // one Monday missed
   await page.goto("./events/");
-  await expect(empty).toContainText("no AI events found for the next 30 days.");
+  await expect(short).toContainText(`Events after ${named(PAGE_DAYS - 1)} may`);
+
+  feed = { ...full, generated: generated(7.5) };   // this Monday's refresh is a few hours late
+  await page.goto("./events/");
+  await expect(empty).toContainText(`no AI events found for the next ${PAGE_DAYS} days.`);
   await expect(short).toHaveCount(0);
 });
 
@@ -238,37 +263,103 @@ test("the weekly refresh keeps an event that is under way and leaves out one tha
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-// The Monday Slack post counts and lists the feed's `events`, and says they are in the next 10 days, so
-// what comes after those has its own list. Luma gives its Boston feed in pages of about 22, by date.
-// Until Jan. 2027 the script stopped after 8, enough for ten days and not for a busy month.
-test("the weekly refresh keeps the later weeks apart, and reads Luma's feed to the end of them", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-"));
-  const out = path.join(dir, "events.json");
-  const offline = path.join(dir, "offline.js");
-  // one AI event every 12 hours, one to a page, for longer than the script should read
-  fs.writeFileSync(offline, `const now = Date.parse("2027-01-11T12:00:00Z"), Real = Date;
+// The real script, on a made-up Luma: both its Boston feeds list one AI event every 12 hours, for longer
+// than the script should read. `page` says how many come at a time, and `status` what each request gets.
+function refresh({ ai = 3, boston = 3, status = () => 200, calendar = "" } = {}){
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-")), out = path.join(dir, "events.json"), offline = path.join(dir, "offline.js");
+  fs.writeFileSync(offline, `const now = Date.parse("2027-01-11T12:00:00Z"), Real = Date, wait = setTimeout;
     globalThis.Date = class extends Real { constructor(...a){ super(...(a.length ? a : [now])); } };
-    const all = Array.from({ length: 200 }, (_, i) => ({ name: "AI talk " + i, url: "talk-" + i, start_at: new Real(now + (i + 1) * 12 * 3600e3).toISOString() }));
-    let asked = 0;
+    globalThis.setTimeout = (f, ms) => wait(f, ms < 20000 ? 0 : ms);   // no waiting between tries
+    const all = Array.from({ length: 400 }, (_, i) => ({ name: "AI talk " + i, url: "talk-" + i, start_at: new Real(now + (i + 1) * 12 * 3600e3).toISOString() }));
+    const status = ${status}, asked = { ai: 0, boston: 0 }, tries = {};
     globalThis.fetch = async url => {
-      const q = new URL(url), at = +(q.searchParams.get("pagination_cursor") || 0), slow = q.searchParams.has("slug") ? 1 : 3;
+      const q = new URL(url);
+      if(q.pathname === "/ics/get" && ${JSON.stringify(calendar)}) return { ok: true, status: 200, text: async () => ${JSON.stringify(calendar)} };
       if(!q.pathname.includes("discover")) return { ok: false, status: 404, text: async () => "" };
-      asked++;
-      return { ok: true, status: 200, text: async () => JSON.stringify({ entries: all.slice(at, at + slow).map(event => ({ event })), has_more: true, next_cursor: String(at + slow) }) };
+      const feed = q.searchParams.has("slug") ? "ai" : "boston", size = { ai: ${ai}, boston: ${boston} }[feed];
+      const at = +(q.searchParams.get("pagination_cursor") || 0), page = at / size + 1, key = feed + page;
+      asked[feed]++; tries[key] = (tries[key] || 0) + 1;
+      const code = status(feed, page, tries[key]);
+      return { ok: code === 200, status: code, text: async () => JSON.stringify({ entries: all.slice(at, at + size).map(event => ({ event })), has_more: true, next_cursor: String(at + size) }) };
     };
-    process.on("exit", () => console.log("asked " + asked));`);
+    process.on("exit", () => console.log("asked " + asked.ai + " " + asked.boston));`);
   try {
     const log = execFileSync(process.execPath, ["-r", offline, path.join(ROOT, "scripts", "fetch-events.js"), "--out", out],
       { env: { ...process.env, TZ: "Asia/Tokyo" }, encoding: "utf8" });
-    const feed = JSON.parse(fs.readFileSync(out, "utf8"));
-    const talks = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => `AI talk ${from + i}`);
-    expect([feed.window_days, feed.total, feed.later_days]).toEqual([10, 20, 37]);
-    expect(feed.events.map(e => e.title)).toEqual(talks(0, 19));     // up to the tenth day, to the minute
-    expect(feed.later.map(e => e.title)).toEqual(talks(20, 73));     // and on to the 37th
-    // the feed with one event to a page would take 75 pages, so that one stops, and the log says so
-    expect(log).toContain("luma:discover-ai: stopped after 40 pages");
-    expect(log).not.toContain("luma:discover-boston: stopped");
-    expect(log).toContain("asked 65");
+    return { log, feed: JSON.parse(fs.readFileSync(out, "utf8")) };
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+// The Monday Slack post counts and lists the feed's `events`, and says how many days they cover, so what
+// comes after those has its own list. Luma gives its Boston feed in pages of about 22, by date. Until
+// Jan. 2027 the script stopped after 8, enough for ten days and not for a busy month.
+test("the weekly refresh keeps the later weeks apart, and reads Luma's feed to the end of them", () => {
+  const { feed, log } = refresh();
+  const talks = (from, to) => Array.from({ length: to - from }, (_, i) => `AI talk ${from + i}`);
+  expect(feed).toMatchObject({ window_days: SLACK_DAYS, total: 2*SLACK_DAYS, later_days: FETCH_DAYS, page_days: PAGE_DAYS });
+  expect(feed.events.map(e => e.title)).toEqual(talks(0, 2*SLACK_DAYS));
+  expect(feed.later.map(e => e.title)).toEqual(talks(2*SLACK_DAYS, 2*FETCH_DAYS));
+  // what the events page lists that morning: its last day has one at 7 AM and one at 7 PM
+  expect(feed.page_total).toBe(2*PAGE_DAYS + 1);
+  const pages = Math.floor(2*FETCH_DAYS/3) + 1;
+  expect(log).toContain(`asked ${pages} ${pages}`);
+  expect(log).not.toMatch(/stopped|may be missing/);
+});
+
+// A feed that stops early leaves the weeks after that point thin with nothing to show for it, so
+// `later_days` has to say how far everything was read, and there is no count to give Slack.
+test("the weekly refresh tries a failed Luma page again, and says how far it got if that fails too", () => {
+  const passing = refresh({ status: (feed, page, tries) => page === 4 && tries < 3 ? 429 : 200 });
+  expect(passing.feed).toMatchObject({ errors: expect.not.arrayContaining([expect.stringContaining("discover")]), later_days: FETCH_DAYS, page_total: 2*PAGE_DAYS + 1 });
+
+  // nine pages of three read: 13 days and a half
+  const failing = refresh({ status: (feed, page) => feed === "ai" && page === 10 ? 503 : 200 });
+  expect(failing.feed.errors).toContainEqual(expect.stringContaining("luma:discover-ai: HTTP 503"));
+  expect(failing.feed).toMatchObject({ later_days: 13, page_total: null, total: 2*SLACK_DAYS });
+  expect(failing.log).toContain("some events after day 13 may be missing");
+  expect(failing.log).toContain("asked 12 ");
+
+  // refused from the start: not asked again, and never less than the first list's days
+  const refused = refresh({ status: feed => feed === "ai" ? 403 : 200 });
+  expect(refused.feed).toMatchObject({ later_days: SLACK_DAYS, page_total: null });
+  expect(refused.log).toContain("asked 1 ");
+
+  // one event to a page is more pages than the script reads
+  const endless = refresh({ ai: 1 });
+  expect(endless.log).toContain("luma:discover-ai: stopped after 40 pages");
+  expect(endless.feed).toMatchObject({ later_days: 20, page_total: null });
+});
+
+// Startup Boston lists other people's events with its calendar's own page as their link. Two events with
+// one link were one event until Jan. 2027, so the second was dropped, without a word, for as long as the
+// first was listed: ten days then, and five weeks now.
+test("two events that link to their calendar's own page are both kept", () => {
+  const cal = JSON.parse(fs.readFileSync(path.join(ROOT, "events-sources.json"), "utf8")).luma_calendars[0];
+  const vevent = (title, slug, start) => `BEGIN:VEVENT\nSUMMARY:${title}\nDTSTART:${start}\nLOCATION:Boston, MA\nDESCRIPTION:Find more information on https://luma.com/${slug}\nEND:VEVENT`;
+  const { feed } = refresh({ status: () => 404, calendar: ["BEGIN:VCALENDAR",
+    vevent("AI breakfast", cal.slug, "20270113T140000Z"), vevent("AI lunch", cal.slug, "20270126T170000Z"), vevent("AI lunch", cal.slug, "20270126T170000Z"),
+    vevent("AI dinner", "dinner", "20270114T230000Z"), vevent("AI dinner, moved", "dinner", "20270121T230000Z"), "END:VCALENDAR"].join("\n") });
+  expect([...feed.events, ...feed.later].map(e => e.title)).toEqual(["AI breakfast", "AI dinner", "AI lunch"]);
+});
+
+// Both numbers of days are set in events-sources.json and nowhere else.
+test("the days in events-sources.json reach the refresh and the page, and a slip in them is refused", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-"));
+  try {
+    for(const d of ["scripts", "events"]) fs.mkdirSync(path.join(dir, d));
+    for(const f of ["index.html", "scripts/events-days.js", "scripts/build-events-page.js"]) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
+    const run = (days, ...args) => {
+      fs.writeFileSync(path.join(dir, "events-sources.json"), JSON.stringify({ days }));
+      return execFileSync(process.execPath, args, { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    };
+    const show = ["-p", "JSON.stringify(require('./scripts/events-days'))"];
+    expect(JSON.parse(run({ slack: 14, page: 45 }, ...show))).toEqual({ SLACK_DAYS: 14, PAGE_DAYS: 45, FETCH_DAYS: 53 });
+    run({ slack: 14, page: 45 }, "scripts/build-events-page.js");
+    const built = fs.readFileSync(path.join(dir, "events", "index.html"), "utf8");
+    expect(built).toContain("<title>Boston AI Events — the next 45 days</title>");
+    expect(built).not.toContain(`${PAGE_DAYS} days`);
+    for(const days of [undefined, { slack: 10 }, { slack: "10", page: 30 }, { slack: 10, page: 400 }, { slack: 0, page: 30 }]) expect(() => run(days, ...show)).toThrow(/must be a whole number from 1 to 90/);
+    expect(() => run({ slack: 30, page: 10 }, ...show)).toThrow(/can't be less than/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -472,7 +563,7 @@ test("the events page footer's GitHub link follows index.html's GH_REPO", () => 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-"));
   try {
     for (const dir of ["scripts", "events"]) fs.mkdirSync(path.join(tmp, dir));
-    fs.copyFileSync(path.join(ROOT, "scripts", "build-events-page.js"), path.join(tmp, "scripts", "build-events-page.js"));
+    for (const f of ["scripts/build-events-page.js", "scripts/events-days.js", "events-sources.json"]) fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
     const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
     const copy = html.replace(/^const GH_REPO = "[^"]+"/m, 'const GH_REPO = "example-org/atlas-copy"');
     expect(copy, "index.html must define `const GH_REPO`").not.toBe(html);

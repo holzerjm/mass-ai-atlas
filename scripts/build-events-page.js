@@ -5,6 +5,7 @@
 //   node scripts/build-events-page.js
 const fs = require("fs");
 const path = require("path");
+const { PAGE_DAYS: DAYS } = require("./events-days");   // how many days ahead the page lists
 const REPO = path.join(__dirname, "..");
 const src = fs.readFileSync(REPO + "/index.html", "utf8");
 
@@ -93,9 +94,6 @@ const chromeJs = src.slice(scriptStart, scriptEnd + "</script>".length)
 // The page's own content is its <main> (class "wrap"), between the site header (banner) and the
 // atlas's footer (contentinfo). Until 2026-11 it was a <div>, so the page had no main landmark
 // and its content sat outside every landmark.
-// How many days ahead the page lists, counted from the moment someone opens it. The weekly refresh
-// fetches 7 more (ALL_DAYS in scripts/fetch-events.js), so this stays true until the next one.
-const DAYS = 30;
 const page = `<!doctype html>
 <!-- GENERATED FILE — do not edit by hand. Rebuild with: node scripts/build-events-page.js (see docs/events-guide.md) -->
 <html lang="en" class="dark">
@@ -247,16 +245,18 @@ const goneAt = e => Math.max(e.startD.getTime() + 3*3600e3, Date.parse(e.end) ||
   document.getElementById("genLine").textContent =
     "refreshed " + new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:TZ}).format(gen);
   const now = Date.now();
-  // \`events\` is the next ten days and \`later\` the days after them; the last few wait until they
-  // are within this page's ${DAYS}.
+  // \`events\` is the first days of the feed and \`later\` the weeks after them. The last day shown is a
+  // whole one, in Boston: it has the same events in the morning as in the evening.
+  const lastDay = dayKey(new Date(now + ${DAYS}*864e5));
   const upcoming = [...(data.events||[]), ...(data.later||[])].map(e=>({...e, startD:new Date(Date.parse(e.start))}))
-    .filter(e=>goneAt(e) > now && e.startD.getTime() <= now + ${DAYS}*864e5)
+    .filter(e=>goneAt(e) > now && dayKey(e.startD) <= lastDay)
     .sort((a,b)=>a.startD-b.startD);
-  // A feed that missed a refresh, or one from before Jan. 2027 with ten days in it, stops short of the
-  // ${DAYS} promised above, so say where. A day's grace, because Monday's refresh can run late.
-  const covers = gen.getTime() + (data.later_days || data.window_days || 10)*864e5;
-  const short = covers < now + ${DAYS - 1}*864e5
-    ? '<p class="short">For now this list goes up to ' + esc(fmtShort(new Date(covers))) + ". The next refresh adds the days after that.</p>" : "";
+  // A feed that missed a refresh, lost a source halfway, or is from before Jan. 2027, when it had ten days,
+  // falls short of the days promised above, so say where. Its own last day ends at the hour it was made,
+  // 7 AM, before most of that day's events, so the last whole day is the one before.
+  const whole = new Date(gen.getTime() + ((data.later_days || data.window_days || 10) - 1)*864e5);
+  const short = dayKey(whole) < lastDay
+    ? '<p class="short">Events after ' + esc(fmtShort(whole)) + " may be missing until the next refresh.</p>" : "";
   if(!upcoming.length){
     list.innerHTML = short + '<div class="empty">Quiet stretch — no AI events found' + (short ? "" : " for the next ${DAYS} days") + '.<br>Know one we missed? Add it below. 👇</div>';
     return;
@@ -305,6 +305,9 @@ const goneAt = e => Math.max(e.startD.getTime() + 3*3600e3, Date.parse(e.end) ||
     html += \`</section>\`;
   }
   list.innerHTML = html;
+  // A week's link opened in a new tab, or sent to someone: the browser looked for its day before the list was there
+  const at = location.hash.startsWith("#day-") && document.getElementById(location.hash.slice(1));
+  if(at && !window.scrollY) at.scrollIntoView();
   list.addEventListener("click", ev=>{
     if(ev.target.closest("a")) return;                       // inner links win
     const card = ev.target.closest(".ev");

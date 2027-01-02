@@ -1,5 +1,6 @@
 {
-  "comment": "Sources for /ecosystem/events/ — the weekly Boston AI events page. To add a Luma calendar: find its cal- id (view-source of the calendar page, search 'cal-') and add it under luma_calendars. Discover + Tinkerers are built-in. One-off events go in events-manual.json.",
+  "comment": "Sources for /ecosystem/events/ — the weekly Boston AI events page. To add a Luma calendar: find its cal- id (view-source of the calendar page, search 'cal-') and add it under luma_calendars. Discover + Tinkerers are built-in. One-off events go in events-manual.json. days: how far ahead the Monday Slack post lists events, and how far ahead the events page does; after changing page, run node scripts/build-events-page.js and commit the page it writes.",
+  "days": { "slack": 10, "page": 30 },
   "luma_calendars": [
     { "id": "cal-BI22W7AXNavDI82", "slug": "startupbosorg", "name": "Startup Boston", "ai_default": false },
     { "id": "cal-qk07YDF6ZivCcE0", "slug": "toa", "name": "The Open Accelerator", "ai_default": true },

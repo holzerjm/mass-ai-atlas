@@ -65,7 +65,8 @@ async function post(s, dir, codes, env = {}) {
   await new Promise((r) => slack.listen(0, "127.0.0.1", r));
   try {
     const { failed, out } = await new Promise((r) => execFile("bash", ["-e", "-c", script.replaceAll(" --max-time 30 ", " --max-time 3 ")],
-      { cwd: dir, encoding: "utf8", env: { ...process.env, FORCE_COLOR: undefined, NO_PROXY: "127.0.0.1", ...env, SLACK_WEBHOOK_URL: `http://127.0.0.1:${slack.address().port}/` } },
+      { cwd: dir, encoding: "utf8", env: { ...process.env, FORCE_COLOR: undefined, NO_PROXY: "127.0.0.1", ...env,
+        ...Object.fromEntries(["SLACK_WEBHOOK_URL", "SLACK_SCOUTS_WEBHOOK_URL"].map((k) => [k, `http://127.0.0.1:${slack.address().port}/`])) } },
       (err, stdout) => r({ failed: !!err, out: stdout })));
     return { got, failed, out, texts: got.map((m) => m.text) };
   } finally { slack.close(); slack.closeAllConnections(); }
@@ -125,6 +126,31 @@ test("when the KPIs or the digest can't be made, the message says so and links t
     const r = await post(step("monthly-health.yml", name), temp(t), [200]);   // no scripts in this folder, so the script fails
     assert.equal(r.failed, false, name); assert.equal(r.got.length, 1, name); assert.ok(r.texts[0].includes(said + RUN), r.texts[0]);
   }
+});
+
+// The days are set in events-sources.json and come to the post in the file. Until Jan. 2027 the post had
+// "10 days" typed into it, next to a count that came from the file.
+test("the weekly events post takes its days from the file, next to the counts for them", async (t) => {
+  const bin = temp(t);
+  fs.writeFileSync(path.join(bin, "date"), "#!/bin/sh\necho January 11\n", { mode: 0o755 });   // macOS has no date -d
+  const event = { title: "AI talk", start: "2027-01-12T23:00:00Z", url: "https://luma.com/talk", organizer: "TOA" };
+  const said = async (feed, codes = [200]) => {
+    const dir = temp(t);
+    fs.writeFileSync(path.join(dir, "events.json"), JSON.stringify({ events: Array(feed.total).fill(event), ...feed }));
+    const r = await post(step("weekly-events.yml", "Post to TOA Scouts Slack"), dir, codes, { MONDAY: "2027-01-11", PATH: `${bin}:${process.env.PATH}` });
+    return { ...r, line: r.got[0].blocks[1].text.text.split(" — ")[0], list: r.got[0].blocks[2].text.text };
+  };
+  const month = await said({ window_days: 10, total: 6, page_days: 30, page_total: 14 });
+  assert.equal(month.failed, false, month.out);
+  assert.equal(month.texts[0], "🗓️ Boston AI events, week of January 11 — 6 events in the next 10 days, 14 in the next 30");
+  assert.equal(month.line, "*6 events in the next 10 days*, 14 in the next 30");
+  assert.ok(month.list.startsWith("*Tue, Jan 12*\n• 6:00 PM — <https://luma.com/talk|AI talk> · TOA\n"), month.list);
+  assert.equal((await said({ window_days: 14, total: 1, page_days: 45, page_total: 2 })).line, "*1 event in the next 14 days*, 2 in the next 45");
+  // no second count: a source failed halfway, the page shows no more days than the post, or the file has none
+  assert.equal((await said({ window_days: 10, total: 0, page_days: 30, page_total: null })).line, "*0 events in the next 10 days*");
+  assert.equal((await said({ window_days: 10, total: 2, page_days: 10, page_total: 2 })).line, "*2 events in the next 10 days*");
+  assert.equal((await said({ window_days: 10, total: 2 })).line, "*2 events in the next 10 days*");
+  assert.equal((await said({ window_days: 10, total: 2 }, [400])).failed, true);
 });
 
 test("the weekly events job refuses a refresh with all of Luma down, however many calendars there are", (t) => {

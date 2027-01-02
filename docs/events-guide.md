@@ -1,7 +1,7 @@
 # The events page — how it works and how to run it
 
 This is the guide for **the-open-accelerator.com/ecosystem/events** — the
-"Boston AI Events, next 30 days" page. It explains where the events come from,
+"Boston AI Events" page. It explains where the events come from,
 how the Monday refresh works, and what to do when something needs a human.
 Written for maintainers who don't live in this repo; nothing here requires more
 than a browser and, occasionally, one terminal command.
@@ -12,10 +12,9 @@ than a browser and, occasionally, one terminal command.
 
 Every **Monday at 7am Boston time**, a robot (GitHub Actions) collects AI and
 data-community events from Luma and AI Tinkerers, keeps the ones happening in
-the **next 37 days** in Greater Boston, writes them to
-`/ecosystem/events.json` on the web server, and posts the first 10 days' list to
-the Scouts Slack channel. The page shows 30 days from the moment you open it; the
-other seven keep that true until the next Monday. The page at `/ecosystem/events/` simply displays that file, and
+the **weeks ahead** in Greater Boston, writes them to
+`/ecosystem/events.json` on the web server, and posts the first days' list to
+the Scouts Slack channel ([how many days](#how-many-days-ahead)). The page at `/ecosystem/events/` simply displays that file, and
 leaves an event out once it has ended, or three hours after it starts if that is
 later or the event has no end time. The cards on the 3D page (`atlas3d.html`)
 and the atlas's cards and panels read the same file and do the same.
@@ -38,9 +37,29 @@ notice. If it breaks, the page keeps working from the other sources, and the
 run's log says exactly which source failed.
 
 After collection, the robot **dedupes** (same URL, or same title on the same
-day), drops anything more than 37 days away, strips any HTML from titles,
+day), drops anything past the last day it needs, strips any HTML from titles,
 and — a nice touch — links each event to its host's **atlas entry** when the
 organizer matches one ("→ on the atlas").
+
+## How many days ahead
+
+Two numbers decide it, both in [`events-sources.json`](../events-sources.json) under `days`:
+
+| Setting | What it sets | In January 2027 |
+|---|---|---|
+| `slack` | The days the Monday Slack post counts and lists: the file's `events` list. The 3D page reads the same list, and an event in it adds to its host's confidence score, so a longer one raises scores. | 10 |
+| `page` | The days the events page shows, counted from the day someone opens it. The Slack post gives this count too, next to its own. | 30 |
+
+To change `slack`, edit the number and merge; the next Monday refresh uses it. To change `page`, edit it,
+run `node scripts/build-events-page.js`, and commit the `events/index.html` it writes with it, because
+the number is in the page's title and description. The check on the pull request fails if you forget.
+Nothing else has the numbers typed in: the Slack post reads them from the file.
+
+Think twice before raising `slack`. In a busy October week the ten-day list had 48 events, and the post
+shows 18 at most.
+
+The refresh fetches `page` plus 8 days: 7 so the page is still full just before the next refresh, and one
+more because a refresh at 7 AM sees only the morning of its last day.
 
 ## The Monday refresh, step by step
 
@@ -67,9 +86,10 @@ The workflow is [`weekly-events.yml`](../.github/workflows/weekly-events.yml):
    handling because the gate reads the clock. The decision is printed as a
    `Gate:` line in the run's job summary.
 3. **Fetch**: `node scripts/fetch-events.js` pulls all sources and writes
-   `events.json`. The file holds two lists: `events` is the next 10 days, which
-   `total` counts and Slack posts, and `later` is days 11 to 37, which only the events
-   page and, late in the week, the atlas's "event this week" tags read. It keeps an event that is still on when it runs, such as a
+   `events.json`. The file holds two lists: `events` is the first days, which
+   `total` counts and Slack posts, and `later` is the weeks after them, which only the
+   events page and, late in the week, the atlas's "event this week" tags read.
+   `page_total` is how many of both the events page shows that morning. It keeps an event that is still on when it runs, such as a
    conference on its second day, so the Slack list shows that one under the day
    it started.
 4. **Ship**: `events.json` is rsync'd to the web server (same deploy key as
@@ -114,7 +134,7 @@ node scripts/fetch-events.js          # writes events.json locally, prints a per
 
 ## When something looks wrong
 
-- **An event is missing.** Check: is it within 30 days? Is it over, that is,
+- **An event is missing.** Check: is it within the days the page shows? Is it over, that is,
   has it ended, and did it start more than three hours ago? The events page and
   the atlas's cards and panels leave it out then, and so does the Monday refresh. Is it in Greater Boston? On any of our sources? If it's on the
   unfiltered Boston feed but has no AI/data keyword in its title, the screen
@@ -131,10 +151,18 @@ node scripts/fetch-events.js          # writes events.json locally, prints a per
   is probably still late, sometimes by a day (see the step-by-step section
   above) — run it manually with *force* ticked (on Mondays, only after 7am, or
   the 7am firing will post a second time).
-- **The page says "For now this list goes up to …".** The feed stops short of 30
-  days, because a Monday refresh was missed. Run it as described above.
+- **The page says "Events after … may be missing until the next refresh."** Either a
+  Monday refresh was missed, or one of Luma's two Boston feeds failed or stopped partway,
+  even after two more tries. The run's log says which. The next Monday refresh mends it. To mend it
+  sooner, run it again with *force* ticked, because a plain run skips once the week's refresh is done;
+  that posts to Slack a second time. The Slack post leaves out the page's count when its own refresh
+  fell short. In January 2027 a file from before this change, with ten days in it, shows it too.
 - **The log says "stopped after 40 pages".** Luma's feed was longer than the script
-  reads, so the last days may lack events. Raise `MAX_PAGES` in `scripts/fetch-events.js`.
+  reads, so the last weeks may lack events. Raise `MAX_PAGES` in `scripts/fetch-events.js`.
+- **The run says "refresh looks broken, not shipping" and `total` is 0.** The check counts
+  only the first days' events, so in a very quiet stretch, such as the holidays, one failed
+  source is enough to refuse a file that has events in the weeks after. The page keeps last
+  week's list, which still reaches weeks ahead, and the later firings try again by themselves.
 - **The page says "Couldn't load events".** The last shipped `events.json` is
   stale or missing — check the latest *Weekly events refresh* run on the
   Actions tab; its log names the failing step. Re-run manually after fixing.

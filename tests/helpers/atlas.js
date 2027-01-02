@@ -54,7 +54,7 @@ function eventsFixture(){
         end: new Date(now + 52*h).toISOString(), url: "https://example.com/fixture-2",
         venue: "Boston, MA", organizer: "Fixture Meetup", source: "fixture" },
     ],
-    later_days: 37,
+    later_days: 38,
     later: [],
   };
 }

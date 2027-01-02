@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* fetch-events.js — builds events.json for /ecosystem/events/: Boston AI
- * community events over the next N days (default 10), and under `later` the
- * rest of the 37 days the events page needs.
+ * community events over the next days that Slack lists, and under `later` the
+ * weeks after them that the events page needs (scripts/events-days.js).
  *
  * Sources (see events-sources.json; no headless browser anywhere):
  *   1. Luma calendar ICS feeds        — public subscribe URLs, keyless
@@ -21,6 +21,7 @@
 const fs = require("fs");
 const path = require("path");
 const { ZONE } = require("./today");
+const { SLACK_DAYS, PAGE_DAYS, FETCH_DAYS } = require("./events-days");
 
 const ROOT = path.join(__dirname, "..");
 const SOURCES = JSON.parse(fs.readFileSync(path.join(ROOT, "events-sources.json"), "utf8"));
@@ -28,13 +29,12 @@ const UA = "mass-ai-atlas-events/1.0 (github.com/holzerjm/mass-ai-atlas; weekly)
 
 const argv = process.argv.slice(2);
 const argN = (flag, dflt) => { const i = argv.indexOf(flag); return i !== -1 && argv[i+1] ? argv[i+1] : dflt; };
-const DAYS = parseInt(argN("--days", "10"), 10);
+const DAYS = Number(argN("--days", SLACK_DAYS));
+if (!Number.isInteger(DAYS) || DAYS < 1) throw new Error("--days takes a whole number of days, 1 or more");
 const OUT = argN("--out", path.join(ROOT, "events.json"));
-// The events page shows the next 30 days (DAYS in scripts/build-events-page.js). This runs once a
-// week, so it looks 7 days further, or by Sunday the page would be a week short. What comes after
-// the first N days goes in a list of its own, `later`: the Monday Slack post counts and lists
-// `events`, and says they are in the next 10 days.
-const ALL_DAYS = Math.max(DAYS, 30 + 7);
+// What comes after the first days goes in a list of its own, `later`: the Monday Slack post counts and
+// lists `events`, and an event in it adds to its host's score on the 3D page.
+const ALL_DAYS = Math.max(DAYS, FETCH_DAYS);
 
 const NOW = new Date();
 const LATER = new Date(NOW.getTime() + DAYS * 86400e3);        // where `events` stops and `later` starts
@@ -120,16 +120,29 @@ async function pullCalendars() {
 // The cap only stops a feed that never ends: 37 quiet days in January 2027 took 4 pages, and a busy
 // fall has several times as many events. Until 2027-01 it was 8, which was for ten days.
 const MAX_PAGES = 40;
+// One that stops early, at the cap or on an error, leaves the weeks after that point thin, and nothing
+// in them would show it. So keep how far each got: `later_days` says it, and the events page repeats it.
+const stoppedAt = [];
+// A month takes more pages than ten days did, so one failed request is likelier and loses more: try
+// again, twice. Not after a plain refusal (404, 403), which another try won't change.
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+async function getPage(url) {
+  for (let tries = 1; ; tries++) {
+    try { return JSON.parse(await get(url, "application/json")); }
+    catch (err) { if (tries === 3 || /^HTTP 4(?!29)/.test(err.message)) throw err; }
+    await pause(tries * 3000);
+  }
+}
 async function pullDiscover() {
   for (const cfg of SOURCES.luma_discover) {
     const label = cfg.slug ? `luma:discover-${cfg.slug}` : "luma:discover-boston";
-    let cursor = "", pages = 0;
+    let cursor = "", pages = 0, reached = NOW;
     try {
       for (;;) {
         const qs = new URLSearchParams({ latitude: cfg.latitude, longitude: cfg.longitude, pagination_limit: "25" });
         if (cfg.slug) qs.set("slug", cfg.slug);
         if (cursor) qs.set("pagination_cursor", cursor);
-        const data = JSON.parse(await get(`https://api.luma.com/discover/get-paginated-events?${qs}`, "application/json"));
+        const data = await getPage(`https://api.luma.com/discover/get-paginated-events?${qs}`);
         for (const it of data.entries || []) {
           const ev = it.event || it;
           const organizer = (it.calendar && it.calendar.name) || ((ev.hosts || [])[0] || {}).name || "";
@@ -145,11 +158,12 @@ async function pullDiscover() {
         }
         if (!data.has_more || !data.next_cursor) break;
         const last = (data.entries || []).map(x => (x.event || x).start_at).filter(Boolean).pop();
-        if (last && new Date(last) > HORIZON) break;
-        if (++pages >= MAX_PAGES) { console.log(`${label}: stopped after ${MAX_PAGES} pages, at ${last}; later events may be missing`); break; }
+        if (last) reached = new Date(last);
+        if (reached > HORIZON) break;
+        if (++pages >= MAX_PAGES) { stoppedAt.push(reached); console.log(`${label}: stopped after ${MAX_PAGES} pages, at ${last}; later events may be missing`); break; }
         cursor = data.next_cursor;
       }
-    } catch (err) { errors.push(`${label}: ${err.message} (best-effort source — page still builds)`); }
+    } catch (err) { stoppedAt.push(reached); errors.push(`${label}: ${err.message} (best-effort source — page still builds)`); }
   }
 }
 
@@ -233,7 +247,9 @@ function matchAtlas(list) {
   await Promise.all([pullCalendars(), pullDiscover(), pullTinkerers()]);
   pullManual();
 
-  // AI filter + dedupe (by url, then by title+day)
+  // AI filter + dedupe (by url, then by title+day). Startup Boston gives its calendar's own page as the
+  // link of every event it lists for someone else, so that link doesn't make two events the same one.
+  const calendarPages = new Set(SOURCES.luma_calendars.map(c => "luma/" + c.slug));
   const seen = new Set();
   const clean = [];
   for (const e of events.sort((a, b) => a.start - b.start)) {
@@ -241,7 +257,7 @@ function matchAtlas(list) {
     const day = e.start.toISOString().slice(0, 10);
     const k1 = e.url.replace(/^https:\/\/(lu\.ma|luma\.com)/, "luma").replace(/\/$/, "");
     const k2 = e.title.toLowerCase().replace(/\s+/g, " ") + "|" + day;
-    if (seen.has(k1) || seen.has(k2)) continue;
+    if ((seen.has(k1) && !calendarPages.has(k1)) || seen.has(k2)) continue;
     seen.add(k1); seen.add(k2);
     for (const f of ["title", "venue", "organizer"])
       e[f] = String(e[f] || "").replace(/[<>]/g, "").slice(0, 200);   // never HTML
@@ -251,6 +267,11 @@ function matchAtlas(list) {
   matchAtlas(clean);
 
   const listed = clean.filter(e => new Date(e.start) <= LATER), later = clean.filter(e => new Date(e.start) > LATER);
+  const allRead = Math.max(DAYS, Math.min(ALL_DAYS, ...stoppedAt.map(d => Math.floor((d - NOW) / 86400e3))));
+  // What the events page lists today, by its own rule: whole days in Boston. Not counted when it would fall short.
+  const day = (d) => new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: ZONE }).format(d);
+  const lastDay = day(new Date(NOW.getTime() + PAGE_DAYS * 86400e3));
+  const onPage = allRead > PAGE_DAYS ? clean.filter(e => day(new Date(e.start)) <= lastDay).length : null;
   const out = {
     schema: 1,
     generated: NOW.toISOString(),
@@ -260,11 +281,14 @@ function matchAtlas(list) {
     errors,
     total: listed.length,
     events: listed,
-    later_days: ALL_DAYS,   // `later` goes on from there to this day
+    later_days: allRead,   // `later` goes on from there, with nothing known to be missing up to this day
     later,
+    page_days: PAGE_DAYS,
+    page_total: onPage,   // how many of both the events page lists today
   };
   fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
   console.log(`events.json → ${listed.length} AI events in the next ${DAYS} days, and ${later.length} more by day ${ALL_DAYS} → ${OUT}`);
+  if (allRead < ALL_DAYS) console.log(`some events after day ${allRead} may be missing; the events page says so if that is within its ${PAGE_DAYS} days`);
   const bySrc = {};
   for (const e of clean) bySrc[e.source] = (bySrc[e.source] || 0) + 1;
   console.log("by source:", JSON.stringify(bySrc));
