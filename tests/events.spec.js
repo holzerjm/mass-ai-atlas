@@ -6,7 +6,21 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
-const { SLACK_DAYS, PAGE_DAYS, FETCH_DAYS } = require("../scripts/events-days");
+
+// How many days the Slack post and the page reach is a setting (`days` in events-sources.json). The tests
+// that count days run the real scripts with these instead, so that changing the setting can't fail them.
+const SLACK_DAYS = 10, PAGE_DAYS = 30, FETCH_DAYS = PAGE_DAYS + 8, DAYS = { slack: SLACK_DAYS, page: PAGE_DAYS };
+function builtPage(days){
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-"));
+  try {
+    for(const d of ["scripts", "events"]) fs.mkdirSync(path.join(dir, d));
+    for(const f of ["index.html", "scripts/build-events-page.js"]) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
+    fs.writeFileSync(path.join(dir, "events-sources.json"), JSON.stringify({ days }));
+    execFileSync(process.execPath, ["scripts/build-events-page.js"], { cwd: dir, stdio: "pipe" });
+    return fs.readFileSync(path.join(dir, "events", "index.html"), "utf8");
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+const servePage = page => { const body = builtPage(DAYS); return page.route(/\/events\/(#.*)?$/, route => route.fulfill({ status: 200, contentType: "text/html", body })); };
 
 test("the events page loads and lists upcoming events", async ({ page }) => {
   const feed = eventsFixture();
@@ -128,6 +142,7 @@ test("an event that runs past three hours stays on the events page and the atlas
 test("the events page lists every day it promises, with a link to each week", async ({ page }) => {
   const h = 3600e3, day = 24*h;
   let now = Date.parse("2027-01-13T17:00:00Z");   // noon on Wednesday in Boston
+  await servePage(page);
   await page.clock.setFixedTime(new Date(now));
   const event = (title, start) => ({ title: `Test fixture: ${title}`, start: new Date(start).toISOString(), end: null,
     url: "https://example.com/fixture-month", venue: "Boston, MA", organizer: "Fixture", source: "fixture" });
@@ -187,6 +202,7 @@ test("the events page lists every day it promises, with a link to each week", as
 // then names the last whole day: a feed made at 7 AM ends at 7 AM, before most of that day's events.
 test("the events page says where its list may fall short of the days it promises", async ({ page }) => {
   const day = 24*3600e3, now = Date.parse("2027-01-13T17:00:00Z");   // noon on Wednesday in Boston
+  await servePage(page);
   await page.clock.setFixedTime(new Date(now));
   let feed;
   await page.route("**/events.json*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(feed) }));
@@ -207,6 +223,12 @@ test("the events page says where its list may fall short of the days it promises
   await expect(short).toContainText("Events after Jan 26 may");
   await expect(empty).toContainText("no AI events found.");
 
+  for(const later_days of [0, 1]){   // a source failed at its first page, or in the first days: nothing is whole from today on
+    feed = { ...full, generated: generated(1), later_days };
+    await page.goto("./events/");
+    await expect(short).toHaveText("Some events may be missing until the next refresh.");
+  }
+
   feed = { ...full, generated: generated(8) };   // one Monday missed
   await page.goto("./events/");
   await expect(short).toContainText(`Events after ${named(PAGE_DAYS - 1)} may`);
@@ -215,6 +237,40 @@ test("the events page says where its list may fall short of the days it promises
   await page.goto("./events/");
   await expect(empty).toContainText(`no AI events found for the next ${PAGE_DAYS} days.`);
   await expect(short).toHaveCount(0);
+});
+
+// The browser puts a reader back where they were as the page loads, when the list isn't there yet and the
+// page is too short. No set clock here: with one, the page can't tell a reload from a first visit.
+test("a reload of the events page keeps the reader's place", async ({ page }) => {
+  const now = Date.now(), h = 3600e3;
+  const events = Array.from({ length: 80 }, (_, i) => ({ title: `Test fixture: ${i}`, start: new Date(now + (i + 1)*8*h).toISOString(), end: null,
+    url: `https://example.com/fixture-${i}`, venue: "Boston, MA", organizer: "Fixture", source: "fixture" }));
+  await servePage(page);
+  await page.route("**/events.json*", async route => {
+    await new Promise(done => setTimeout(done, 250));   // the live file takes about 0.1 s
+    await route.fulfill({ status: 200, contentType: "application/json",
+      body: JSON.stringify({ schema: 1, generated: new Date(now).toISOString(), window_days: SLACK_DAYS, events: [], later_days: FETCH_DAYS, later: events }) });
+  });
+  const listed = () => expect(page.locator("#list .ev").first()).toBeVisible(), y = () => page.evaluate(() => Math.round(scrollY));
+  for(const [width, height] of [[390, 600], [1280, 720]]){
+    await page.setViewportSize({ width, height });
+    await page.goto("about:blank");
+    await page.goto("./events/");
+    await page.getByRole("navigation", { name: "Weeks" }).getByRole("link").nth(2).click();
+    await expect.poll(y).toBeGreaterThan(height);
+    const there = await y();
+    await page.reload();
+    await listed();
+    await expect.poll(async () => Math.abs(await y() - there), `reload at ${width} px`).toBeLessThan(3);
+
+    // back at the top, with the week still in the address
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect.poll(y).toBe(0);
+    await page.reload();
+    await listed();
+    expect(page.url()).toContain("#day-");
+    await expect.poll(y, `reload from the top at ${width} px`).toBe(0);
+  }
 });
 
 // A host keeps its tag in the atlas for an event in the next seven days. By Sunday those run past the
@@ -264,15 +320,15 @@ test("the weekly refresh keeps an event that is under way and leaves out one tha
 });
 
 // The real script, on a made-up Luma: both its Boston feeds list one AI event every 12 hours, for longer
-// than the script should read. `page` says how many come at a time, and `status` what each request gets.
-function refresh({ ai = 3, boston = 3, status = () => 200, calendar = "" } = {}){
+// than the script should read. `ai` and `boston` say how many come at a time, and `status` what each request gets.
+function refresh({ ai = 3, boston = 3, status = () => 200, calendar = "", days = DAYS } = {}){
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-")), out = path.join(dir, "events.json"), offline = path.join(dir, "offline.js");
   fs.writeFileSync(offline, `const now = Date.parse("2027-01-11T12:00:00Z"), Real = Date, wait = setTimeout;
     globalThis.Date = class extends Real { constructor(...a){ super(...(a.length ? a : [now])); } };
-    globalThis.setTimeout = (f, ms) => wait(f, ms < 20000 ? 0 : ms);   // no waiting between tries
+    globalThis.setTimeout = (f, ms) => wait(f, ms < 20000 ? 0 : 100);   // no waiting between tries, and little for a stalled answer
     const all = Array.from({ length: 400 }, (_, i) => ({ name: "AI talk " + i, url: "talk-" + i, start_at: new Real(now + (i + 1) * 12 * 3600e3).toISOString() }));
     const status = ${status}, asked = { ai: 0, boston: 0 }, tries = {};
-    globalThis.fetch = async url => {
+    globalThis.fetch = async (url, { signal } = {}) => {
       const q = new URL(url);
       if(q.pathname === "/ics/get" && ${JSON.stringify(calendar)}) return { ok: true, status: 200, text: async () => ${JSON.stringify(calendar)} };
       if(!q.pathname.includes("discover")) return { ok: false, status: 404, text: async () => "" };
@@ -280,9 +336,12 @@ function refresh({ ai = 3, boston = 3, status = () => 200, calendar = "" } = {})
       const at = +(q.searchParams.get("pagination_cursor") || 0), page = at / size + 1, key = feed + page;
       asked[feed]++; tries[key] = (tries[key] || 0) + 1;
       const code = status(feed, page, tries[key]);
+      if(code === "stalls") return { ok: true, status: 200, text: () => new Promise((_, no) => signal.addEventListener("abort", () => no(new Error("stalled")))) };
       return { ok: code === 200, status: code, text: async () => JSON.stringify({ entries: all.slice(at, at + size).map(event => ({ event })), has_more: true, next_cursor: String(at + size) }) };
     };
-    process.on("exit", () => console.log("asked " + asked.ai + " " + asked.boston));`);
+    process.on("exit", () => console.log("asked " + asked.ai + " " + asked.boston));
+    const days = ${JSON.stringify(days)}, fs = require("fs"), read = fs.readFileSync;   // in place of the file's own
+    fs.readFileSync = (f, ...a) => String(f).endsWith("events-sources.json") ? JSON.stringify({ ...JSON.parse(read(f, "utf8")), days }) : read(f, ...a);`);
   try {
     const log = execFileSync(process.execPath, ["-r", offline, path.join(ROOT, "scripts", "fetch-events.js"), "--out", out],
       { env: { ...process.env, TZ: "Asia/Tokyo" }, encoding: "utf8" });
@@ -319,10 +378,15 @@ test("the weekly refresh tries a failed Luma page again, and says how far it got
   expect(failing.log).toContain("some events after day 13 may be missing");
   expect(failing.log).toContain("asked 12 ");
 
-  // refused from the start: not asked again, and never less than the first list's days
+  // refused from the start, and not asked again: nothing was read in full, today included
   const refused = refresh({ status: feed => feed === "ai" ? 403 : 200 });
-  expect(refused.feed).toMatchObject({ later_days: SLACK_DAYS, page_total: null });
+  expect(refused.feed).toMatchObject({ later_days: 0, page_total: null });
   expect(refused.log).toContain("asked 1 ");
+
+  // starts to answer and then goes quiet, each time
+  const stalled = refresh({ status: (feed, page) => feed === "ai" && page === 2 ? "stalls" : 200 });
+  expect(stalled.feed.errors).toContainEqual(expect.stringContaining("luma:discover-ai: stalled"));
+  expect(stalled.feed).toMatchObject({ later_days: 1, total: 2*SLACK_DAYS });
 
   // one event to a page is more pages than the script reads
   const endless = refresh({ ai: 1 });
@@ -344,23 +408,16 @@ test("two events that link to their calendar's own page are both kept", () => {
 
 // Both numbers of days are set in events-sources.json and nowhere else.
 test("the days in events-sources.json reach the refresh and the page, and a slip in them is refused", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-"));
-  try {
-    for(const d of ["scripts", "events"]) fs.mkdirSync(path.join(dir, d));
-    for(const f of ["index.html", "scripts/events-days.js", "scripts/build-events-page.js"]) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
-    const run = (days, ...args) => {
-      fs.writeFileSync(path.join(dir, "events-sources.json"), JSON.stringify({ days }));
-      return execFileSync(process.execPath, args, { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-    };
-    const show = ["-p", "JSON.stringify(require('./scripts/events-days'))"];
-    expect(JSON.parse(run({ slack: 14, page: 45 }, ...show))).toEqual({ SLACK_DAYS: 14, PAGE_DAYS: 45, FETCH_DAYS: 53 });
-    run({ slack: 14, page: 45 }, "scripts/build-events-page.js");
-    const built = fs.readFileSync(path.join(dir, "events", "index.html"), "utf8");
-    expect(built).toContain("<title>Boston AI Events — the next 45 days</title>");
-    expect(built).not.toContain(`${PAGE_DAYS} days`);
-    for(const days of [undefined, { slack: 10 }, { slack: "10", page: 30 }, { slack: 10, page: 400 }, { slack: 0, page: 30 }]) expect(() => run(days, ...show)).toThrow(/must be a whole number from 1 to 90/);
-    expect(() => run({ slack: 30, page: 10 }, ...show)).toThrow(/can't be less than/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  const other = { slack: 14, page: 45 };
+  const built = builtPage(other);
+  expect(built).toContain("<title>Boston AI Events — the next 45 days</title>");
+  expect([...new Set(built.match(/\d+ days/g))]).toEqual(["45 days"]);
+  for(const days of [undefined, { slack: 10 }, { slack: "10", page: 30 }, { slack: 10, page: 400 }, { slack: 0, page: 30 }]) expect(() => builtPage(days)).toThrow(/must be a whole number from 1 to 90/);
+  expect(() => builtPage({ slack: 30, page: 10 })).toThrow(/can't be less than/);
+
+  // the refresh, with the same numbers
+  const { feed } = refresh({ days: other });
+  expect(feed).toMatchObject({ window_days: 14, total: 28, page_days: 45, page_total: 91, later_days: 53 });
 });
 
 // AI Tinkerers' text file gives Boston's clock time with no offset, and mostly in bold. Until Dec. 2026
@@ -563,7 +620,7 @@ test("the events page footer's GitHub link follows index.html's GH_REPO", () => 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-events-"));
   try {
     for (const dir of ["scripts", "events"]) fs.mkdirSync(path.join(tmp, dir));
-    for (const f of ["scripts/build-events-page.js", "scripts/events-days.js", "events-sources.json"]) fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
+    for (const f of ["scripts/build-events-page.js", "events-sources.json"]) fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
     const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
     const copy = html.replace(/^const GH_REPO = "[^"]+"/m, 'const GH_REPO = "example-org/atlas-copy"');
     expect(copy, "index.html must define `const GH_REPO`").not.toBe(html);

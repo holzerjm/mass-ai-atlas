@@ -5,9 +5,15 @@
 //   node scripts/build-events-page.js
 const fs = require("fs");
 const path = require("path");
-const { PAGE_DAYS: DAYS } = require("./events-days");   // how many days ahead the page lists
 const REPO = path.join(__dirname, "..");
 const src = fs.readFileSync(REPO + "/index.html", "utf8");
+
+// How many days ahead the page lists, and the Monday Slack post: `days` in events-sources.json, the one
+// place to change them (docs/events-guide.md). Both are checked here, because this runs on every pull request.
+const { slack, page: DAYS } = JSON.parse(fs.readFileSync(REPO + "/events-sources.json", "utf8")).days || {};
+for (const [name, n] of [["slack", slack], ["page", DAYS]])
+  if (!Number.isInteger(n) || n < 1 || n > 90) throw new Error(`events-sources.json: days.${name} must be a whole number from 1 to 90, not ${JSON.stringify(n)}`);
+if (DAYS < slack) throw new Error(`events-sources.json: days.page (${DAYS}) can't be less than days.slack (${slack}), because the Slack post sends people to the page for the full list`);
 
 // The contribution links below must point at whichever repository this copy IS,
 // not at the one it was copied from. index.html's `const GH_REPO` is the single
@@ -254,9 +260,9 @@ const goneAt = e => Math.max(e.startD.getTime() + 3*3600e3, Date.parse(e.end) ||
   // A feed that missed a refresh, lost a source halfway, or is from before Jan. 2027, when it had ten days,
   // falls short of the days promised above, so say where. Its own last day ends at the hour it was made,
   // 7 AM, before most of that day's events, so the last whole day is the one before.
-  const whole = new Date(gen.getTime() + ((data.later_days || data.window_days || 10) - 1)*864e5);
-  const short = dayKey(whole) < lastDay
-    ? '<p class="short">Events after ' + esc(fmtShort(whole)) + " may be missing until the next refresh.</p>" : "";
+  const whole = new Date(gen.getTime() + ((data.later_days ?? data.window_days ?? 10) - 1)*864e5);
+  const short = dayKey(whole) >= lastDay ? "" : '<p class="short">' +
+    (dayKey(whole) < dayKey(new Date(now)) ? "Some events" : "Events after " + esc(fmtShort(whole))) + " may be missing until the next refresh.</p>";
   if(!upcoming.length){
     list.innerHTML = short + '<div class="empty">Quiet stretch — no AI events found' + (short ? "" : " for the next ${DAYS} days") + '.<br>Know one we missed? Add it below. 👇</div>';
     return;
@@ -305,9 +311,16 @@ const goneAt = e => Math.max(e.startD.getTime() + 3*3600e3, Date.parse(e.end) ||
     html += \`</section>\`;
   }
   list.innerHTML = html;
-  // A week's link opened in a new tab, or sent to someone: the browser looked for its day before the list was there
+  // The browser looks for a week's day, and for the place a reader had reached, before the list is there.
+  // So a week's link opened in a new tab, or sent to someone, goes to its day from here, and a reload or
+  // Back goes to where the reader was, which may be far from the week they once clicked.
+  const nav = performance.getEntriesByType("navigation")[0];
+  let was = null;
+  try { if(nav && nav.type !== "navigate") was = sessionStorage.getItem("events-y"); } catch(e){}
   const at = location.hash.startsWith("#day-") && document.getElementById(location.hash.slice(1));
-  if(at && !window.scrollY) at.scrollIntoView();
+  if(was !== null) window.scrollTo(0, Number(was));
+  else if(at && !window.scrollY) at.scrollIntoView();
+  addEventListener("pagehide", () => { try { sessionStorage.setItem("events-y", window.scrollY); } catch(e){} });
   list.addEventListener("click", ev=>{
     if(ev.target.closest("a")) return;                       // inner links win
     const card = ev.target.closest(".ev");

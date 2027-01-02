@@ -170,7 +170,7 @@ jobs:
             console.log(out.join("\n"));')
           # Both the counts and the days come from the file, so the words can't say one number of days over
           # another's count. The days are set in events-sources.json. The page's count is left out when the
-          # page shows no more days than this list, and when a source failed and the count would fall short.
+          # page shows no more days than this list, and when one of Luma's feeds wasn't read that far.
           SOON=$(node -e 'const j=require("./events.json"); console.log(j.total+(j.total===1?" event":" events")+" in the next "+j.window_days+" days")')
           PAGE=$(node -e 'const j=require("./events.json"); console.log(j.page_days>j.window_days && Number.isInteger(j.page_total) ? ", "+j.page_total+" in the next "+j.page_days : "")')
           WEEK=$(date -d "$MONDAY" "+%B %-d")   # the Monday this post belongs to, even on a Tue/Wed fallback

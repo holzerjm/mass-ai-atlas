@@ -382,9 +382,9 @@ function scoreEntry(d, ctx){
   const ev = ctx.events[d.id] || [];
   const hosted = ev.filter(e => e.atlasId === d.id).length, named = ev.length - hosted;
   if(hosted) add(true, Math.min(10, 5 * hosted), "Hosting events this month",
-    `It hosts ${hosted} upcoming event${hosted > 1 ? "s" : ""} in the first days of the weekly events feed.`, ev.find(e => e.atlasId === d.id).url);
+    `The weekly events feed lists ${hosted} upcoming event${hosted > 1 ? "s" : ""} it hosts in its first days.`, ev.find(e => e.atlasId === d.id).url);
   else if(named) add(true, 0, "Active this month (inferred)",
-    `Its name appears in ${named} upcoming event${named > 1 ? "s" : ""} in the first days of the weekly events feed. This is a name match, not a confirmation.`, ev[0].url);
+    `Its name appears in ${named} upcoming event${named > 1 ? "s" : ""} in the weekly feed's first days. This is a name match, not a confirmation.`, ev[0].url);
 
   const score = Math.max(0, Math.min(100, 100 + s.reduce((a,x) => a + x.pts, 0)));
   return { score, signals:s, tier: score >= 80 ? "hi" : score >= 60 ? "mid" : "lo", age };

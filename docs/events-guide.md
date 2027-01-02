@@ -53,13 +53,16 @@ Two numbers decide it, both in [`events-sources.json`](../events-sources.json) u
 To change `slack`, edit the number and merge; the next Monday refresh uses it. To change `page`, edit it,
 run `node scripts/build-events-page.js`, and commit the `events/index.html` it writes with it, because
 the number is in the page's title and description. The check on the pull request fails if you forget.
+The page changes as soon as the merge is live, but the feed reaches further only from the next Monday
+refresh, so after raising `page` it may say until then from which day events may be missing.
 Nothing else has the numbers typed in: the Slack post reads them from the file.
 
 Think twice before raising `slack`. In a busy October week the ten-day list had 48 events, and the post
 shows 18 at most.
 
 The refresh fetches `page` plus 8 days: 7 so the page is still full just before the next refresh, and one
-more because a refresh at 7 AM sees only the morning of its last day.
+more because a refresh at 7 AM sees only the morning of its last day. The Slack list does stop at that
+hour, so if you ever set both numbers the same, the page shows a few more events than the post counts.
 
 ## The Monday refresh, step by step
 
@@ -151,9 +154,10 @@ node scripts/fetch-events.js          # writes events.json locally, prints a per
   is probably still late, sometimes by a day (see the step-by-step section
   above) — run it manually with *force* ticked (on Mondays, only after 7am, or
   the 7am firing will post a second time).
-- **The page says "Events after … may be missing until the next refresh."** Either a
-  Monday refresh was missed, or one of Luma's two Boston feeds failed or stopped partway,
-  even after two more tries. The run's log says which. The next Monday refresh mends it. To mend it
+- **The page says "Events after … may be missing until the next refresh."** A Monday
+  refresh was missed, `page` was raised since the last one, or one of Luma's two Boston feeds
+  failed or stopped partway, even after two more tries; the run's log shows that. If it failed
+  in the first days, the page says "Some events may be missing" and names no day. The next Monday refresh mends it. To mend it
   sooner, run it again with *force* ticked, because a plain run skips once the week's refresh is done;
   that posts to Slack a second time. The Slack post leaves out the page's count when its own refresh
   fell short. In January 2027 a file from before this change, with ten days in it, shows it too.

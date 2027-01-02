@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* fetch-events.js — builds events.json for /ecosystem/events/: Boston AI
  * community events over the next days that Slack lists, and under `later` the
- * weeks after them that the events page needs (scripts/events-days.js).
+ * weeks after them that the events page needs (`days` in events-sources.json).
  *
  * Sources (see events-sources.json; no headless browser anywhere):
  *   1. Luma calendar ICS feeds        — public subscribe URLs, keyless
@@ -21,7 +21,6 @@
 const fs = require("fs");
 const path = require("path");
 const { ZONE } = require("./today");
-const { SLACK_DAYS, PAGE_DAYS, FETCH_DAYS } = require("./events-days");
 
 const ROOT = path.join(__dirname, "..");
 const SOURCES = JSON.parse(fs.readFileSync(path.join(ROOT, "events-sources.json"), "utf8"));
@@ -29,12 +28,15 @@ const UA = "mass-ai-atlas-events/1.0 (github.com/holzerjm/mass-ai-atlas; weekly)
 
 const argv = process.argv.slice(2);
 const argN = (flag, dflt) => { const i = argv.indexOf(flag); return i !== -1 && argv[i+1] ? argv[i+1] : dflt; };
-const DAYS = Number(argN("--days", SLACK_DAYS));
+const PAGE_DAYS = SOURCES.days.page;
+const DAYS = Number(argN("--days", SOURCES.days.slack));
 if (!Number.isInteger(DAYS) || DAYS < 1) throw new Error("--days takes a whole number of days, 1 or more");
 const OUT = argN("--out", path.join(ROOT, "events.json"));
 // What comes after the first days goes in a list of its own, `later`: the Monday Slack post counts and
-// lists `events`, and an event in it adds to its host's score on the 3D page.
-const ALL_DAYS = Math.max(DAYS, FETCH_DAYS);
+// lists `events`, and an event in it adds to its host's score on the 3D page. The page needs 8 days more
+// than it shows: 7 to be full still just before the next refresh, and one because a refresh at 7 AM
+// sees only the morning of its last day.
+const ALL_DAYS = Math.max(DAYS, PAGE_DAYS + 8);
 
 const NOW = new Date();
 const LATER = new Date(NOW.getTime() + DAYS * 86400e3);        // where `events` stops and `later` starts
@@ -78,10 +80,9 @@ function parseICS(text) {
 
 async function get(url, accept = "*/*") {
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 20000);
+  const t = setTimeout(() => ctl.abort(), 20000);   // for the whole answer: one that stalls halfway would hold the job for five minutes
   try {
     const res = await fetch(url, { signal: ctl.signal, headers: { "User-Agent": UA, "Accept": accept } });
-    clearTimeout(t);
     if (!res.ok) throw new Error("HTTP " + res.status);
     return await res.text();
   } finally { clearTimeout(t); }
@@ -267,7 +268,7 @@ function matchAtlas(list) {
   matchAtlas(clean);
 
   const listed = clean.filter(e => new Date(e.start) <= LATER), later = clean.filter(e => new Date(e.start) > LATER);
-  const allRead = Math.max(DAYS, Math.min(ALL_DAYS, ...stoppedAt.map(d => Math.floor((d - NOW) / 86400e3))));
+  const allRead = Math.max(0, Math.min(ALL_DAYS, ...stoppedAt.map(d => Math.floor((d - NOW) / 86400e3))));
   // What the events page lists today, by its own rule: whole days in Boston. Not counted when it would fall short.
   const day = (d) => new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: ZONE }).format(d);
   const lastDay = day(new Date(NOW.getTime() + PAGE_DAYS * 86400e3));
@@ -281,8 +282,8 @@ function matchAtlas(list) {
     errors,
     total: listed.length,
     events: listed,
-    later_days: allRead,   // `later` goes on from there, with nothing known to be missing up to this day
-    later,
+    later,               // goes on from there
+    later_days: allRead,   // how far both of Luma's feeds were read: 0 when one failed at its first page
     page_days: PAGE_DAYS,
     page_total: onPage,   // how many of both the events page lists today
   };
