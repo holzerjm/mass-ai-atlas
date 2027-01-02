@@ -47,7 +47,9 @@ no host. An event on a calendar we follow shows that calendar as its host, or th
 organizer if that is an organization on the atlas.
 
 The **place** includes the city, or is only the city when the address is for those
-who sign up. An event that is only on a calendar we follow may show no place.
+who sign up. An event that is only on a calendar we follow may show no place. An
+event that is only on AI Tinkerers' site shows its place without a city: the site
+gives Boston as the city of every event, in Cambridge too.
 
 ## How many days ahead
 

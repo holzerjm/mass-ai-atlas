@@ -550,7 +550,7 @@ test("an AI Tinkerers event keeps its Boston time, in winter and in summer", () 
       ["Winter, on the home page too", "2026-12-07T23:30:00.000Z", "2026-12-08T02:00:00.000Z"],
       ["The day the clocks go forward", "2027-03-14T22:30:00.000Z", null],
     ]);
-    expect(found.find(e => e.end).venue).toBe("Private venue, Boston");
+    expect(found.find(e => e.end).venue).toBe("Private venue");   // the page says Boston for events in Cambridge too
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

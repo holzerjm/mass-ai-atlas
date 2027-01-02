@@ -220,7 +220,7 @@ async function pullTinkerers() {
             start: ev.startDate ? new Date(ev.startDate) : null,
             end: ev.endDate ? new Date(ev.endDate) : null,
             url: ev.url || "",
-            venue: where(loc.name || address.streetAddress, address.addressLocality),
+            venue: where(loc.name || address.streetAddress),   // no city: the page says Boston for every event, in Cambridge too
             organizer: "AI Tinkerers Boston", desc: "",
           }, "aitinkerers", true);
         }
