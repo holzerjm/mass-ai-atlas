@@ -127,6 +127,8 @@ test.describe("pathways", () => {
   // page at its top shows nothing of the pathway there.
   const below = page => page.locator("#pwAsk").evaluate(el =>   // the question above the choices, under the tabs
     Math.round(el.getBoundingClientRect().top - document.querySelector(".nav").getBoundingClientRect().bottom));
+  // 12 px, give or take the one that rounding can add when the browser moves the page by itself
+  const UNDER_TABS = /^1[123]$/, gap = async page => String(await below(page));
   const clear = (page, loc) => loc.evaluate(el => {   // all of it on screen, and none of it under the tabs
     const box = el.getBoundingClientRect(), nav = document.querySelector(".nav").getBoundingClientRect();
     return box.top >= nav.bottom && box.bottom <= innerHeight;
@@ -140,7 +142,7 @@ test.describe("pathways", () => {
         await openJourney(page, `./?pathway=${p.id}#journey`);
         await settled(page);
         // just under the tabs. On a big screen the question is in sight from the top of the page too.
-        expect(await below(page), `${p.id}: the question above the choices`).toBe(12);
+        expect(await gap(page), `${p.id}: the question above the choices`).toMatch(UNDER_TABS);
         expect(await clear(page, pick(page, p.id)), `${p.id}: its button`).toBe(true);
         await page.goto("about:blank");   // so the next address is a visit, not a change of this one's end
       }
@@ -162,11 +164,11 @@ test.describe("pathways", () => {
         document.documentElement.style.setProperty("overflow-anchor", a)), anchoring);
       // not the load event, which waits for the fonts
       await openJourney(page, `./?pathway=${PATHS[0].id}#journey`, { waitUntil: "domcontentloaded" });
-      await expect.poll(() => below(page)).toBe(12);
+      await expect.poll(() => gap(page)).toMatch(UNDER_TABS);
       test.skip(!fonts.asked, "the page asked for no font, or Google Fonts can't be reached");
       fonts.go();
       await settled(page);
-      expect(await below(page), "below the tabs").toBe(12);
+      expect(await gap(page), "below the tabs").toMatch(UNDER_TABS);
     });
   }
 
@@ -176,7 +178,7 @@ test.describe("pathways", () => {
     await page.addInitScript(() => addEventListener("DOMContentLoaded", () =>
       document.documentElement.style.setProperty("overflow-anchor", "none")));
     await openJourney(page, `./?pathway=${PATHS[0].id}#journey`, { waitUntil: "domcontentloaded" });
-    await expect.poll(() => below(page)).toBe(12);
+    await expect.poll(() => gap(page)).toMatch(UNDER_TABS);
     test.skip(!fonts.asked, "the page asked for no font, or Google Fonts can't be reached");
     await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
     fonts.go();
